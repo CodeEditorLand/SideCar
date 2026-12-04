@@ -128,7 +128,11 @@ impl DownloadCache {
 			Ok(Contents) => Contents,
 
 			Err(Error) => {
-				warn!("Failed to read cache file: {}. Starting with an empty cache.", Error);
+				warn!(
+					"Failed to read cache file: {}. Starting with an empty \
+					 cache.",
+					Error
+				);
 
 				return DownloadCache::default();
 			},
@@ -142,7 +146,11 @@ impl DownloadCache {
 			},
 
 			Err(Error) => {
-				warn!("Failed to parse cache file: {}. Starting with an empty cache.", Error);
+				warn!(
+					"Failed to parse cache file: {}. Starting with an empty \
+					 cache.",
+					Error
+				);
 
 				DownloadCache::default()
 			},
@@ -170,14 +178,16 @@ impl DownloadCache {
 		let Formatter = serde_json::ser::PrettyFormatter::with_indent(b"	");
 
 		// Create a serializer with our custom formatter.
-		let mut Serializer = serde_json::Serializer::with_formatter(&mut Buffer, Formatter);
+		let mut Serializer =
+			serde_json::Serializer::with_formatter(&mut Buffer, Formatter);
 
 		// Serialize the sorted cache data into the buffer.
 		CacheToSerialize.serialize(&mut Serializer)?;
 
 		// Write the buffer's contents to the actual file on disk.
-		fs::write(CachePath, &Buffer)
-			.with_context(|| format!("Failed to write tab-formatted cache to {:?}", CachePath))?;
+		fs::write(CachePath, &Buffer).with_context(|| {
+			format!("Failed to write tab-formatted cache to {:?}", CachePath)
+		})?;
 
 		Ok(())
 	}
@@ -193,7 +203,8 @@ impl DownloadCache {
 ///   workspace root contains multiple crates including Element/SideCar)
 fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 	// Get the full path to the currently running executable.
-	let CurrentExePath = env::current_exe().context("Failed to get the path of the current executable.")?;
+	let CurrentExePath = env::current_exe()
+		.context("Failed to get the path of the current executable.")?;
 
 	// Start from the directory containing the executable and walk up the tree.
 	let mut CurrentDir = CurrentExePath
@@ -215,9 +226,12 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 
 		if CargoTomlPath.exists() {
 			if let Ok(CargoContents) = fs::read_to_string(&CargoTomlPath) {
-				if let Ok(Toml) = toml::from_str::<toml::Value>(&CargoContents) {
+				if let Ok(Toml) = toml::from_str::<toml::Value>(&CargoContents)
+				{
 					if let Some(Package) = Toml.get("package") {
-						if let Some(PackageName) = Package.get("name").and_then(|v| v.as_str()) {
+						if let Some(PackageName) =
+							Package.get("name").and_then(|v| v.as_str())
+						{
 							if PackageName == "SideCar" {
 								// Verify that Source subdirectory exists as
 								// additional confirmation.
@@ -236,22 +250,32 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 		// Check C: Does Element/SideCar/Cargo.toml exist relative to current
 		// directory AND does it have package.name = "SideCar"? → return
 		// Element/SideCar subdirectory path
-		let SubdirCargoTomlPath = CurrentDir.join("Element").join("SideCar").join("Cargo.toml");
+		let SubdirCargoTomlPath =
+			CurrentDir.join("Element").join("SideCar").join("Cargo.toml");
 
 		if SubdirCargoTomlPath.exists() {
-			if let Ok(CargoContents) = fs::read_to_string(&SubdirCargoTomlPath) {
-				if let Ok(Toml) = toml::from_str::<toml::Value>(&CargoContents) {
+			if let Ok(CargoContents) = fs::read_to_string(&SubdirCargoTomlPath)
+			{
+				if let Ok(Toml) = toml::from_str::<toml::Value>(&CargoContents)
+				{
 					if let Some(Package) = Toml.get("package") {
-						if let Some(PackageName) = Package.get("name").and_then(|v| v.as_str()) {
+						if let Some(PackageName) =
+							Package.get("name").and_then(|v| v.as_str())
+						{
 							if PackageName == "SideCar" {
 								// Verify that the Element/SideCar/Source
 								// subdirectory exists.
-								let SourceDir = CurrentDir.join("Element").join("SideCar").join("Source");
+								let SourceDir = CurrentDir
+									.join("Element")
+									.join("SideCar")
+									.join("Source");
 
 								if SourceDir.exists() {
 									// Return the full path to the
 									// Element/SideCar subdirectory.
-									return Ok(CurrentDir.join("Element").join("SideCar"));
+									return Ok(CurrentDir
+										.join("Element")
+										.join("SideCar"));
 								}
 							}
 						}
@@ -264,15 +288,17 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 		let NextDir = match CurrentDir.parent() {
 			Some(Parent) => Parent,
 
-			None => break, // Reached filesystem root without finding the project
+			None => break, /* Reached filesystem root without finding the
+			                * project */
 		};
 
 		CurrentDir = NextDir;
 	}
 
 	Err(anyhow!(
-		"Could not determine the SideCar base directory. The executable should be built from within the SideCar crate \
-		 or from the workspace containing Element/SideCar. Searched up from: {}",
+		"Could not determine the SideCar base directory. The executable \
+		 should be built from within the SideCar crate or from the workspace \
+		 containing Element/SideCar. Searched up from: {}",
 		CurrentExePath.display()
 	))
 }
@@ -410,8 +436,12 @@ fn UpdateGitattributes(BaseDirectory:&Path) -> Result<()> {
 	if !GitattributesPath.exists() {
 		info!("Creating .gitattributes file to track binaries with Git LFS.");
 
-		let mut File = File::create(&GitattributesPath)
-			.with_context(|| format!("Failed to create .gitattributes file at {:?}", GitattributesPath))?;
+		let mut File = File::create(&GitattributesPath).with_context(|| {
+			format!(
+				"Failed to create .gitattributes file at {:?}",
+				GitattributesPath
+			)
+		})?;
 
 		writeln!(File, "{}", GITATTRIBUTES_HEADER)?;
 
@@ -426,21 +456,31 @@ fn UpdateGitattributes(BaseDirectory:&Path) -> Result<()> {
 
 		let MissingRules:Vec<_> = GITATTRIBUTES_RULES
 			.iter()
-
 			// Filter out blank lines and comments from the check
 			.filter(|rule| !rule.is_empty() && !rule.starts_with('#'))
 			.filter(|rule| !Content.contains(*rule))
 			.collect();
 
 		if !MissingRules.is_empty() {
-			info!("Adding {} missing LFS rules to .gitattributes.", MissingRules.len());
+			info!(
+				"Adding {} missing LFS rules to .gitattributes.",
+				MissingRules.len()
+			);
 
 			let mut File = fs::OpenOptions::new()
 				.append(true)
 				.open(&GitattributesPath)
-				.with_context(|| format!("Failed to open .gitattributes for appending at {:?}", GitattributesPath))?;
+				.with_context(|| {
+					format!(
+						"Failed to open .gitattributes for appending at {:?}",
+						GitattributesPath
+					)
+				})?;
 
-			writeln!(File, "\n\n# --- Rules Automatically Added by Vendor Script ---")?;
+			writeln!(
+				File,
+				"\n\n# --- Rules Automatically Added by Vendor Script ---"
+			)?;
 
 			for Rule in MissingRules {
 				writeln!(File, "{}", Rule)?;
@@ -466,7 +506,10 @@ async fn FetchNodeVersions(Client:&Client) -> Result<Vec<NodeVersionInfo>> {
 		.context("Failed to send request to Node.js version index.")?;
 
 	if !Response.status().is_success() {
-		return Err(anyhow!("Received non-success status from Node.js index: {}", Response.status()));
+		return Err(anyhow!(
+			"Received non-success status from Node.js index: {}",
+			Response.status()
+		));
 	}
 
 	let Versions = Response
@@ -479,7 +522,11 @@ async fn FetchNodeVersions(Client:&Client) -> Result<Vec<NodeVersionInfo>> {
 
 /// Resolves a major version string (e.g., "22") to the latest full patch
 /// version (e.g., "v22.3.0") using the fetched version index.
-fn ResolveLatestPatchVersion(MajorVersion:&str, AllVersions:&[NodeVersionInfo]) -> Option<String> {
+fn ResolveLatestPatchVersion(
+	MajorVersion:&str,
+
+	AllVersions:&[NodeVersionInfo],
+) -> Option<String> {
 	let VersionPrefix = format!("v{}.", MajorVersion);
 
 	AllVersions
@@ -494,12 +541,20 @@ fn ResolveLatestPatchVersion(MajorVersion:&str, AllVersions:&[NodeVersionInfo]) 
 /// so a stalled peer surfaces as a `reqwest` timeout error rather than hanging
 /// the caller forever. Any error here is returned to `ProcessDownloadTask`,
 /// which reports it and lets `Fn` fail the whole pipeline (non-zero exit).
-async fn DownloadFile(Client:&Client, URL:&str, DestinationPath:&Path) -> Result<()> {
+async fn DownloadFile(
+	Client:&Client,
+
+	URL:&str,
+
+	DestinationPath:&Path,
+) -> Result<()> {
 	let mut Response = Client
 		.get(URL)
 		.send()
 		.await
-		.with_context(|| format!("Timed out or failed to send download request to {}", URL))?
+		.with_context(|| {
+			format!("Timed out or failed to send download request to {}", URL)
+		})?
 		.error_for_status()?;
 
 	// Remember the advertised size so an early-closing stream (a partial
@@ -507,7 +562,9 @@ async fn DownloadFile(Client:&Client, URL:&str, DestinationPath:&Path) -> Result
 	let ExpectedLength = Response.content_length();
 
 	let mut DestinationFile =
-		File::create(DestinationPath).with_context(|| format!("Failed to create file at {:?}", DestinationPath))?;
+		File::create(DestinationPath).with_context(|| {
+			format!("Failed to create file at {:?}", DestinationPath)
+		})?;
 
 	let mut BytesWritten:u64 = 0;
 
@@ -522,22 +579,29 @@ async fn DownloadFile(Client:&Client, URL:&str, DestinationPath:&Path) -> Result
 
 				BytesWritten += Chunk.len() as u64;
 			},
+
 			Ok(None) => break,
+
 			Err(RequestError) => {
 				if RequestError.is_timeout() {
 					warn!(
-						"      Download from {} timed out after {} byte(s); aborting this file.",
+						"      Download from {} timed out after {} byte(s); \
+						 aborting this file.",
 						URL, BytesWritten
 					);
 				} else {
 					warn!(
-						"      Stream from {} closed with an error after {} byte(s): {}",
+						"      Stream from {} closed with an error after {} \
+						 byte(s): {}",
 						URL, BytesWritten, RequestError
 					);
 				}
 
 				return Err(RequestError).with_context(|| {
-					format!("Failed to read download body from {} after {} byte(s)", URL, BytesWritten)
+					format!(
+						"Failed to read download body from {} after {} byte(s)",
+						URL, BytesWritten
+					)
 				});
 			},
 		}
@@ -549,13 +613,16 @@ async fn DownloadFile(Client:&Client, URL:&str, DestinationPath:&Path) -> Result
 	if let Some(Expected) = ExpectedLength {
 		if BytesWritten < Expected {
 			warn!(
-				"      Partial download from {}: received {} of {} byte(s); discarding.",
+				"      Partial download from {}: received {} of {} byte(s); \
+				 discarding.",
 				URL, BytesWritten, Expected
 			);
 
 			return Err(anyhow!(
 				"Partial download from {}: received {} of {} byte(s)",
-				URL, BytesWritten, Expected
+				URL,
+				BytesWritten,
+				Expected
 			));
 		}
 	}
@@ -567,7 +634,13 @@ async fn DownloadFile(Client:&Client, URL:&str, DestinationPath:&Path) -> Result
 ///
 /// Performs a full extraction of zip or tar.gz archives to ensure a complete
 /// distribution.
-fn ExtractArchive(ArchiveType:&ArchiveType, ArchivePath:&Path, ExtractionDirectory:&Path) -> Result<()> {
+fn ExtractArchive(
+	ArchiveType:&ArchiveType,
+
+	ArchivePath:&Path,
+
+	ExtractionDirectory:&Path,
+) -> Result<()> {
 	info!("Performing a full extraction of the archive...");
 
 	match ArchiveType {
@@ -596,7 +669,13 @@ fn ExtractArchive(ArchiveType:&ArchiveType, ArchivePath:&Path, ExtractionDirecto
 /// Processes a single download task: downloads, extracts, installs, and caches.
 ///
 /// Designed to run concurrently for multiple tasks via Tokio tasks.
-async fn ProcessDownloadTask(Task:DownloadTask, Client:Client, Cache:Arc<Mutex<DownloadCache>>) -> Result<()> {
+async fn ProcessDownloadTask(
+	Task:DownloadTask,
+
+	Client:Client,
+
+	Cache:Arc<Mutex<DownloadCache>>,
+) -> Result<()> {
 	// Create the temporary directory inside the designated "Temporary"
 	// subfolder.
 	let TempDirectory = Builder::new()
@@ -604,7 +683,8 @@ async fn ProcessDownloadTask(Task:DownloadTask, Client:Client, Cache:Arc<Mutex<D
 		.tempdir_in(&Task.TempParentDirectory)
 		.context("Failed to create temporary directory.")?;
 
-	let ArchiveName = Task.DownloadURL.split('/').last().unwrap_or("Download.tmp");
+	let ArchiveName =
+		Task.DownloadURL.split('/').last().unwrap_or("Download.tmp");
 
 	let ArchivePath = TempDirectory.path().join(ArchiveName);
 
@@ -613,7 +693,9 @@ async fn ProcessDownloadTask(Task:DownloadTask, Client:Client, Cache:Arc<Mutex<D
 		Task.TauriTargetTriple, Task.SidecarName, Task.DownloadURL
 	);
 
-	if let Err(Error) = DownloadFile(&Client, &Task.DownloadURL, &ArchivePath).await {
+	if let Err(Error) =
+		DownloadFile(&Client, &Task.DownloadURL, &ArchivePath).await
+	{
 		error!(
 			"      [{}/{}] Failed to download {}: {}",
 			Task.TauriTargetTriple, Task.SidecarName, ArchiveName, Error
@@ -622,9 +704,14 @@ async fn ProcessDownloadTask(Task:DownloadTask, Client:Client, Cache:Arc<Mutex<D
 		return Err(Error.into());
 	}
 
-	info!("      [{}/{}] Extracting archive...", Task.TauriTargetTriple, Task.SidecarName);
+	info!(
+		"      [{}/{}] Extracting archive...",
+		Task.TauriTargetTriple, Task.SidecarName
+	);
 
-	if let Err(Error) = ExtractArchive(&Task.ArchiveType, &ArchivePath, TempDirectory.path()) {
+	if let Err(Error) =
+		ExtractArchive(&Task.ArchiveType, &ArchivePath, TempDirectory.path())
+	{
 		error!(
 			"      [{}/{}] Failed to extract {}: {}",
 			Task.TauriTargetTriple, Task.SidecarName, ArchiveName, Error
@@ -636,7 +723,10 @@ async fn ProcessDownloadTask(Task:DownloadTask, Client:Client, Cache:Arc<Mutex<D
 	let ExtractedPath = TempDirectory.path().join(&Task.ExtractedFolderName);
 
 	if !ExtractedPath.exists() {
-		let ErrorMessage = format!("      Could not find extracted folder: {:?}", ExtractedPath);
+		let ErrorMessage = format!(
+			"      Could not find extracted folder: {:?}",
+			ExtractedPath
+		);
 
 		error!("{}", ErrorMessage);
 
@@ -657,21 +747,29 @@ async fn ProcessDownloadTask(Task:DownloadTask, Client:Client, Cache:Arc<Mutex<D
 
 	info!("      Installing to: {:?}", Task.DestinationDirectory);
 
-	fs::rename(&ExtractedPath, &Task.DestinationDirectory).with_context(|| {
-		format!(
-			"Failed to rename/move extracted directory from {:?} to {:?}",
-			ExtractedPath, Task.DestinationDirectory
-		)
-	})?;
+	fs::rename(&ExtractedPath, &Task.DestinationDirectory).with_context(
+		|| {
+			format!(
+				"Failed to rename/move extracted directory from {:?} to {:?}",
+				ExtractedPath, Task.DestinationDirectory
+			)
+		},
+	)?;
 
 	// Update the cache with the new version.
-	let CacheKey = format!("{}/{}/{}", Task.TauriTargetTriple, Task.SidecarName, Task.MajorVersion);
+	let CacheKey = format!(
+		"{}/{}/{}",
+		Task.TauriTargetTriple, Task.SidecarName, Task.MajorVersion
+	);
 
 	let mut LockedCache = match Cache.lock() {
 		Ok(Guard) => Guard,
+
 		Err(Poisoned) => {
 			warn!(
-				"      [{}/{}] Cache mutex poisoned while recording a downloaded version; recovering cache data instead of panicking.",
+				"      [{}/{}] Cache mutex poisoned while recording a \
+				 downloaded version; recovering cache data instead of \
+				 panicking.",
 				Task.TauriTargetTriple, Task.SidecarName
 			);
 
@@ -702,7 +800,8 @@ async fn ProcessDownloadTask(Task:DownloadTask, Client:Client, Cache:Arc<Mutex<D
 pub fn Logger() {
 	let LevelText = env::var(LogEnv).unwrap_or_else(|_| "info".to_string());
 
-	let LogLevel = LevelText.parse::<LevelFilter>().unwrap_or(LevelFilter::Info);
+	let LogLevel =
+		LevelText.parse::<LevelFilter>().unwrap_or(LevelFilter::Info);
 
 	env_logger::Builder::new()
 		.filter_level(LogLevel)
@@ -719,7 +818,13 @@ pub fn Logger() {
 				log::Level::Trace => "TRACE".magenta(),
 			};
 
-			writeln!(Buffer, "[{}] [{}]: {}", "Download".red(), LevelStyle, Record.args())
+			writeln!(
+				Buffer,
+				"[{}] [{}]: {}",
+				"Download".red(),
+				LevelStyle,
+				Record.args()
+			)
 		})
 		.parse_default_env()
 		.init();
@@ -736,9 +841,9 @@ pub fn Logger() {
 /// 4. Loads or initialises the download cache (`Cache.json`).
 /// 5. Fetches the platform matrix and sidecar definitions.
 /// 6. Downloads all required binaries concurrently.
-/// 7. Extracts and places each binary in the correct output directory,
-///    cleaning up temporary files on completion (no checksum verification
-///    is performed today).
+/// 7. Extracts and places each binary in the correct output directory, cleaning
+///    up temporary files on completion (no checksum verification is performed
+///    today).
 ///
 /// ## Returns
 ///
@@ -764,7 +869,10 @@ pub async fn Fn() -> Result<()> {
 	// (it discards the `OnceLock::set` result at :25 and still reaches
 	// CaptureSession at :47), so a second call emits a duplicate session
 	// event. Tier::SideCar is the correct context for both entry points.
-	CommonLibrary::Telemetry::Initialize::Fn(CommonLibrary::Telemetry::Tier::Tier::SideCar).await;
+	CommonLibrary::Telemetry::Initialize::Fn(
+		CommonLibrary::Telemetry::Tier::Tier::SideCar,
+	)
+	.await;
 
 	Logger();
 
@@ -779,8 +887,12 @@ pub async fn Fn() -> Result<()> {
 	// Define and create the dedicated directory for temporary downloads.
 	let TempDownloadsDirectory = BaseSidecarDirectory.join("Temporary");
 
-	fs::create_dir_all(&TempDownloadsDirectory)
-		.with_context(|| format!("Failed to create temporary directory at {:?}", TempDownloadsDirectory))?;
+	fs::create_dir_all(&TempDownloadsDirectory).with_context(|| {
+		format!(
+			"Failed to create temporary directory at {:?}",
+			TempDownloadsDirectory
+		)
+	})?;
 
 	let CachePath = BaseSidecarDirectory.join("Cache.json");
 
@@ -791,10 +903,13 @@ pub async fn Fn() -> Result<()> {
 	// start an unbounded vendoring run or silently report success on a stall.
 	if RequestTimeout.as_secs() == 0 || ConnectTimeout.as_secs() == 0 {
 		warn!(
-			"Vendoring HTTP timeout configuration is invalid (zero duration); refusing to start unbounded downloads."
+			"Vendoring HTTP timeout configuration is invalid (zero duration); \
+			 refusing to start unbounded downloads."
 		);
 
-		return Err(anyhow!("Invalid vendoring HTTP timeout configuration: zero duration."));
+		return Err(anyhow!(
+			"Invalid vendoring HTTP timeout configuration: zero duration."
+		));
 	}
 
 	// Build the shared client with explicit bounds. reqwest defaults every
@@ -805,7 +920,9 @@ pub async fn Fn() -> Result<()> {
 		.timeout(RequestTimeout)
 		.connect_timeout(ConnectTimeout)
 		.build()
-		.with_context(|| "Failed to build the vendoring HTTP client with timeouts.")?;
+		.with_context(|| {
+			"Failed to build the vendoring HTTP client with timeouts."
+		})?;
 
 	let PlatformMatrix = GetPlatformMatrix();
 
@@ -819,7 +936,10 @@ pub async fn Fn() -> Result<()> {
 	// --- Task Generation Phase (Sequential) ---
 	// First, we determine which downloads are necessary by checking the cache.
 	for Platform in &PlatformMatrix {
-		info!("--- Processing architecture: '{}' ---", Platform.TauriTargetTriple);
+		info!(
+			"--- Processing architecture: '{}' ---",
+			Platform.TauriTargetTriple
+		);
 
 		for (SidecarName, MajorVersions) in &SidecarsToFetch {
 			info!("  -> Processing sidecar: '{}'", SidecarName);
@@ -832,12 +952,16 @@ pub async fn Fn() -> Result<()> {
 
 				// --- Sidecar-Specific Download Logic ---
 				if SidecarName == "NODE" {
-					let FullVersion = match ResolveLatestPatchVersion(MajorVersion, &NodeVersions) {
+					let FullVersion = match ResolveLatestPatchVersion(
+						MajorVersion,
+						&NodeVersions,
+					) {
 						Some(Version) => Version,
 
 						None => {
 							warn!(
-								"      Could not resolve a specific version for Node.js v{}. Skipping.",
+								"      Could not resolve a specific version \
+								 for Node.js v{}. Skipping.",
 								MajorVersion
 							);
 
@@ -846,45 +970,72 @@ pub async fn Fn() -> Result<()> {
 					};
 
 					// Check cache to see if we need to download/update.
-					let CacheKey = format!("{}/{}/{}", &Platform.TauriTargetTriple, SidecarName, MajorVersion);
+					let CacheKey = format!(
+						"{}/{}/{}",
+						&Platform.TauriTargetTriple, SidecarName, MajorVersion
+					);
 
 					let CachedVersion = match Cache.lock() {
-					Ok(Guard) => Guard.Entries.get(&CacheKey).cloned(),
-					Err(Poisoned) => {
-						warn!(
-							"      Cache mutex poisoned while reading the cached version for '{}'; recovering cache data instead of panicking.",
-							CacheKey
-						);
+						Ok(Guard) => Guard.Entries.get(&CacheKey).cloned(),
 
-						Poisoned.into_inner().Entries.get(&CacheKey).cloned()
-					},
-				};
+						Err(Poisoned) => {
+							warn!(
+								"      Cache mutex poisoned while reading the \
+								 cached version for '{}'; recovering cache \
+								 data instead of panicking.",
+								CacheKey
+							);
+
+							Poisoned
+								.into_inner()
+								.Entries
+								.get(&CacheKey)
+								.cloned()
+						},
+					};
 
 					if Some(FullVersion.clone()) == CachedVersion {
-						info!("    v{} ({}) is already up to date, skipping.", MajorVersion, FullVersion);
+						info!(
+							"    v{} ({}) is already up to date, skipping.",
+							MajorVersion, FullVersion
+						);
 
 						continue;
 					}
 
 					if CachedVersion.is_some() {
 						info!(
-							"    Found newer patch for v{}: {} -> {}. Scheduling update.",
+							"    Found newer patch for v{}: {} -> {}. \
+							 Scheduling update.",
 							MajorVersion,
 							CachedVersion.unwrap(),
 							FullVersion
 						);
 					} else {
-						info!("    Processing v{} (resolved to {})...", MajorVersion, FullVersion);
+						info!(
+							"    Processing v{} (resolved to {})...",
+							MajorVersion, FullVersion
+						);
 					}
 
 					let ArchiveExtension = &Platform.ArchiveExtension;
 
-					let ArchiveName =
-						format!("node-{}-{}.{}", FullVersion, Platform.DownloadIdentifier, ArchiveExtension);
+					let ArchiveName = format!(
+						"node-{}-{}.{}",
+						FullVersion,
+						Platform.DownloadIdentifier,
+						ArchiveExtension
+					);
 
-					let DownloadURL = format!("https://nodejs.org/dist/{}/{}", FullVersion, ArchiveName);
+					let DownloadURL = format!(
+						"https://nodejs.org/dist/{}/{}",
+						FullVersion, ArchiveName
+					);
 
-					let ExtractedFolderName = format!("node-{}-{}", FullVersion, Platform.DownloadIdentifier);
+					let ExtractedFolderName = format!(
+						"node-{}-{}",
+						FullVersion, Platform.DownloadIdentifier
+					);
 
 					let Task = DownloadTask {
 						SidecarName:SidecarName.clone(),
@@ -899,7 +1050,11 @@ pub async fn Fn() -> Result<()> {
 
 						DestinationDirectory,
 
-						ArchiveType:if ArchiveExtension == "zip" { ArchiveType::Zip } else { ArchiveType::TarGz },
+						ArchiveType:if ArchiveExtension == "zip" {
+							ArchiveType::Zip
+						} else {
+							ArchiveType::TarGz
+						},
 
 						ExtractedFolderName,
 
@@ -919,7 +1074,10 @@ pub async fn Fn() -> Result<()> {
 	if TasksToRun.is_empty() {
 		info!("All sidecar binaries are already up to date.");
 	} else {
-		info!("Found {} tasks to run. Starting concurrent downloads...", TasksToRun.len());
+		info!(
+			"Found {} tasks to run. Starting concurrent downloads...",
+			TasksToRun.len()
+		);
 
 		// Limit to 8 concurrent jobs or num CPUs, whichever is smaller.
 		let NumberOfConcurrentJobs = num_cpus::get().min(8);
@@ -932,7 +1090,9 @@ pub async fn Fn() -> Result<()> {
 
 				let Cache = Arc::clone(&Cache);
 
-				tokio::spawn(async move { ProcessDownloadTask(Task, Client, Cache).await })
+				tokio::spawn(async move {
+					ProcessDownloadTask(Task, Client, Cache).await
+				})
 			})
 			.buffer_unordered(NumberOfConcurrentJobs)
 			.collect::<Vec<_>>()
@@ -946,7 +1106,8 @@ pub async fn Fn() -> Result<()> {
 		// failure message can name both how many tasks failed and how many
 		// were attempted (a missing/zero count can never read as success).
 		let TotalTasks = Results.len();
-		let mut ErrorsEncountered: usize = 0;
+
+		let mut ErrorsEncountered:usize = 0;
 
 		for TaskResult in Results {
 			match TaskResult {
@@ -957,12 +1118,14 @@ pub async fn Fn() -> Result<()> {
 					warn!("A download task was cancelled: {}", JoinError);
 
 					ErrorsEncountered += 1;
-				}
+				},
+
 				Err(JoinError) => {
 					error!("A download task panicked: {}", JoinError);
 
 					ErrorsEncountered += 1;
-				}
+				},
+
 				// The task ran but reported a failure. Its detail is already
 				// logged inside `ProcessDownloadTask`; re-log here so it is
 				// visible at the pipeline boundary too, then count it.
@@ -970,16 +1133,18 @@ pub async fn Fn() -> Result<()> {
 					error!("A download task failed: {}", AppError);
 
 					ErrorsEncountered += 1;
-				}
+				},
+
 				// A genuinely successful task adds nothing to the error count
 				// and leaves the success path untouched.
-				Ok(Ok(())) => {}
+				Ok(Ok(())) => {},
 			}
 		}
 
 		if ErrorsEncountered > 0 {
 			error!(
-				"Completed with {} of {} download task(s) in error; aborting vendoring before finalization.",
+				"Completed with {} of {} download task(s) in error; aborting \
+				 vendoring before finalization.",
 				ErrorsEncountered, TotalTasks
 			);
 
@@ -989,8 +1154,11 @@ pub async fn Fn() -> Result<()> {
 			// task errors above stay logged; this names the failing operation
 			// (vendoring download) and its count at the pipeline boundary.
 			return Err(anyhow!(
-				"Sidecar vendoring download failed: {} of {} download task(s) failed (panic, cancellation, or per-file error); no usable sidecar set can be guaranteed",
-				ErrorsEncountered, TotalTasks
+				"Sidecar vendoring download failed: {} of {} download task(s) \
+				 failed (panic, cancellation, or per-file error); no usable \
+				 sidecar set can be guaranteed",
+				ErrorsEncountered,
+				TotalTasks
 			));
 		}
 	}
@@ -1000,16 +1168,20 @@ pub async fn Fn() -> Result<()> {
 
 	match Cache.lock() {
 		Ok(Guard) => Guard.Save(&CachePath)?,
+
 		Err(Poisoned) => {
 			warn!(
-				"Cache mutex poisoned while saving the download cache; recovering cache data to avoid a panic and retrying the save."
+				"Cache mutex poisoned while saving the download cache; \
+				 recovering cache data to avoid a panic and retrying the save."
 			);
 
 			Poisoned.into_inner().Save(&CachePath)?
 		},
 	};
 
-	info!("All sidecar binaries have been successfully processed and organized.");
+	info!(
+		"All sidecar binaries have been successfully processed and organized."
+	);
 
 	Ok(())
 }

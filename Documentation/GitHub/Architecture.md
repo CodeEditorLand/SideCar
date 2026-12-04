@@ -63,13 +63,13 @@ dependency binaries for `Land`:
 - Downloads them from official sources
 - Makes them available to `Mountain` at build time and runtime
 
-| Attribute | Value |
-| -------- | -------- |
-| Language | `Rust` (edition 2024) |
-| Crate type | Library + Binary |
+| Attribute    | Value                                                                 |
+| ------------ | --------------------------------------------------------------------- |
+| Language     | `Rust` (edition 2024)                                                 |
+| Crate type   | Library + Binary                                                      |
 | Dependencies | `tokio`, `reqwest`, `serde`, `zip`, `tar`, `flate2`, `Common`, `Mist` |
-| Consumed by | `Mountain` (build-time binary selection) |
-| Storage | `SideCar/Cache.json` + per-platform cached binaries |
+| Consumed by  | `Mountain` (build-time binary selection)                              |
+| Storage      | `SideCar/Cache.json` + per-platform cached binaries                   |
 
 ---
 
@@ -97,11 +97,11 @@ dependency binaries for `Land`:
 
 ### Module Map 🗺️
 
-| Path | Purpose |
-| -------- | -------- |
+| Path                 | Purpose                                                 |
+| -------------------- | ------------------------------------------------------- |
 | `Source/Download.rs` | Binary download, archive extraction, platform targeting |
-| `Source/Library.rs` | Library root |
-| `Source/main.rs` | Binary entry point for standalone operation |
+| `Source/Library.rs`  | Library root                                            |
+| `Source/main.rs`     | Binary entry point for standalone operation             |
 
 ---
 
@@ -167,13 +167,13 @@ flowchart TD
 
 The `Download` module handles archive retrieval and extraction:
 
-| Operation | Description |
-| -------- | -------- |
-| URL construction | Builds platform-specific download URL from version + platform |
-| HTTP download | Streaming download with timeout and retry |
-| SHA-256 verification | Checksum verification against published hash |
-| Archive extraction | `.tar.gz` decompression with platform prefix stripping |
-| Binary placement | Single binary extracted to `SideCar/{platform}/node` |
+| Operation            | Description                                                   |
+| -------------------- | ------------------------------------------------------------- |
+| URL construction     | Builds platform-specific download URL from version + platform |
+| HTTP download        | Streaming download with timeout and retry                     |
+| SHA-256 verification | Checksum verification against published hash                  |
+| Archive extraction   | `.tar.gz` decompression with platform prefix stripping        |
+| Binary placement     | Single binary extracted to `SideCar/{platform}/node`          |
 
 ### Download Flow 📋
 
@@ -211,12 +211,12 @@ sequenceDiagram
 
 ## Supported Platforms ⚙️
 
-| Target Triple | Platform String | Archive Pattern |
-| -------- | -------- | -------- |
-| `aarch64-apple-darwin` | `darwin-arm64` | `node-v{version}-darwin-arm64.tar.gz` |
-| `x86_64-apple-darwin` | `darwin-x64` | `node-v{version}-darwin-x64.tar.gz` |
-| `aarch64-unknown-linux-gnu` | `linux-arm64` | `node-v{version}-linux-arm64.tar.gz` |
-| `x86_64-unknown-linux-gnu` | `linux-x64` | `node-v{version}-linux-x64.tar.gz` |
+| Target Triple               | Platform String | Archive Pattern                       |
+| --------------------------- | --------------- | ------------------------------------- |
+| `aarch64-apple-darwin`      | `darwin-arm64`  | `node-v{version}-darwin-arm64.tar.gz` |
+| `x86_64-apple-darwin`       | `darwin-x64`    | `node-v{version}-darwin-x64.tar.gz`   |
+| `aarch64-unknown-linux-gnu` | `linux-arm64`   | `node-v{version}-linux-arm64.tar.gz`  |
+| `x86_64-unknown-linux-gnu`  | `linux-x64`     | `node-v{version}-linux-x64.tar.gz`    |
 
 ---
 
@@ -238,13 +238,13 @@ sequenceDiagram
 }
 ```
 
-| Cache Key | Value | Description |
-| -------- | -------- | -------- |
-| Version key | `{version}-{platform}` | Uniquely identifies a binary |
-| `path` | Relative path | Location of cached binary |
-| `sha256` | Hex string | Checksum for integrity verification |
-| `downloaded_at` | ISO 8601 | Timestamp of download |
-| `size` | Bytes | Binary file size |
+| Cache Key       | Value                  | Description                         |
+| --------------- | ---------------------- | ----------------------------------- |
+| Version key     | `{version}-{platform}` | Uniquely identifies a binary        |
+| `path`          | Relative path          | Location of cached binary           |
+| `sha256`        | Hex string             | Checksum for integrity verification |
+| `downloaded_at` | ISO 8601               | Timestamp of download               |
+| `size`          | Bytes                  | Binary file size                    |
 
 Cache entries are invalidated when:
 
@@ -256,16 +256,16 @@ Cache entries are invalidated when:
 
 ## Shim Compatibility 🛡️
 
-| Low-Level Shim | Coverage Shim |
-| -------- | -------- |
-| Tier: `TierShim=Own\|Preempt` | Tier: `TierShim=Proxy\|Replace` |
-| Engine prototype hooks | Service routing + audit |
+| Low-Level Shim                                 | Coverage Shim                      |
+| ---------------------------------------------- | ---------------------------------- |
+| Tier: `TierShim=Own\|Preempt`                  | Tier: `TierShim=Proxy\|Replace`    |
+| Engine prototype hooks                         | Service routing + audit            |
 | Error, Emitter, Cancel, Dispose, Async, Timing | IPC SwallowMap, DI proxy, AuditLog |
 
 > This Element supports the `Land` deep-shim interception system. The shim
 > intercepts `VS Code` engine events at both the `JavaScript` prototype level
-> (orange) and the application service level (blue). Gated behind `TierShim`
-> env var (default: `None` - zero overhead). See the
+> (orange) and the application service level (blue). Gated behind `TierShim` env
+> var (default: `None` - zero overhead). See the
 > [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
 
 **Shim Modules:** No shim-specific modules - events routed through

@@ -26,8 +26,8 @@
 //!
 //! ## Modules
 //!
-//! - [`Download`]: Platform-aware binary fetching (no checksum verification
-//!   is performed today)
+//! - [`Download`]: Platform-aware binary fetching (no checksum verification is
+//!   performed today)
 //!
 //! ## Binary targets
 //!
