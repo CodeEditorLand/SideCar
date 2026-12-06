@@ -222,13 +222,13 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 
 		// Check B: Does a Cargo.toml exist in current directory with
 		// package.name = "SideCar"? → return current directory
-		let CargoTomlPath = CurrentDir.join("Cargo.toml");
+		let CargoTOMLPath = CurrentDir.join("Cargo.toml");
 
-		if CargoTomlPath.exists() {
-			if let Ok(CargoContents) = fs::read_to_string(&CargoTomlPath) {
-				if let Ok(Toml) = toml::from_str::<toml::Value>(&CargoContents)
+		if CargoTOMLPath.exists() {
+			if let Ok(CargoContents) = fs::read_to_string(&CargoTOMLPath) {
+				if let Ok(Manifest) = toml::from_str::<toml::Value>(&CargoContents)
 				{
-					if let Some(Package) = Toml.get("package") {
+					if let Some(Package) = Manifest.get("package") {
 						if let Some(PackageName) =
 							Package.get("name").and_then(|v| v.as_str())
 						{
@@ -250,15 +250,15 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 		// Check C: Does Element/SideCar/Cargo.toml exist relative to current
 		// directory AND does it have package.name = "SideCar"? → return
 		// Element/SideCar subdirectory path
-		let SubdirCargoTomlPath =
+		let SubdirCargoTOMLPath =
 			CurrentDir.join("Element").join("SideCar").join("Cargo.toml");
 
-		if SubdirCargoTomlPath.exists() {
-			if let Ok(CargoContents) = fs::read_to_string(&SubdirCargoTomlPath)
+		if SubdirCargoTOMLPath.exists() {
+			if let Ok(CargoContents) = fs::read_to_string(&SubdirCargoTOMLPath)
 			{
-				if let Ok(Toml) = toml::from_str::<toml::Value>(&CargoContents)
+				if let Ok(Manifest) = toml::from_str::<toml::Value>(&CargoContents)
 				{
-					if let Some(Package) = Toml.get("package") {
+					if let Some(Package) = Manifest.get("package") {
 						if let Some(PackageName) =
 							Package.get("name").and_then(|v| v.as_str())
 						{
@@ -367,7 +367,7 @@ fn GetSidecarsToFetch() -> HashMap<String, Vec<String>> {
 ///
 /// Reads the `RUST_LOG` environment variable. Defaults to `"info"` if unset.
 /// Supported levels: `error`, `warn`, `info`, `debug`, `trace`.
-pub const LogEnv:&str = "RUST_LOG";
+pub const LogEnvironmentVariable:&str = "RUST_LOG";
 
 /// Total per-request timeout for the shared vendoring HTTP client.
 ///
@@ -789,7 +789,7 @@ async fn ProcessDownloadTask(
 
 /// Initialises the coloured terminal logger for the application.
 ///
-/// Reads the log level from the [`LogEnv`] environment variable (defaults to
+/// Reads the log level from the [`LogEnvironmentVariable`] environment variable (defaults to
 /// `"info"`), and configures [`env_logger`] with a custom format that prefixes
 /// each line with a coloured `[Download]` tag and the log level.
 /// Must be called once at process start before any logging macros.
@@ -798,7 +798,7 @@ async fn ProcessDownloadTask(
 ///
 /// Panics if the logger has already been initialised elsewhere in the process.
 pub fn Logger() {
-	let LevelText = env::var(LogEnv).unwrap_or_else(|_| "info".to_string());
+	let LevelText = env::var(LogEnvironmentVariable).unwrap_or_else(|_| "info".to_string());
 
 	let LogLevel =
 		LevelText.parse::<LevelFilter>().unwrap_or(LevelFilter::Info);
@@ -870,7 +870,7 @@ pub async fn Fn() -> Result<()> {
 	// CaptureSession at :47), so a second call emits a duplicate session
 	// event. Tier::SideCar is the correct context for both entry points.
 	CommonLibrary::Telemetry::Initialize::Fn(
-		CommonLibrary::Telemetry::Tier::Tier::SideCar,
+		CommonLibrary::Telemetry::Tier::Enum::SideCar,
 	)
 	.await;
 
@@ -916,7 +916,7 @@ pub async fn Fn() -> Result<()> {
 	// timeout to `None`, so without these a peer that stops answering the
 	// chunk stream in `DownloadFile` can hang the pipeline forever. The same
 	// client backs the version-index fetch and every archive download.
-	let HttpClient = Client::builder()
+	let HTTPClient = Client::builder()
 		.timeout(RequestTimeout)
 		.connect_timeout(ConnectTimeout)
 		.build()
@@ -929,7 +929,7 @@ pub async fn Fn() -> Result<()> {
 	let SidecarsToFetch = GetSidecarsToFetch();
 
 	// Fetch Node versions once to be used by all tasks.
-	let NodeVersions = FetchNodeVersions(&HttpClient).await?;
+	let NodeVersions = FetchNodeVersions(&HTTPClient).await?;
 
 	let mut TasksToRun = Vec::new();
 
@@ -1086,7 +1086,7 @@ pub async fn Fn() -> Result<()> {
 		// Run tasks concurrently.
 		let Results = stream::iter(TasksToRun)
 			.map(|Task| {
-				let Client = HttpClient.clone();
+				let Client = HTTPClient.clone();
 
 				let Cache = Arc::clone(&Cache);
 
