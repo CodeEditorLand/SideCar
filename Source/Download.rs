@@ -226,7 +226,8 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 
 		if CargoTOMLPath.exists() {
 			if let Ok(CargoContents) = fs::read_to_string(&CargoTOMLPath) {
-				if let Ok(Manifest) = toml::from_str::<toml::Value>(&CargoContents)
+				if let Ok(Manifest) =
+					toml::from_str::<toml::Value>(&CargoContents)
 				{
 					if let Some(Package) = Manifest.get("package") {
 						if let Some(PackageName) =
@@ -256,7 +257,8 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 		if SubdirCargoTOMLPath.exists() {
 			if let Ok(CargoContents) = fs::read_to_string(&SubdirCargoTOMLPath)
 			{
-				if let Ok(Manifest) = toml::from_str::<toml::Value>(&CargoContents)
+				if let Ok(Manifest) =
+					toml::from_str::<toml::Value>(&CargoContents)
 				{
 					if let Some(Package) = Manifest.get("package") {
 						if let Some(PackageName) =
@@ -789,16 +791,17 @@ async fn ProcessDownloadTask(
 
 /// Initialises the coloured terminal logger for the application.
 ///
-/// Reads the log level from the [`LogEnvironmentVariable`] environment variable (defaults to
-/// `"info"`), and configures [`env_logger`] with a custom format that prefixes
-/// each line with a coloured `[Download]` tag and the log level.
+/// Reads the log level from the [`LogEnvironmentVariable`] environment variable
+/// (defaults to `"info"`), and configures [`env_logger`] with a custom format
+/// that prefixes each line with a coloured `[Download]` tag and the log level.
 /// Must be called once at process start before any logging macros.
 ///
 /// ## Panics
 ///
 /// Panics if the logger has already been initialised elsewhere in the process.
 pub fn Logger() {
-	let LevelText = env::var(LogEnvironmentVariable).unwrap_or_else(|_| "info".to_string());
+	let LevelText =
+		env::var(LogEnvironmentVariable).unwrap_or_else(|_| "info".to_string());
 
 	let LogLevel =
 		LevelText.parse::<LevelFilter>().unwrap_or(LevelFilter::Info);
