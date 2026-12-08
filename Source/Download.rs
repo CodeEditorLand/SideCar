@@ -225,27 +225,39 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 		let CargoTOMLPath = CurrentDir.join("Cargo.toml");
 
 		if CargoTOMLPath.exists() {
-			if let Ok(CargoContents) = fs::read_to_string(&CargoTOMLPath) {
-				if let Ok(Manifest) =
-					toml::from_str::<toml::Value>(&CargoContents)
-				{
-					if let Some(Package) = Manifest.get("package") {
-						if let Some(PackageName) =
-							Package.get("name").and_then(|v| v.as_str())
-						{
-							if PackageName == "SideCar" {
-								// Verify that Source subdirectory exists as
-								// additional confirmation.
-								let SourceDir = CurrentDir.join("Source");
+			match fs::read_to_string(&CargoTOMLPath) {
+	Ok(CargoContents) => {
+					match toml::from_str::<toml::Value>(&CargoContents) {
+	Ok(Manifest) => {
+							match Manifest.get("package") {
+	Some(Package) => {
+									match Package.get("name").and_then(|v| v.as_str()) {
+	Some(PackageName) => {
+											if PackageName == "SideCar" {
+												// Verify that Source subdirectory exists as
+												// additional confirmation.
+												let SourceDir = CurrentDir.join("Source");
 
-								if SourceDir.exists() {
-									return Ok(CurrentDir.to_path_buf());
-								}
-							}
-						}
-					}
-				}
-			}
+												if SourceDir.exists() {
+													return Ok(CurrentDir.to_path_buf());
+												}
+											}
+									
+	},
+
+	None => {}}
+							
+	},
+
+	None => {}}
+					
+	},
+
+	Err(_) => {}}
+			
+	},
+
+	Err(_) => {}}
 		}
 
 		// Check C: Does Element/SideCar/Cargo.toml exist relative to current
@@ -255,35 +267,46 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 			CurrentDir.join("Element").join("SideCar").join("Cargo.toml");
 
 		if SubdirCargoTOMLPath.exists() {
-			if let Ok(CargoContents) = fs::read_to_string(&SubdirCargoTOMLPath)
-			{
-				if let Ok(Manifest) =
-					toml::from_str::<toml::Value>(&CargoContents)
-				{
-					if let Some(Package) = Manifest.get("package") {
-						if let Some(PackageName) =
-							Package.get("name").and_then(|v| v.as_str())
-						{
-							if PackageName == "SideCar" {
-								// Verify that the Element/SideCar/Source
-								// subdirectory exists.
-								let SourceDir = CurrentDir
-									.join("Element")
-									.join("SideCar")
-									.join("Source");
+			match fs::read_to_string(&SubdirCargoTOMLPath) {
+	Ok(CargoContents) => {
+					match toml::from_str::<toml::Value>(&CargoContents) {
+	Ok(Manifest) => {
+							match Manifest.get("package") {
+	Some(Package) => {
+									match Package.get("name").and_then(|v| v.as_str()) {
+	Some(PackageName) => {
+											if PackageName == "SideCar" {
+												// Verify that the Element/SideCar/Source
+												// subdirectory exists.
+												let SourceDir = CurrentDir
+													.join("Element")
+													.join("SideCar")
+													.join("Source");
 
-								if SourceDir.exists() {
-									// Return the full path to the
-									// Element/SideCar subdirectory.
-									return Ok(CurrentDir
-										.join("Element")
-										.join("SideCar"));
-								}
-							}
-						}
-					}
-				}
-			}
+												if SourceDir.exists() {
+													// Return the full path to the
+													// Element/SideCar subdirectory.
+													return Ok(CurrentDir
+														.join("Element")
+														.join("SideCar"));
+												}
+											}
+									
+	},
+
+	None => {}}
+							
+	},
+
+	None => {}}
+					
+	},
+
+	Err(_) => {}}
+			
+	},
+
+	Err(_) => {}}
 		}
 
 		// Move up one level.
@@ -612,22 +635,26 @@ async fn DownloadFile(
 	// A stream that ends before the advertised Content-Length is a partial
 	// download. Warn and fail rather than installing a truncated archive and
 	// reporting success for it.
-	if let Some(Expected) = ExpectedLength {
-		if BytesWritten < Expected {
-			warn!(
-				"      Partial download from {}: received {} of {} byte(s); \
-				 discarding.",
-				URL, BytesWritten, Expected
-			);
+	match ExpectedLength {
+	Some(Expected) => {
+			if BytesWritten < Expected {
+				warn!(
+					"      Partial download from {}: received {} of {} byte(s); \
+					 discarding.",
+					URL, BytesWritten, Expected
+				);
 
-			return Err(anyhow!(
-				"Partial download from {}: received {} of {} byte(s)",
-				URL,
-				BytesWritten,
-				Expected
-			));
-		}
-	}
+				return Err(anyhow!(
+					"Partial download from {}: received {} of {} byte(s)",
+					URL,
+					BytesWritten,
+					Expected
+				));
+			}
+	
+	},
+
+	None => {}}
 
 	Ok(())
 }
@@ -695,32 +722,36 @@ async fn ProcessDownloadTask(
 		Task.TauriTargetTriple, Task.SidecarName, Task.DownloadURL
 	);
 
-	if let Err(Error) =
-		DownloadFile(&Client, &Task.DownloadURL, &ArchivePath).await
-	{
-		error!(
-			"      [{}/{}] Failed to download {}: {}",
-			Task.TauriTargetTriple, Task.SidecarName, ArchiveName, Error
-		);
+	match DownloadFile(&Client, &Task.DownloadURL, &ArchivePath).await {
+	Err(Error) => {
+			error!(
+				"      [{}/{}] Failed to download {}: {}",
+				Task.TauriTargetTriple, Task.SidecarName, ArchiveName, Error
+			);
 
-		return Err(Error.into());
-	}
+			return Err(Error.into());
+	
+	},
+
+	Ok(_) => {}}
 
 	info!(
 		"      [{}/{}] Extracting archive...",
 		Task.TauriTargetTriple, Task.SidecarName
 	);
 
-	if let Err(Error) =
-		ExtractArchive(&Task.ArchiveType, &ArchivePath, TempDirectory.path())
-	{
-		error!(
-			"      [{}/{}] Failed to extract {}: {}",
-			Task.TauriTargetTriple, Task.SidecarName, ArchiveName, Error
-		);
+	match ExtractArchive(&Task.ArchiveType, &ArchivePath, TempDirectory.path()) {
+	Err(Error) => {
+			error!(
+				"      [{}/{}] Failed to extract {}: {}",
+				Task.TauriTargetTriple, Task.SidecarName, ArchiveName, Error
+			);
 
-		return Err(Error.into());
-	}
+			return Err(Error.into());
+	
+	},
+
+	Ok(_) => {}}
 
 	let ExtractedPath = TempDirectory.path().join(&Task.ExtractedFolderName);
 
@@ -743,9 +774,13 @@ async fn ProcessDownloadTask(
 	}
 
 	// Ensure the parent of the final destination exists.
-	if let Some(Parent) = Task.DestinationDirectory.parent() {
-		fs::create_dir_all(Parent)?;
-	}
+	match Task.DestinationDirectory.parent() {
+	Some(Parent) => {
+			fs::create_dir_all(Parent)?;
+	
+	},
+
+	None => {}}
 
 	info!("      Installing to: {:?}", Task.DestinationDirectory);
 
@@ -1195,12 +1230,16 @@ pub async fn Fn() -> Result<()> {
 /// with status 1 on failure.
 fn main() {
 	// We use a block here to handle the Result from Fn.
-	if let Err(Error) = Fn() {
-		// The logger should already be initialized by Fn, so we can use it.
-		error!("The application encountered a fatal error: {}", Error);
+	match Fn() {
+	Err(Error) => {
+			// The logger should already be initialized by Fn, so we can use it.
+			error!("The application encountered a fatal error: {}", Error);
 
-		std::process::exit(1);
-	}
+			std::process::exit(1);
+	
+	},
+
+	Ok(_) => {}}
 }
 
 // --- Imports ---
