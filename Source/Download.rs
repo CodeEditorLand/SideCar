@@ -226,38 +226,44 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 
 		if CargoTOMLPath.exists() {
 			match fs::read_to_string(&CargoTOMLPath) {
-	Ok(CargoContents) => {
+				Ok(CargoContents) => {
 					match toml::from_str::<toml::Value>(&CargoContents) {
-	Ok(Manifest) => {
+						Ok(Manifest) => {
 							match Manifest.get("package") {
-	Some(Package) => {
-									match Package.get("name").and_then(|v| v.as_str()) {
-	Some(PackageName) => {
+								Some(Package) => {
+									match Package
+										.get("name")
+										.and_then(|v| v.as_str())
+									{
+										Some(PackageName) => {
 											if PackageName == "SideCar" {
-												// Verify that Source subdirectory exists as
+												// Verify that Source
+												// subdirectory exists as
 												// additional confirmation.
-												let SourceDir = CurrentDir.join("Source");
+												let SourceDir =
+													CurrentDir.join("Source");
 
 												if SourceDir.exists() {
-													return Ok(CurrentDir.to_path_buf());
+													return Ok(CurrentDir
+														.to_path_buf());
 												}
 											}
-									
-	},
+										},
 
-	None => {}}
-							
-	},
+										None => {},
+									}
+								},
 
-	None => {}}
-					
-	},
+								None => {},
+							}
+						},
 
-	Err(_) => {}}
-			
-	},
+						Err(_) => {},
+					}
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 		}
 
 		// Check C: Does Element/SideCar/Cargo.toml exist relative to current
@@ -268,15 +274,19 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 
 		if SubdirCargoTOMLPath.exists() {
 			match fs::read_to_string(&SubdirCargoTOMLPath) {
-	Ok(CargoContents) => {
+				Ok(CargoContents) => {
 					match toml::from_str::<toml::Value>(&CargoContents) {
-	Ok(Manifest) => {
+						Ok(Manifest) => {
 							match Manifest.get("package") {
-	Some(Package) => {
-									match Package.get("name").and_then(|v| v.as_str()) {
-	Some(PackageName) => {
+								Some(Package) => {
+									match Package
+										.get("name")
+										.and_then(|v| v.as_str())
+									{
+										Some(PackageName) => {
 											if PackageName == "SideCar" {
-												// Verify that the Element/SideCar/Source
+												// Verify that the
+												// Element/SideCar/Source
 												// subdirectory exists.
 												let SourceDir = CurrentDir
 													.join("Element")
@@ -284,29 +294,30 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 													.join("Source");
 
 												if SourceDir.exists() {
-													// Return the full path to the
-													// Element/SideCar subdirectory.
+													// Return the full path to
+													// the Element/SideCar
+													// subdirectory.
 													return Ok(CurrentDir
 														.join("Element")
 														.join("SideCar"));
 												}
 											}
-									
-	},
+										},
 
-	None => {}}
-							
-	},
+										None => {},
+									}
+								},
 
-	None => {}}
-					
-	},
+								None => {},
+							}
+						},
 
-	Err(_) => {}}
-			
-	},
+						Err(_) => {},
+					}
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 		}
 
 		// Move up one level.
@@ -636,11 +647,11 @@ async fn DownloadFile(
 	// download. Warn and fail rather than installing a truncated archive and
 	// reporting success for it.
 	match ExpectedLength {
-	Some(Expected) => {
+		Some(Expected) => {
 			if BytesWritten < Expected {
 				warn!(
-					"      Partial download from {}: received {} of {} byte(s); \
-					 discarding.",
+					"      Partial download from {}: received {} of {} \
+					 byte(s); discarding.",
 					URL, BytesWritten, Expected
 				);
 
@@ -651,10 +662,10 @@ async fn DownloadFile(
 					Expected
 				));
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	Ok(())
 }
@@ -723,35 +734,36 @@ async fn ProcessDownloadTask(
 	);
 
 	match DownloadFile(&Client, &Task.DownloadURL, &ArchivePath).await {
-	Err(Error) => {
+		Err(Error) => {
 			error!(
 				"      [{}/{}] Failed to download {}: {}",
 				Task.TauriTargetTriple, Task.SidecarName, ArchiveName, Error
 			);
 
 			return Err(Error.into());
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	info!(
 		"      [{}/{}] Extracting archive...",
 		Task.TauriTargetTriple, Task.SidecarName
 	);
 
-	match ExtractArchive(&Task.ArchiveType, &ArchivePath, TempDirectory.path()) {
-	Err(Error) => {
+	match ExtractArchive(&Task.ArchiveType, &ArchivePath, TempDirectory.path())
+	{
+		Err(Error) => {
 			error!(
 				"      [{}/{}] Failed to extract {}: {}",
 				Task.TauriTargetTriple, Task.SidecarName, ArchiveName, Error
 			);
 
 			return Err(Error.into());
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	let ExtractedPath = TempDirectory.path().join(&Task.ExtractedFolderName);
 
@@ -775,12 +787,12 @@ async fn ProcessDownloadTask(
 
 	// Ensure the parent of the final destination exists.
 	match Task.DestinationDirectory.parent() {
-	Some(Parent) => {
+		Some(Parent) => {
 			fs::create_dir_all(Parent)?;
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	info!("      Installing to: {:?}", Task.DestinationDirectory);
 
@@ -1231,15 +1243,15 @@ pub async fn Fn() -> Result<()> {
 fn main() {
 	// We use a block here to handle the Result from Fn.
 	match Fn() {
-	Err(Error) => {
+		Err(Error) => {
 			// The logger should already be initialized by Fn, so we can use it.
 			error!("The application encountered a fatal error: {}", Error);
 
 			std::process::exit(1);
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 }
 
 // --- Imports ---
