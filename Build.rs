@@ -1,3 +1,16 @@
+//! # SideCar::Build: bake the crate version
+//!
+//! ## What this is
+//!
+//! Reads `Cargo.toml`, emits `CARGO_PKG_VERSION` from the manifest's own
+//! version, and declares the rerun triggers for the manifest and the DNS
+//! override resource.
+//!
+//! ## What it refuses
+//!
+//! - A silent manifest: an unreadable or unparsable `Cargo.toml` panics with the
+//!   reason, because a binary carrying no version is worse than a failed build.
+
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -7,6 +20,8 @@
 	unused_variables,
 	unused_assignments
 )]
+
+use serde::Deserialize;
 
 #[derive(Deserialize)]
 struct Manifest {
@@ -33,5 +48,3 @@ fn main() {
 		.version
 	);
 }
-
-use serde::Deserialize;

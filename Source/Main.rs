@@ -30,9 +30,13 @@ fn main() {
 	// logged with its cause and reported through the process exit status - the
 	// pipeline itself degrades per-file, so this path is reached only when the
 	// run cannot produce a usable sidecar at all.
-	if let Err(Error) = SideCar::Download::Fn() {
-		error!("The application encountered a fatal error: {}", Error);
+	match SideCar::Download::Fn() {
+		Ok(()) => {},
 
-		std::process::exit(1);
+		Err(Error) => {
+			error!("The application encountered a fatal error: {}", Error);
+
+			std::process::exit(1);
+		},
 	}
 }
