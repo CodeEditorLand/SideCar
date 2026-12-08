@@ -8,8 +8,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A silent manifest: an unreadable or unparsable `Cargo.toml` panics with the
-//!   reason, because a binary carrying no version is worse than a failed build.
+//! - A silent manifest: an unreadable or unparsable `Cargo.toml` panics with
+//!   the reason, because a binary carrying no version is worse than a failed
+//!   build.
 
 #![allow(
 	non_snake_case,
