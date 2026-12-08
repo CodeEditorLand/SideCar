@@ -4,7 +4,7 @@ path = "Source/Download.rs"
 
 [[bin]]
 name = "SideCar"
-path = "Source/main.rs"
+path = "Source/Main.rs"
 
 [build-dependencies]
 serde = { workspace = true, features = ["derive"] }
