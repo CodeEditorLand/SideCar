@@ -1,3 +1,5 @@
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
 	non_snake_case,
