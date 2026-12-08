@@ -12,6 +12,9 @@
 //!   the reason, because a binary carrying no version is worse than a failed
 //!   build.
 
+//! Implementation detail: `Manifest` and `Package` are the deserialisation shapes
+//! `main` alone reads, so they live here rather than at their own addresses.
+
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
