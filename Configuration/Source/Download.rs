@@ -214,10 +214,8 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 	loop {
 		// Check A: Does Configuration/Source/Library.rs exist in current
 		// directory? → return current directory
-		let LibraryRsPath = CurrentDir
-			.join("Configuration")
-			.join("Source")
-			.join("Library.rs");
+		let LibraryRsPath =
+			CurrentDir.join("Configuration").join("Source").join("Library.rs");
 
 		if LibraryRsPath.exists() {
 			return Ok(CurrentDir.to_path_buf());
@@ -243,10 +241,9 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 												// Verify that Source
 												// subdirectory exists as
 												// additional confirmation.
-												let SourceDir =
-													CurrentDir
-														.join("Configuration")
-														.join("Source");
+												let SourceDir = CurrentDir
+													.join("Configuration")
+													.join("Source");
 
 												if SourceDir.exists() {
 													return Ok(CurrentDir
