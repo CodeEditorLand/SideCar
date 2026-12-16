@@ -1273,3 +1273,129 @@ use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use tempfile::Builder;
 use toml;
+
+#[cfg(test)]
+mod Tests {
+	use super::{
+		GetPlatformMatrix,
+		GetSidecarsToFetch,
+		NodeVersionInfo,
+		ResolveLatestPatchVersion,
+		UpdateGitattributes,
+	};
+
+	#[test]
+	fn the_platform_matrix_names_every_target() {
+		let Matrix = GetPlatformMatrix();
+
+		assert_eq!(Matrix.len(), 5);
+
+		let Mac = Matrix
+			.iter()
+			.find(|Each| Each.DownloadIdentifier == "darwin-arm64")
+			.expect("darwin-arm64 row");
+
+		assert_eq!(Mac.ArchiveExtension, "tar.gz");
+
+		assert_eq!(Mac.TauriTargetTriple, "aarch64-apple-darwin");
+
+		let Windows = Matrix
+			.iter()
+			.find(|Each| Each.DownloadIdentifier == "win-x64")
+			.expect("win-x64 row");
+
+		assert_eq!(Windows.ArchiveExtension, "zip");
+
+		assert_eq!(Windows.TauriTargetTriple, "x86_64-pc-windows-msvc");
+	}
+
+	#[test]
+	fn the_sidecar_list_names_node_majors() {
+		let Sidecars = GetSidecarsToFetch();
+
+		let Majors = Sidecars.get("NODE").expect("the NODE sidecar");
+
+		assert_eq!(Majors.first().map(String::as_str), Some("24"));
+
+		assert!(Majors.contains(&String::from("22")));
+
+		assert!(Majors.contains(&String::from("16")));
+	}
+
+	#[test]
+	fn resolve_latest_patch_version_picks_the_major() {
+		let Versions = vec![
+			NodeVersionInfo { version:String::from("v24.1.0") },
+
+			NodeVersionInfo { version:String::from("v22.3.1") },
+
+			NodeVersionInfo { version:String::from("v22.2.0") },
+		];
+
+		assert_eq!(
+			ResolveLatestPatchVersion("22", &Versions).as_deref(),
+			Some("v22.3.1")
+		);
+
+		assert_eq!(ResolveLatestPatchVersion("20", &Versions), None);
+
+		// The dot after the major keeps `2` from matching `v22.3.1`.
+		assert_eq!(ResolveLatestPatchVersion("2", &Versions), None);
+	}
+
+	#[test]
+	fn update_gitattributes_creates_and_is_idempotent() {
+		let Dir = tempfile::tempdir().expect("a temporary directory");
+
+		UpdateGitattributes(Dir.path()).expect("the file is created");
+
+		let Path = Dir.path().join(".gitattributes");
+
+		let First = std::fs::read_to_string(&Path).expect("the file is read");
+
+		assert!(First.contains(
+			"Target/debug/SideCar filter=lfs diff=lfs merge=lfs -text"
+		));
+
+		assert!(First.contains(
+			"**/NODE/**/bin/node filter=lfs diff=lfs merge=lfs -text"
+		));
+
+		UpdateGitattributes(Dir.path()).expect("the second run succeeds");
+
+		let Second =
+			std::fs::read_to_string(&Path).expect("the file is read again");
+
+		assert_eq!(First, Second, "a second run adds nothing");
+	}
+
+	#[test]
+	fn update_gitattributes_appends_only_the_missing_rules() {
+		let Dir = tempfile::tempdir().expect("a temporary directory");
+
+		let Path = Dir.path().join(".gitattributes");
+
+		std::fs::write(
+			&Path,
+			"Target/debug/SideCar filter=lfs diff=lfs merge=lfs -text\n",
+		)
+		.expect("the partial file is written");
+
+		UpdateGitattributes(Dir.path()).expect("missing rules are appended");
+
+		let Text = std::fs::read_to_string(&Path).expect("the file is read");
+
+		assert_eq!(
+			Text.matches(
+				"Target/debug/SideCar filter=lfs diff=lfs merge=lfs -text"
+			)
+			.count(),
+			1,
+			"an existing rule is not duplicated"
+		);
+
+		assert!(Text.contains(
+			"**/NODE/**/bin/node filter=lfs diff=lfs merge=lfs -text"
+		));
+	}
+}
