@@ -1276,6 +1276,7 @@ use toml;
 
 #[cfg(test)]
 mod Tests {
+
 	use super::{
 		GetPlatformMatrix,
 		GetSidecarsToFetch,
@@ -1326,9 +1327,7 @@ mod Tests {
 	fn resolve_latest_patch_version_picks_the_major() {
 		let Versions = vec![
 			NodeVersionInfo { version:String::from("v24.1.0") },
-
 			NodeVersionInfo { version:String::from("v22.3.1") },
-
 			NodeVersionInfo { version:String::from("v22.2.0") },
 		];
 
