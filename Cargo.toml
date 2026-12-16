@@ -11,6 +11,8 @@ serde = { workspace = true, features = ["derive"] }
 toml = { workspace = true }
 
 [dependencies]
+FactoryMacro = { path = "../../Shared/Factory/Macro" }
+
 tokio = { workspace = true, features = ["full"] }
 reqwest = { workspace = true, features = ["json"] }
 serde = { workspace = true, features = ["derive"] }

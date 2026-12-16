@@ -31,6 +31,13 @@
 //!   remains identical to the original script
 //!   (`Architecture/SidecarName/Version`).
 
+use FactoryMacro::T;
+
+use self::Lexeme::S;
+
+#[path = "Lexeme.rs"]
+mod Lexeme;
+
 // --- Type Definitions and Structs ---
 
 /// Platform identifiers for a single target architecture.
@@ -232,10 +239,7 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 						Ok(Manifest) => {
 							match Manifest.get("package") {
 								Some(Package) => {
-									match Package
-										.get("name")
-										.and_then(|v| v.as_str())
-									{
+									match S!(Toml_Text(Package, "name")) {
 										Some(PackageName) => {
 											if PackageName == "SideCar" {
 												// Verify that Source
@@ -281,10 +285,7 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 						Ok(Manifest) => {
 							match Manifest.get("package") {
 								Some(Package) => {
-									match Package
-										.get("name")
-										.and_then(|v| v.as_str())
-									{
+									match S!(Toml_Text(Package, "name")) {
 										Some(PackageName) => {
 											if PackageName == "SideCar" {
 												// Verify that the
