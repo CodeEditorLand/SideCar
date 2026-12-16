@@ -33,10 +33,10 @@
 
 use FactoryMacro::T;
 
-use self::Lexeme::S;
+use self::Template::S;
 
-#[path = "Lexeme.rs"]
-mod Lexeme;
+#[path = "Template.rs"]
+mod Template;
 
 // --- Type Definitions and Structs ---
 

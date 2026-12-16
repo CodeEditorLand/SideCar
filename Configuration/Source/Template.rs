@@ -1,4 +1,4 @@
-//! # Lexeme: SideCar's crate-specific lexemes
+//! # Template: SideCar's crate-specific lexemes
 //!
 //! ## What this is
 //!
