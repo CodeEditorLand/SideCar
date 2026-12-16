@@ -128,7 +128,7 @@ impl DownloadCache {
 			return DownloadCache::default();
 		}
 
-		let FileContents = match fs::read_to_string(CachePath) {
+		match serde_json::from_str(&match fs::read_to_string(CachePath) {
 			Ok(Contents) => Contents,
 
 			Err(Error) => {
@@ -140,9 +140,7 @@ impl DownloadCache {
 
 				return DownloadCache::default();
 			},
-		};
-
-		match serde_json::from_str(&FileContents) {
+		}) {
 			Ok(Cache) => {
 				info!("Successfully loaded download cache.");
 
@@ -179,11 +177,12 @@ impl DownloadCache {
 		let mut Buffer = Vec::new();
 
 		// Create a formatter that uses a tab character for indentation.
-		let Formatter = serde_json::ser::PrettyFormatter::with_indent(b"	");
 
 		// Create a serializer with our custom formatter.
-		let mut Serializer =
-			serde_json::Serializer::with_formatter(&mut Buffer, Formatter);
+		let mut Serializer = serde_json::Serializer::with_formatter(
+			&mut Buffer,
+			serde_json::ser::PrettyFormatter::with_indent(b"	"),
+		);
 
 		// Serialize the sorted cache data into the buffer.
 		CacheToSerialize.serialize(&mut Serializer)?;
@@ -218,10 +217,13 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 	loop {
 		// Check A: Does Configuration/Source/Library.rs exist in current
 		// directory? → return current directory
-		let LibraryRsPath =
-			CurrentDir.join("Configuration").join("Source").join("Library.rs");
 
-		if LibraryRsPath.exists() {
+		if CurrentDir
+			.join("Configuration")
+			.join("Source")
+			.join("Library.rs")
+			.exists()
+		{
 			return Ok(CurrentDir.to_path_buf());
 		}
 
@@ -242,11 +244,12 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 												// Verify that Source
 												// subdirectory exists as
 												// additional confirmation.
-												let SourceDir = CurrentDir
-													.join("Configuration")
-													.join("Source");
 
-												if SourceDir.exists() {
+												if CurrentDir
+													.join("Configuration")
+													.join("Source")
+													.exists()
+												{
 													return Ok(CurrentDir
 														.to_path_buf());
 												}
@@ -288,13 +291,14 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 												// Verify that the
 												// Element/SideCar/Source
 												// subdirectory exists.
-												let SourceDir = CurrentDir
+
+												if CurrentDir
 													.join("Element")
 													.join("SideCar")
 													.join("Configuration")
-													.join("Source");
-
-												if SourceDir.exists() {
+													.join("Source")
+													.exists()
+												{
 													// Return the full path to
 													// the Element/SideCar
 													// subdirectory.
@@ -549,12 +553,10 @@ async fn FetchNodeVersions(Client:&Client) -> Result<Vec<NodeVersionInfo>> {
 		));
 	}
 
-	let Versions = Response
+	Ok(Response
 		.json::<Vec<NodeVersionInfo>>()
 		.await
-		.context("Failed to parse Node.js version index JSON.")?;
-
-	Ok(Versions)
+		.context("Failed to parse Node.js version index JSON.")?)
 }
 
 /// Resolves a major version string (e.g., "22") to the latest full patch
@@ -686,19 +688,15 @@ fn ExtractArchive(
 
 	match ArchiveType {
 		ArchiveType::Zip => {
-			let File = File::open(ArchivePath)?;
-
-			let mut Archive = zip::ZipArchive::new(File)?;
+			let mut Archive = zip::ZipArchive::new(File::open(ArchivePath)?)?;
 
 			Archive.extract(ExtractionDirectory)?;
 		},
 
 		ArchiveType::TarGz => {
-			let File = File::open(ArchivePath)?;
-
-			let Decompressor = flate2::read::GzDecoder::new(File);
-
-			let mut Archive = tar::Archive::new(Decompressor);
+			let mut Archive = tar::Archive::new(flate2::read::GzDecoder::new(
+				File::open(ArchivePath)?,
+			));
 
 			Archive.unpack(ExtractionDirectory)?;
 		},
@@ -848,32 +846,29 @@ async fn ProcessDownloadTask(
 ///
 /// Panics if the logger has already been initialised elsewhere in the process.
 pub fn Logger() {
-	let LevelText =
-		env::var(LogEnvironmentVariable).unwrap_or_else(|_| "info".to_string());
-
-	let LogLevel =
-		LevelText.parse::<LevelFilter>().unwrap_or(LevelFilter::Info);
-
 	env_logger::Builder::new()
-		.filter_level(LogLevel)
+		.filter_level(
+			env::var(LogEnvironmentVariable)
+				.unwrap_or_else(|_| "info".to_string())
+				.parse::<LevelFilter>()
+				.unwrap_or(LevelFilter::Info),
+		)
 		.format(|Buffer, Record| {
-			let LevelStyle = match Record.level() {
-				log::Level::Error => "ERROR".red().bold(),
-
-				log::Level::Warn => "WARN".yellow().bold(),
-
-				log::Level::Info => "INFO".green(),
-
-				log::Level::Debug => "DEBUG".blue(),
-
-				log::Level::Trace => "TRACE".magenta(),
-			};
-
 			writeln!(
 				Buffer,
 				"[{}] [{}]: {}",
 				"Download".red(),
-				LevelStyle,
+				match Record.level() {
+					log::Level::Error => "ERROR".red().bold(),
+
+					log::Level::Warn => "WARN".yellow().bold(),
+
+					log::Level::Info => "INFO".green(),
+
+					log::Level::Debug => "DEBUG".blue(),
+
+					log::Level::Trace => "TRACE".magenta(),
+				},
 				Record.args()
 			)
 		})
@@ -1071,16 +1066,15 @@ pub async fn Fn() -> Result<()> {
 
 					let ArchiveExtension = &Platform.ArchiveExtension;
 
-					let ArchiveName = format!(
-						"node-{}-{}.{}",
-						FullVersion,
-						Platform.DownloadIdentifier,
-						ArchiveExtension
-					);
-
 					let DownloadURL = format!(
 						"https://nodejs.org/dist/{}/{}",
-						FullVersion, ArchiveName
+						FullVersion,
+						format!(
+							"node-{}-{}.{}",
+							FullVersion,
+							Platform.DownloadIdentifier,
+							ArchiveExtension
+						)
 					);
 
 					let ExtractedFolderName = format!(
@@ -1088,7 +1082,7 @@ pub async fn Fn() -> Result<()> {
 						FullVersion, Platform.DownloadIdentifier
 					);
 
-					let Task = DownloadTask {
+					TasksToRun.push(DownloadTask {
 						SidecarName:SidecarName.clone(),
 
 						MajorVersion:MajorVersion.clone(),
@@ -1110,9 +1104,7 @@ pub async fn Fn() -> Result<()> {
 						ExtractedFolderName,
 
 						TauriTargetTriple:Platform.TauriTargetTriple.clone(),
-					};
-
-					TasksToRun.push(Task);
+					});
 				}
 
 				// To add Deno, you would add an `else if SidecarName == "DENO"`
@@ -1131,7 +1123,6 @@ pub async fn Fn() -> Result<()> {
 		);
 
 		// Limit to 8 concurrent jobs or num CPUs, whichever is smaller.
-		let NumberOfConcurrentJobs = num_cpus::get().min(8);
 
 		// Spawn a Tokio task for each download.
 		// Run tasks concurrently.
@@ -1145,7 +1136,7 @@ pub async fn Fn() -> Result<()> {
 					ProcessDownloadTask(Task, Client, Cache).await
 				})
 			})
-			.buffer_unordered(NumberOfConcurrentJobs)
+			.buffer_unordered(num_cpus::get().min(8))
 			.collect::<Vec<_>>()
 			.await;
 
@@ -1314,9 +1305,8 @@ mod Tests {
 
 	#[test]
 	fn the_sidecar_list_names_node_majors() {
-		let Sidecars = GetSidecarsToFetch();
-
-		let Majors = Sidecars.get("NODE").expect("the NODE sidecar");
+		let Majors =
+			GetSidecarsToFetch().get("NODE").expect("the NODE sidecar");
 
 		assert_eq!(Majors.first().map(String::as_str), Some("24"));
 
@@ -1364,10 +1354,11 @@ mod Tests {
 
 		UpdateGitattributes(Dir.path()).expect("the second run succeeds");
 
-		let Second =
-			std::fs::read_to_string(&Path).expect("the file is read again");
-
-		assert_eq!(First, Second, "a second run adds nothing");
+		assert_eq!(
+			First,
+			std::fs::read_to_string(&Path).expect("the file is read again"),
+			"a second run adds nothing"
+		);
 	}
 
 	#[test]
