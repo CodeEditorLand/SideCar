@@ -212,9 +212,12 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 		.context("Executable must be in a directory (not the root).")?;
 
 	loop {
-		// Check A: Does Source/Library.rs exist in current directory? → return
-		// current directory
-		let LibraryRsPath = CurrentDir.join("Source").join("Library.rs");
+		// Check A: Does Configuration/Source/Library.rs exist in current
+		// directory? → return current directory
+		let LibraryRsPath = CurrentDir
+			.join("Configuration")
+			.join("Source")
+			.join("Library.rs");
 
 		if LibraryRsPath.exists() {
 			return Ok(CurrentDir.to_path_buf());
@@ -241,7 +244,9 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 												// subdirectory exists as
 												// additional confirmation.
 												let SourceDir =
-													CurrentDir.join("Source");
+													CurrentDir
+														.join("Configuration")
+														.join("Source");
 
 												if SourceDir.exists() {
 													return Ok(CurrentDir
@@ -291,6 +296,7 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 												let SourceDir = CurrentDir
 													.join("Element")
 													.join("SideCar")
+													.join("Configuration")
 													.join("Source");
 
 												if SourceDir.exists() {

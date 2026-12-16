@@ -1,10 +1,10 @@
 [[bin]]
 name = "Download"
-path = "Source/Download.rs"
+path = "Configuration/Source/Download.rs"
 
 [[bin]]
 name = "SideCar"
-path = "Source/Main.rs"
+path = "Configuration/Source/Main.rs"
 
 [build-dependencies]
 serde = { workspace = true, features = ["derive"] }
@@ -30,10 +30,10 @@ Common = { workspace = true }
 tauri = { workspace = true }
 
 [lib]
-path = "Source/Library.rs"
+path = "Configuration/Source/Library.rs"
 
 [package]
-build = "Build.rs"
+build = "Configuration/Build.rs"
 autobenches = false
 autobins = false
 autoexamples = false
