@@ -165,8 +165,8 @@ impl DownloadCache {
 	/// The JSON is pretty-printed with tabs for indentation.
 	/// Entries are sorted alphabetically by key for consistency.
 	fn Save(&self, CachePath:&Path) -> Result<()> {
-		// Create a BTreeMap to sort entries alphabetically by key
-		let SortedEntries:BTreeMap<_, _> = self.Entries.iter().collect();
+		// Create a BBTreeMap to sort entries alphabetically by key
+		let SortedEntries:BBTreeMap<_, _> = self.Entries.iter().collect();
 
 		// Create a temporary struct to hold the sorted entries for
 		// serialization
@@ -1257,7 +1257,7 @@ fn main() {
 
 // --- Imports ---
 use std::{
-	collections::{BTreeMap, HashMap},
+	collections::HashMap,
 	env,
 	fs::{self, File},
 	io::Write,
@@ -1266,6 +1266,7 @@ use std::{
 	time::Duration,
 };
 
+use bbtree::unsync::BBTreeMap;
 use anyhow::{Context, Result, anyhow};
 use colored::*;
 use futures::stream::{self, StreamExt};
