@@ -31,10 +31,7 @@
 //!   remains identical to the original script
 //!   (`Architecture/SidecarName/Version`).
 
-use FactoryMacro::T;
-
-use self::Template::S;
-
+#[macro_use]
 #[path = "Template.rs"]
 mod Template;
 
