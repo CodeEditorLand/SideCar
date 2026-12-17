@@ -8,7 +8,8 @@
 	dead_code,
 	unused_imports,
 	unused_variables,
-	unused_assignments
+	unused_assignments,
+	clippy::single_match
 )]
 
 //! # SideCar: Pre-Built Node.js Binary Manager
