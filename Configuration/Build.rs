@@ -33,7 +33,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	Backplane::Environment::Package_Boilerplate(&mut Directives)?;
 	Directives.Watch("Resource/dns-override.js");
 
-
 	Directives.Emit()?;
 
 	Ok(())

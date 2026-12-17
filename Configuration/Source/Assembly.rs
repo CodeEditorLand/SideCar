@@ -17,11 +17,16 @@
 
 Backplane::Element_Assembly! {
 	Name: "SideCar",
+
 	Materials: [
 		("Download", Survey, "Acquire", "url", "archive"),
+
 		("Extract", Archive, "Recover", "archive", "tree"),
+
 		("SideCarProcess", Motion, "Invoke", "binary", "process")
 	],
+
 	Requires: ["clock", "filesystem"],
+
 	Provides: ["node-runtime"],
 }
