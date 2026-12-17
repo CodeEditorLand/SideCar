@@ -1,3 +1,19 @@
+//! # SideCar::Main: SideCar binary entry point
+//!
+//! ## What this is
+//!
+//! Application entry point running the sidecar vendoring pipeline
+//! (`SideCar::Download::Fn`: platform resolution, download, cache and
+//! `.gitattributes` bookkeeping); telemetry is initialised exactly once inside
+//! `SideCar::Download::Fn`, the shared pipeline entry point for both binaries;
+//! the library target intentionally holds no `main`.
+//!
+//! ## What it refuses
+//!
+//! - A fatal pipeline error: logged with its cause and reported through exit
+//!   status 1; checksum verification is not performed today; this entry never
+//!   initialises telemetry a second time.
+
 #![allow(
 	non_snake_case,
 	non_camel_case_types,
@@ -8,16 +24,6 @@
 	unused_assignments,
 	clippy::single_match
 )]
-
-//! SideCar binary entry point
-//!
-//! Application entry point that runs the full sidecar vendoring pipeline
-//! (platform resolution, download, cache and `.gitattributes` bookkeeping)
-//! directly against [`SideCar::Download`]. Telemetry is initialised exactly
-//! once inside [`SideCar::Download::Fn`] - the shared pipeline entry point
-//! used by both the `SideCar` and `Download` binaries - so this entry point
-//! must not initialise it a second time. Checksum verification is not
-//! performed today. The library target intentionally holds no `main`.
 
 use log::error;
 
