@@ -6,8 +6,8 @@
 //! Rust rewrite of the shell vendoring script with Tokio concurrent downloads,
 //! a `Cache.json` version cache (newer patch detection per requested major),
 //! `.gitattributes` Git LFS management, `anyhow` error reporting and the
-//! `Architecture/SidecarName/Version` output layout; `Fn` is the shared pipeline
-//! entry point for both binaries and initialises telemetry once.
+//! `Architecture/SidecarName/Version` output layout; `Fn` is the shared
+//! pipeline entry point for both binaries and initialises telemetry once.
 //!
 //! ## What it refuses
 //!
