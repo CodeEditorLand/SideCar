@@ -386,10 +386,12 @@ fn GetPlatformMatrix() -> Vec<PlatformTarget> {
 /// Defines which sidecars and versions to fetch. This structure makes it
 /// easy to add more sidecars like Deno in the future.
 fn GetSidecarsToFetch() -> HashMap<String, Vec<String>> {
+
 	let mut Sidecars = HashMap::new();
 
 	Sidecars.insert(
 		"NODE".to_string(),
+
 		vec!["24", "23", "22", "21", "20", "19", "18", "17", "16"]
 			.into_iter()
 			.map(String::from)
@@ -428,6 +430,7 @@ pub const ConnectTimeout:Duration = Duration::from_secs(30);
 /// If the file does not exist, it is created. If it exists, missing rules are
 /// appended.
 fn UpdateGitattributes(BaseDirectory:&Path) -> Result<()> {
+
 	const GITATTRIBUTES_HEADER:&str = r#"################################################################################
 # Git LFS configuration for vendored Tauri Sidecars
 #
@@ -446,26 +449,47 @@ fn UpdateGitattributes(BaseDirectory:&Path) -> Result<()> {
 
 	const GITATTRIBUTES_RULES:&[&str] = &[
 		"**/NODE/**/bin/node filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/node.exe filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/bin/npm filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/bin/npx filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/bin/corepack filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/npm filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/npm.cmd filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/npx filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/npx.cmd filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/corepack filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/corepack.cmd filter=lfs diff=lfs merge=lfs -text",
+
 		"",
+
 		"# --- Rules for the SideCar build artifacts ---",
+
 		"",
+
 		"Target/debug/*.exe filter=lfs diff=lfs merge=lfs -text",
+
 		"Target/release/*.exe filter=lfs diff=lfs merge=lfs -text",
+
 		"",
+
 		"Target/debug/SideCar filter=lfs diff=lfs merge=lfs -text",
+
 		"Target/release/SideCar filter=lfs diff=lfs merge=lfs -text",
+
 		"",
+
 		"Target/debug/Download filter=lfs diff=lfs merge=lfs -text",
+
 		"Target/release/Download filter=lfs diff=lfs merge=lfs -text",
 	];
 
@@ -477,6 +501,7 @@ fn UpdateGitattributes(BaseDirectory:&Path) -> Result<()> {
 		let mut File = File::create(&GitattributesPath).with_context(|| {
 			format!(
 				"Failed to create .gitattributes file at {:?}",
+
 				GitattributesPath
 			)
 		})?;
@@ -494,6 +519,7 @@ fn UpdateGitattributes(BaseDirectory:&Path) -> Result<()> {
 
 		let MissingRules:Vec<_> = GITATTRIBUTES_RULES
 			.iter()
+
 			// Filter out blank lines and comments from the check
 			.filter(|rule| !rule.is_empty() && !rule.starts_with('#'))
 			.filter(|rule| !Content.contains(*rule))
@@ -502,6 +528,7 @@ fn UpdateGitattributes(BaseDirectory:&Path) -> Result<()> {
 		if !MissingRules.is_empty() {
 			info!(
 				"Adding {} missing LFS rules to .gitattributes.",
+
 				MissingRules.len()
 			);
 
@@ -511,12 +538,14 @@ fn UpdateGitattributes(BaseDirectory:&Path) -> Result<()> {
 				.with_context(|| {
 					format!(
 						"Failed to open .gitattributes for appending at {:?}",
+
 						GitattributesPath
 					)
 				})?;
 
 			writeln!(
 				File,
+
 				"\n\n# --- Rules Automatically Added by Vendor Script ---"
 			)?;
 
@@ -535,6 +564,7 @@ fn UpdateGitattributes(BaseDirectory:&Path) -> Result<()> {
 
 /// Fetches the official Node.js versions index from nodejs.org.
 async fn FetchNodeVersions(Client:&Client) -> Result<Vec<NodeVersionInfo>> {
+
 	info!("Fetching Node.js version index for resolving versions...");
 
 	let Response = Client
@@ -546,6 +576,7 @@ async fn FetchNodeVersions(Client:&Client) -> Result<Vec<NodeVersionInfo>> {
 	if !Response.status().is_success() {
 		return Err(anyhow!(
 			"Received non-success status from Node.js index: {}",
+
 			Response.status()
 		));
 	}
@@ -565,6 +596,7 @@ fn ResolveLatestPatchVersion(
 
 	AllVersions:&[NodeVersionInfo],
 ) -> Option<String> {
+
 	let VersionPrefix = format!("v{}.", MajorVersion);
 
 	AllVersions
@@ -586,6 +618,7 @@ async fn DownloadFile(
 
 	DestinationPath:&Path,
 ) -> Result<()> {
+
 	let mut Response = Client
 		.get(URL)
 		.send()
@@ -638,6 +671,7 @@ async fn DownloadFile(
 				return Err(RequestError).with_context(|| {
 					format!(
 						"Failed to read download body from {} after {} byte(s)",
+
 						URL, BytesWritten
 					)
 				});
@@ -659,8 +693,11 @@ async fn DownloadFile(
 
 				return Err(anyhow!(
 					"Partial download from {}: received {} of {} byte(s)",
+
 					URL,
+
 					BytesWritten,
+
 					Expected
 				));
 			}
@@ -683,6 +720,7 @@ fn ExtractArchive(
 
 	ExtractionDirectory:&Path,
 ) -> Result<()> {
+
 	info!("Performing a full extraction of the archive...");
 
 	match ArchiveType {
@@ -718,6 +756,7 @@ async fn ProcessDownloadTask(
 
 	Cache:Arc<Mutex<DownloadCache>>,
 ) -> Result<()> {
+
 	// Create the temporary directory inside the designated "Temporary"
 	// subfolder.
 	let TempDirectory = Builder::new()
@@ -732,6 +771,7 @@ async fn ProcessDownloadTask(
 
 	info!(
 		"      [{}/{}] Downloading from: {}",
+
 		Task.TauriTargetTriple, Task.SidecarName, Task.DownloadURL
 	);
 
@@ -739,6 +779,7 @@ async fn ProcessDownloadTask(
 		Err(Error) => {
 			error!(
 				"      [{}/{}] Failed to download {}: {}",
+
 				Task.TauriTargetTriple, Task.SidecarName, ArchiveName, Error
 			);
 
@@ -750,14 +791,17 @@ async fn ProcessDownloadTask(
 
 	info!(
 		"      [{}/{}] Extracting archive...",
+
 		Task.TauriTargetTriple, Task.SidecarName
 	);
 
 	match ExtractArchive(&Task.ArchiveType, &ArchivePath, TempDirectory.path())
+
 	{
 		Err(Error) => {
 			error!(
 				"      [{}/{}] Failed to extract {}: {}",
+
 				Task.TauriTargetTriple, Task.SidecarName, ArchiveName, Error
 			);
 
@@ -772,6 +816,7 @@ async fn ProcessDownloadTask(
 	if !ExtractedPath.exists() {
 		let ErrorMessage = format!(
 			"      Could not find extracted folder: {:?}",
+
 			ExtractedPath
 		);
 
@@ -802,6 +847,7 @@ async fn ProcessDownloadTask(
 		|| {
 			format!(
 				"Failed to rename/move extracted directory from {:?} to {:?}",
+
 				ExtractedPath, Task.DestinationDirectory
 			)
 		},
@@ -810,6 +856,7 @@ async fn ProcessDownloadTask(
 	// Update the cache with the new version.
 	let CacheKey = format!(
 		"{}/{}/{}",
+
 		Task.TauriTargetTriple, Task.SidecarName, Task.MajorVersion
 	);
 
@@ -832,6 +879,7 @@ async fn ProcessDownloadTask(
 
 	info!(
 		"    v{} ({}) for '{}' is now up to date.",
+
 		Task.MajorVersion, Task.FullVersion, Task.TauriTargetTriple
 	);
 
@@ -849,6 +897,7 @@ async fn ProcessDownloadTask(
 ///
 /// Panics if the logger has already been initialised elsewhere in the process.
 pub fn Logger() {
+
 	let LevelText =
 		env::var(LogEnvironmentVariable).unwrap_or_else(|_| "info".to_string());
 
@@ -872,9 +921,13 @@ pub fn Logger() {
 
 			writeln!(
 				Buffer,
+
 				"[{}] [{}]: {}",
+
 				"Download".red(),
+
 				LevelStyle,
+
 				Record.args()
 			)
 		})
@@ -913,6 +966,7 @@ pub fn Logger() {
 /// attribute handles runtime creation).
 #[tokio::main]
 pub async fn Fn() -> Result<()> {
+
 	// [Boot] [Telemetry] Bring up shared dual-pipe (PostHog + OTLP).
 	// No-op in release builds and when `Capture=false`. This is the single
 	// canonical telemetry init for BOTH binaries: `Download` calls `Fn`
@@ -942,6 +996,7 @@ pub async fn Fn() -> Result<()> {
 	fs::create_dir_all(&TempDownloadsDirectory).with_context(|| {
 		format!(
 			"Failed to create temporary directory at {:?}",
+
 			TempDownloadsDirectory
 		)
 	})?;
@@ -990,6 +1045,7 @@ pub async fn Fn() -> Result<()> {
 	for Platform in &PlatformMatrix {
 		info!(
 			"--- Processing architecture: '{}' ---",
+
 			Platform.TauriTargetTriple
 		);
 
@@ -1006,6 +1062,7 @@ pub async fn Fn() -> Result<()> {
 				if SidecarName == "NODE" {
 					let FullVersion = match ResolveLatestPatchVersion(
 						MajorVersion,
+
 						&NodeVersions,
 					) {
 						Some(Version) => Version,
@@ -1024,6 +1081,7 @@ pub async fn Fn() -> Result<()> {
 					// Check cache to see if we need to download/update.
 					let CacheKey = format!(
 						"{}/{}/{}",
+
 						&Platform.TauriTargetTriple, SidecarName, MajorVersion
 					);
 
@@ -1049,6 +1107,7 @@ pub async fn Fn() -> Result<()> {
 					if Some(FullVersion.clone()) == CachedVersion {
 						info!(
 							"    v{} ({}) is already up to date, skipping.",
+
 							MajorVersion, FullVersion
 						);
 
@@ -1060,12 +1119,15 @@ pub async fn Fn() -> Result<()> {
 							"    Found newer patch for v{}: {} -> {}. \
 							 Scheduling update.",
 							MajorVersion,
+
 							CachedVersion.unwrap(),
+
 							FullVersion
 						);
 					} else {
 						info!(
 							"    Processing v{} (resolved to {})...",
+
 							MajorVersion, FullVersion
 						);
 					}
@@ -1074,18 +1136,23 @@ pub async fn Fn() -> Result<()> {
 
 					let ArchiveName = format!(
 						"node-{}-{}.{}",
+
 						FullVersion,
+
 						Platform.DownloadIdentifier,
+
 						ArchiveExtension
 					);
 
 					let DownloadURL = format!(
 						"https://nodejs.org/dist/{}/{}",
+
 						FullVersion, ArchiveName
 					);
 
 					let ExtractedFolderName = format!(
 						"node-{}-{}",
+
 						FullVersion, Platform.DownloadIdentifier
 					);
 
@@ -1128,6 +1195,7 @@ pub async fn Fn() -> Result<()> {
 	} else {
 		info!(
 			"Found {} tasks to run. Starting concurrent downloads...",
+
 			TasksToRun.len()
 		);
 
@@ -1210,6 +1278,7 @@ pub async fn Fn() -> Result<()> {
 				 failed (panic, cancellation, or per-file error); no usable \
 				 sidecar set can be guaranteed",
 				ErrorsEncountered,
+
 				TotalTasks
 			));
 		}
@@ -1243,6 +1312,7 @@ pub async fn Fn() -> Result<()> {
 /// Invokes the [`Fn`] vendoring pipeline, logging any fatal error and exiting
 /// with status 1 on failure.
 fn main() {
+
 	// We use a block here to handle the Result from Fn.
 	match Fn() {
 		Err(Error) => {
@@ -1268,13 +1338,21 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use anyhow::{Context, Result, anyhow};
+
 use colored::*;
+
 use futures::stream::{self, StreamExt};
+
 use log::{LevelFilter, error, info, warn};
+
 use reqwest::Client;
+
 use serde::{Deserialize, Serialize};
+
 use tempfile::Builder;
+
 use toml;
 
 #[cfg(test)]
@@ -1330,12 +1408,15 @@ mod Tests {
 	fn resolve_latest_patch_version_picks_the_major() {
 		let Versions = vec![
 			NodeVersionInfo { version:String::from("v24.1.0") },
+
 			NodeVersionInfo { version:String::from("v22.3.1") },
+
 			NodeVersionInfo { version:String::from("v22.2.0") },
 		];
 
 		assert_eq!(
 			ResolveLatestPatchVersion("22", &Versions).as_deref(),
+
 			Some("v22.3.1")
 		);
 
@@ -1379,6 +1460,7 @@ mod Tests {
 
 		std::fs::write(
 			&Path,
+
 			"Target/debug/SideCar filter=lfs diff=lfs merge=lfs -text\n",
 		)
 		.expect("the partial file is written");
@@ -1392,7 +1474,9 @@ mod Tests {
 				"Target/debug/SideCar filter=lfs diff=lfs merge=lfs -text"
 			)
 			.count(),
+
 			1,
+
 			"an existing rule is not duplicated"
 		);
 
