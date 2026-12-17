@@ -421,7 +421,7 @@ pub const ConnectTimeout:Duration = Duration::from_secs(30);
 /// If the file does not exist, it is created. If it exists, missing rules are
 /// appended.
 fn UpdateGitattributes(BaseDirectory:&Path) -> Result<()> {
-	const GITATTRIBUTES_HEADER:&str = r#"################################################################################
+	const AttributesHeader:&str = r#"################################################################################
 # Git LFS configuration for vendored Tauri Sidecars
 #
 # This file tells Git to use LFS (Large File Storage) for the heavy binary
@@ -437,7 +437,7 @@ fn UpdateGitattributes(BaseDirectory:&Path) -> Result<()> {
 
 # --- Rule Definitions ---"#;
 
-	const GITATTRIBUTES_RULES:&[&str] = &[
+	const AttributesRules:&[&str] = &[
 		"**/NODE/**/bin/node filter=lfs diff=lfs merge=lfs -text",
 		"**/NODE/**/node.exe filter=lfs diff=lfs merge=lfs -text",
 		"**/NODE/**/bin/npm filter=lfs diff=lfs merge=lfs -text",
@@ -474,9 +474,9 @@ fn UpdateGitattributes(BaseDirectory:&Path) -> Result<()> {
 			)
 		})?;
 
-		writeln!(File, "{}", GITATTRIBUTES_HEADER)?;
+		writeln!(File, "{}", AttributesHeader)?;
 
-		for Rule in GITATTRIBUTES_RULES {
+		for Rule in AttributesRules {
 			// This will write a blank line for any empty strings in the array
 			writeln!(File, "{}", Rule)?;
 		}
@@ -485,7 +485,7 @@ fn UpdateGitattributes(BaseDirectory:&Path) -> Result<()> {
 
 		let Content = fs::read_to_string(&GitattributesPath)?;
 
-		let MissingRules:Vec<_> = GITATTRIBUTES_RULES
+		let MissingRules:Vec<_> = AttributesRules
 			.iter()
 			// Filter out blank lines and comments from the check
 			.filter(|rule| !rule.is_empty() && !rule.starts_with('#'))
