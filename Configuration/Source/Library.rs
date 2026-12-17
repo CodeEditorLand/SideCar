@@ -38,6 +38,8 @@
 //! - `Download` (`Source/Download.rs`): Standalone vendoring binary that
 //!   downloads sidecar runtimes into the repository.
 
+pub mod Assembly;
+
 /// Platform-aware binary download module (checksum verification is not
 /// performed today).
 ///
