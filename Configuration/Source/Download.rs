@@ -313,7 +313,7 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 		}
 
 		// Move up one level.
-		let NextDir = M!(Take_Some_Or(CurrentDir.parent(), Parent, break));
+		let NextDir = S!(Take_Some_Or(CurrentDir.parent(), Parent, break));
 
 		CurrentDir = NextDir;
 	}
