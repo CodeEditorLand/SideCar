@@ -313,12 +313,7 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 		}
 
 		// Move up one level.
-		let NextDir = match CurrentDir.parent() {
-			Some(Parent) => Parent,
-
-			None => break, /* Reached filesystem root without finding the
-			                * project */
-		};
+		let NextDir = M!(Take_Some_Or(CurrentDir.parent(), Parent, break));
 
 		CurrentDir = NextDir;
 	}
