@@ -902,10 +902,8 @@ pub async fn Fn() -> Result<()> {
 	// (it discards the `OnceLock::set` result at :25 and still reaches
 	// CaptureSession at :47), so a second call emits a duplicate session
 	// event. Tier::SideCar is the correct context for both entry points.
-	Common::Telemetry::Initialize::Fn(
-		Common::Telemetry::Tier::Enum::SideCar,
-	)
-	.await;
+	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::Enum::SideCar)
+		.await;
 
 	Logger();
 
