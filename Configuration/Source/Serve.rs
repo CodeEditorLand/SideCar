@@ -32,8 +32,10 @@
 	clippy::single_match
 )]
 
-use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::{
+	path::{Path, PathBuf},
+	process::Command,
+};
 
 /// The target triple directory SideCar vendors Node under.
 fn Triple() -> String {
@@ -60,9 +62,8 @@ fn Triple() -> String {
 
 /// The vendored Node binary for this platform, highest version first.
 fn Vendored() -> Option<PathBuf> {
-	let Root = Path::new(env!("CARGO_MANIFEST_DIR"))
-		.join(Triple())
-		.join("NODE");
+	let Root =
+		Path::new(env!("CARGO_MANIFEST_DIR")).join(Triple()).join("NODE");
 
 	let Entries = std::fs::read_dir(&Root).ok()?;
 
@@ -135,8 +136,8 @@ fn Tree(Explicit:Option<PathBuf>) -> Result<PathBuf, String> {
 		return Ok(Current);
 	}
 
-	Err("no tree: pass --tree <dir>, set LandTree, or run from the \
-	     directory that holds serve.js"
+	Err("no tree: pass --tree <dir>, set LandTree, or run from the directory \
+	     that holds serve.js"
 		.to_string())
 }
 
@@ -147,7 +148,8 @@ fn main() {
 
 	let mut NodeArg:Option<PathBuf> = None;
 
-	let mut Port:String = std::env::var("Port").unwrap_or_else(|_| "8145".into());
+	let mut Port:String =
+		std::env::var("Port").unwrap_or_else(|_| "8145".into());
 
 	let mut Index = 0usize;
 
