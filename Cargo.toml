@@ -6,6 +6,10 @@ path = "Configuration/Source/Download.rs"
 name = "SideCar"
 path = "Configuration/Source/Main.rs"
 
+[[bin]]
+name = "SideCarServe"
+path = "Configuration/Source/Serve.rs"
+
 [build-dependencies]
 Backplane = { workspace = true }
 serde = { workspace = true, features = ["derive"] }

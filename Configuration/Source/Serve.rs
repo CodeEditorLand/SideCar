@@ -1,0 +1,249 @@
+//! # SideCar::Serve: launch the node server for a derived tree
+//!
+//! ## What this is
+//!
+//! A launcher binary that starts the node-served workbench: it resolves the
+//! Node binary (an explicit `--node`, the vendored `NODE/<version>/bin/node`
+//! for the current target triple, or `node` on `PATH`) and runs `serve.js`
+//! from the tree directory with `--port <port> --without-connection-token`.
+//!
+//! ## Why it exists
+//!
+//! The "full VS Code over node" variant has no owner for its launcher: Rest
+//! compiles and places the tree, Cocoon is the extension host, and something
+//! has to start the served tree with the right Node. SideCar already owns the
+//! vendored Node runtime, so the launcher belongs here.
+//!
+//! ## What it refuses
+//!
+//! - A tree without `serve.js`: reported with the path and exit status 2.
+//! - No Node binary (explicit, vendored or on PATH): reported by name, exit 1.
+//! - A child that fails: its exit status is propagated as this process's
+//!   status.
+
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
+)]
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+/// The target triple directory SideCar vendors Node under.
+fn Triple() -> String {
+	let Arch = match std::env::consts::ARCH {
+		"aarch64" => "aarch64",
+
+		"x86_64" => "x86_64",
+
+		Other => Other,
+	};
+
+	let Os = match std::env::consts::OS {
+		"macos" => "apple-darwin",
+
+		"linux" => "unknown-linux-gnu",
+
+		"windows" => "pc-windows-msvc",
+
+		Other => Other,
+	};
+
+	format!("{Arch}-{Os}")
+}
+
+/// The vendored Node binary for this platform, highest version first.
+fn Vendored() -> Option<PathBuf> {
+	let Root = Path::new(env!("CARGO_MANIFEST_DIR"))
+		.join(Triple())
+		.join("NODE");
+
+	let Entries = std::fs::read_dir(&Root).ok()?;
+
+	let Binary = match std::env::consts::OS {
+		"windows" => "node.exe",
+
+		_ => "node",
+	};
+
+	let mut Versions:Vec<(String, PathBuf)> = Entries
+		.flatten()
+		.filter_map(|Each| {
+			let Version = Each.file_name().to_string_lossy().to_string();
+
+			let Candidate = Each.path().join("bin").join(Binary);
+
+			match Candidate.is_file() {
+				true => Some((Version, Candidate)),
+
+				false => None,
+			}
+		})
+		.collect();
+
+	Versions.sort_by(|A, B| B.0.cmp(&A.0));
+
+	Versions.into_iter().next().map(|(_, Path)| Path)
+}
+
+/// The Node binary to run: explicit path, vendored, or `node` on PATH.
+fn Node(Explicit:Option<PathBuf>) -> Result<PathBuf, String> {
+	if let Some(Each) = Explicit {
+		if Each.is_file() {
+			return Ok(Each);
+		}
+
+		return Err(format!("--node {} is not a file", Each.display()));
+	}
+
+	if let Ok(Each) = std::env::var("Node") {
+		let Path = PathBuf::from(&Each);
+
+		if Path.is_file() {
+			return Ok(Path);
+		}
+	}
+
+	if let Some(Each) = Vendored() {
+		return Ok(Each);
+	}
+
+	Ok(PathBuf::from("node"))
+}
+
+/// The tree directory: `--tree`, `LandTree`, or the current directory when it
+/// holds `serve.js`.
+fn Tree(Explicit:Option<PathBuf>) -> Result<PathBuf, String> {
+	if let Some(Each) = Explicit {
+		return Ok(Each);
+	}
+
+	if let Ok(Each) = std::env::var("LandTree") {
+		return Ok(PathBuf::from(Each));
+	}
+
+	let Current = std::env::current_dir()
+		.map_err(|Cause| format!("current directory: {Cause}"))?;
+
+	if Current.join("serve.js").is_file() {
+		return Ok(Current);
+	}
+
+	Err("no tree: pass --tree <dir>, set LandTree, or run from the \
+	     directory that holds serve.js"
+		.to_string())
+}
+
+fn main() {
+	let Arguments:Vec<String> = std::env::args().skip(1).collect();
+
+	let mut TreeArg:Option<PathBuf> = None;
+
+	let mut NodeArg:Option<PathBuf> = None;
+
+	let mut Port:String = std::env::var("Port").unwrap_or_else(|_| "8145".into());
+
+	let mut Index = 0usize;
+
+	while Index < Arguments.len() {
+		match Arguments[Index].as_str() {
+			"--tree" => {
+				Index += 1;
+
+				TreeArg = Arguments.get(Index).map(PathBuf::from);
+			},
+
+			"--node" => {
+				Index += 1;
+
+				NodeArg = Arguments.get(Index).map(PathBuf::from);
+			},
+
+			"--port" => {
+				Index += 1;
+
+				match Arguments.get(Index) {
+					Some(Each) => {
+						Port = Each.clone();
+					},
+
+					None => {},
+				}
+			},
+
+			Other => {
+				eprintln!("SideCarServe: unknown argument {Other}");
+
+				std::process::exit(2);
+			},
+		}
+
+		Index += 1;
+	}
+
+	let Tree = match Tree(TreeArg) {
+		Ok(Each) => Each,
+
+		Err(Why) => {
+			eprintln!("SideCarServe: {Why}");
+
+			std::process::exit(2);
+		},
+	};
+
+	let Entry = Tree.join("serve.js");
+
+	if !Entry.is_file() {
+		eprintln!(
+			"SideCarServe: {} has no serve.js - run `Rest server` first",
+			Tree.display()
+		);
+
+		std::process::exit(2);
+	}
+
+	let Node = match Node(NodeArg) {
+		Ok(Each) => Each,
+
+		Err(Why) => {
+			eprintln!("SideCarServe: {Why}");
+
+			std::process::exit(1);
+		},
+	};
+
+	println!(
+		"SideCarServe: {} serve.js --port {Port} (in {})",
+		Node.display(),
+		Tree.display()
+	);
+
+	let Status = Command::new(&Node)
+		.arg("serve.js")
+		.arg("--port")
+		.arg(&Port)
+		.arg("--without-connection-token")
+		.current_dir(&Tree)
+		.status();
+
+	match Status {
+		Ok(Each) => {
+			std::process::exit(Each.code().unwrap_or(1));
+		},
+
+		Err(Why) => {
+			eprintln!(
+				"SideCarServe: could not start {}: {Why}",
+				Node.display()
+			);
+
+			std::process::exit(1);
+		},
+	}
+}
