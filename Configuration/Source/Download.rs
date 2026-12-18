@@ -536,12 +536,13 @@ async fn FetchNodeVersions(Client:&Client) -> Result<Vec<NodeVersionInfo>> {
 		.await
 		.context("Failed to send request to Node.js version index.")?;
 
-	if !Response.status().is_success() {
-		return Err(anyhow!(
+	S!(Guard(
+		Response.status().is_success(),
+		anyhow!(
 			"Received non-success status from Node.js index: {}",
 			Response.status()
-		));
-	}
+		)
+	));
 
 	let Versions = Response
 		.json::<Vec<NodeVersionInfo>>()
