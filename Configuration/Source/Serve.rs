@@ -32,6 +32,10 @@
 	clippy::single_match
 )]
 
+#[macro_use]
+#[path = "Template.rs"]
+mod Template;
+
 use std::{
 	path::{Path, PathBuf},
 	process::Command,
@@ -76,7 +80,7 @@ fn Vendored() -> Option<PathBuf> {
 	let mut Versions:Vec<(String, PathBuf)> = Entries
 		.flatten()
 		.filter_map(|Each| {
-			let Version = Each.file_name().to_string_lossy().to_string();
+			let Version = S!(Each.file_name() |> Lossy);
 
 			let Candidate = Each.path().join("bin").join(Binary);
 
