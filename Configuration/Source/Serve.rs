@@ -193,15 +193,11 @@ fn main() {
 		Index += 1;
 	}
 
-	let Tree = match Tree(TreeArg) {
-		Ok(Each) => Each,
+	let Tree = S!(Take_Ok(Tree(TreeArg), Each, Why, {
+		eprintln!("SideCarServe: {Why}");
 
-		Err(Why) => {
-			eprintln!("SideCarServe: {Why}");
-
-			std::process::exit(2);
-		},
-	};
+		std::process::exit(2);
+	}));
 
 	let Entry = Tree.join("serve.js");
 
@@ -214,15 +210,11 @@ fn main() {
 		std::process::exit(2);
 	}
 
-	let Node = match Node(NodeArg) {
-		Ok(Each) => Each,
+	let Node = S!(Take_Ok(Node(NodeArg), Each, Why, {
+		eprintln!("SideCarServe: {Why}");
 
-		Err(Why) => {
-			eprintln!("SideCarServe: {Why}");
-
-			std::process::exit(1);
-		},
-	};
+		std::process::exit(1);
+	}));
 
 	println!(
 		"SideCarServe: {} serve.js --port {Port} (in {})",
