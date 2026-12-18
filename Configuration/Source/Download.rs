@@ -122,10 +122,8 @@ impl DownloadCache {
 			return DownloadCache::default();
 		}
 
-		let FileContents = match fs::read_to_string(CachePath) {
-			Ok(Contents) => Contents,
-
-			Err(Error) => {
+		let FileContents =
+			S!(Take_Ok(fs::read_to_string(CachePath), Contents, Error, {
 				warn!(
 					"Failed to read cache file: {}. Starting with an empty \
 					 cache.",
@@ -133,8 +131,7 @@ impl DownloadCache {
 				);
 
 				return DownloadCache::default();
-			},
-		};
+			}));
 
 		match serde_json::from_str(&FileContents) {
 			Ok(Cache) => {
@@ -807,20 +804,15 @@ async fn ProcessDownloadTask(
 		Task.TauriTargetTriple, Task.SidecarName, Task.MajorVersion
 	);
 
-	let mut LockedCache = match Cache.lock() {
-		Ok(Guard) => Guard,
+	let mut LockedCache = S!(Take_Ok(Cache.lock(), Guard, Poisoned, {
+		warn!(
+			"      [{}/{}] Cache mutex poisoned while recording a downloaded \
+			 version; recovering cache data instead of panicking.",
+			Task.TauriTargetTriple, Task.SidecarName
+		);
 
-		Err(Poisoned) => {
-			warn!(
-				"      [{}/{}] Cache mutex poisoned while recording a \
-				 downloaded version; recovering cache data instead of \
-				 panicking.",
-				Task.TauriTargetTriple, Task.SidecarName
-			);
-
-			Poisoned.into_inner()
-		},
-	};
+		Poisoned.into_inner()
+	}));
 
 	LockedCache.Entries.insert(CacheKey, Task.FullVersion.clone());
 
