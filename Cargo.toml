@@ -11,15 +11,15 @@ name = "SideCarServe"
 path = "Configuration/Source/Serve.rs"
 
 [build-dependencies]
-Backplane = { workspace = true }
+Connective = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 toml = { workspace = true }
 
 [dependencies]
-FactoryMacro = { workspace = true }
+Lexeme = { workspace = true }
 
-Backplane = { workspace = true }
-Materia = { workspace = true }
+Connective = { workspace = true }
+Composite = { workspace = true }
 
 tokio = { workspace = true, features = ["full"] }
 reqwest = { workspace = true, features = ["json"] }
