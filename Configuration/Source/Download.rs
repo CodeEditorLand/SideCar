@@ -1272,7 +1272,6 @@ use toml;
 
 #[cfg(test)]
 mod Tests {
-
 	use super::{
 		GetPlatformMatrix,
 		GetSidecarsToFetch,
