@@ -865,7 +865,7 @@ pub fn Logger() {
 
 /// Main entry point for the sidecar vendoring pipeline.
 ///
-/// Initialises telemetry via [`CommonLibrary::Telemetry`], sets up the logger,
+/// Initialises telemetry via [`Common::Telemetry`], sets up the logger,
 /// then orchestrates the full download workflow:
 ///
 /// 1. Resolves the base sidecar directory from configuration.
@@ -902,8 +902,8 @@ pub async fn Fn() -> Result<()> {
 	// (it discards the `OnceLock::set` result at :25 and still reaches
 	// CaptureSession at :47), so a second call emits a duplicate session
 	// event. Tier::SideCar is the correct context for both entry points.
-	CommonLibrary::Telemetry::Initialize::Fn(
-		CommonLibrary::Telemetry::Tier::Enum::SideCar,
+	Common::Telemetry::Initialize::Fn(
+		Common::Telemetry::Tier::Enum::SideCar,
 	)
 	.await;
 
