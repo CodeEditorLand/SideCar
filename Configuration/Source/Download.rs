@@ -1077,27 +1077,27 @@ pub async fn Fn() -> Result<()> {
 					);
 
 					let Task = DownloadTask {
-						SidecarName:SidecarName.clone(),
-
-						MajorVersion:MajorVersion.clone(),
-
-						FullVersion,
-
-						DownloadURL,
-
-						TempParentDirectory:TempDownloadsDirectory.clone(),
-
-						DestinationDirectory,
-
 						ArchiveType:if ArchiveExtension == "zip" {
 							ArchiveType::Zip
 						} else {
 							ArchiveType::TarGz
 						},
 
+						DestinationDirectory,
+
+						DownloadURL,
+
 						ExtractedFolderName,
 
+						FullVersion,
+
+						MajorVersion:MajorVersion.clone(),
+
+						SidecarName:SidecarName.clone(),
+
 						TauriTargetTriple:Platform.TauriTargetTriple.clone(),
+
+						TempParentDirectory:TempDownloadsDirectory.clone(),
 					};
 
 					TasksToRun.push(Task);
