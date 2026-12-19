@@ -61,7 +61,7 @@ _"The right binary, for the right platform, at the right time."_
 
 ---
 
-## Overview 📋
+## Overview 📋
 
 **`SideCar`** is the prebuilt `Node.js` sidecar repository for the **`Land`**
 Code Editor. It vendors full `Node.js` distributions under a deterministic
@@ -104,7 +104,7 @@ The crate ships three binaries over one shared pipeline:
 
 ---
 
-## Key Features 🚃
+## Key Features 🚃
 
 **Deterministic Layout** - Every runtime lives at `<triple>/NODE/<major>/` (for
 example `aarch64-apple-darwin/NODE/24/`), as the full official distribution:
@@ -168,7 +168,7 @@ pipeline exits non-zero. `SideCarServe` refuses a tree without `serve.js` (exit
 
 ---
 
-## Core Architecture Principles 🏗️
+## Core Architecture Principles 🏗️
 
 | Principle                   | Description                                                                                                                                      | Key Components                                               |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
@@ -181,7 +181,7 @@ pipeline exits non-zero. `SideCarServe` refuses a tree without `serve.js` (exit
 
 ---
 
-## System Architecture 🏗️
+## System Architecture 🏗️
 
 ```mermaid
 graph LR
@@ -255,7 +255,7 @@ graph LR
 
 ---
 
-## Key Components 🧩
+## Key Components 🧩
 
 | Component         | Path                               | Description                                                                                                                        |
 | ----------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -273,7 +273,7 @@ graph LR
 
 ---
 
-## Project Structure 🗺️
+## Project Structure 🗺️
 
 ```text
 Element/SideCar/
@@ -323,7 +323,7 @@ Element/SideCar/
 
 ---
 
-## In the Land Project 🔌
+## In the Land Project 🔌
 
 `SideCar` vendored binaries are the source of truth for the `Node.js` runtime
 `Cocoon` runs on, and `SideCarServe` is the launcher for the node-served
@@ -333,7 +333,7 @@ runtime detection, no fallback chains, no platform-specific edge cases.
 `Rest server` compiles the tree `SideCarServe` runs; `Water`'s `WaterNode`
 provisions the patched `Node.js` a live harness needs.
 
-### Integration 🔗
+### Integration 🔗
 
 | Consumer          | Language                   | How `SideCar` Delivers                                   | Integration Point                                                                  |
 | ----------------- | -------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -350,15 +350,15 @@ versions.
 
 ---
 
-## Getting Started 🚀
+## Getting Started 🚀
 
-### Prerequisites 📦
+### Prerequisites 📦
 
 - **`Rust`** 1.95.0 or later (edition 2024)
 - `Git LFS` installed and configured (for binary tracking)
 - Network access to `nodejs.org` for vendoring
 
-### Build 📦
+### Build 📦
 
 ```bash
 cd Element/SideCar
@@ -368,7 +368,7 @@ cargo build --release
 This produces three binaries under `Target/release/`: `Download`, `SideCar` and
 `SideCarServe`.
 
-### Run the Vendoring Pipeline 🚀
+### Run the Vendoring Pipeline 🚀
 
 ```bash
 # Vendor every platform and major version (Download and SideCar run the same pipeline)
@@ -384,7 +384,7 @@ the rest concurrently into `Temporary/`, extracts them into
 `<triple>/NODE/<major>/`, updates `Cache.json`, and cleans the temporary
 archives.
 
-### Launch a Server Tree 🚀
+### Launch a Server Tree 🚀
 
 ```bash
 # Run Rest's server tree with the vendored Node.js
@@ -399,7 +399,7 @@ environment variable, the vendored `NODE/<version>/bin/node` for the current
 target triple (highest major first), then `node` on `PATH`. It refuses a tree
 without `serve.js` with exit status 2 and a missing binary with exit status 1.
 
-### Test 🧪
+### Test 🧪
 
 ```bash
 # Assembly contract test
@@ -409,7 +409,7 @@ cargo test -p SideCar
 cargo test -p SideCar --bin Download
 ```
 
-### Key Dependencies 🧩
+### Key Dependencies 🧩
 
 | Crate                               | Purpose                                                    |
 | ----------------------------------- | ---------------------------------------------------------- |
@@ -428,7 +428,7 @@ cargo test -p SideCar --bin Download
 
 ---
 
-## Security 🔒
+## Security 🔒
 
 `SideCar` enforces binary integrity at multiple layers:
 
@@ -443,7 +443,7 @@ cargo test -p SideCar --bin Download
 
 ---
 
-## Compatibility 🔌
+## Compatibility 🔌
 
 `SideCar` is designed to integrate with:
 
@@ -459,7 +459,7 @@ cargo test -p SideCar --bin Download
 
 ---
 
-## API Reference 📖
+## API Reference 📖
 
 - **[`Rust` API Documentation](https://rust.documentation.sidecar.editor.land/)**
 - [Architecture](https://github.com/CodeEditorLand/SideCar/tree/Current/Documentation/GitHub/Architecture.md) -
@@ -469,7 +469,7 @@ cargo test -p SideCar --bin Download
 
 ---
 
-## Related Documentation 📖
+## Related Documentation 📖
 
 - [Architecture Overview](https://Editor.Land/Doc/architecture) - `Land` system
   architecture
@@ -490,7 +490,7 @@ cargo test -p SideCar --bin Download
 
 ---
 
-## License ⚖️
+## License ⚖️
 
 This project is released into the public domain under the **Creative Commons CC0
 Universal** license. You are free to use, modify, distribute, and build upon
@@ -501,7 +501,7 @@ file.
 
 ---
 
-## Changelog 📜
+## Changelog 📜
 
 Stay updated with our progress! See
 [`CHANGELOG.md`](https://github.com/CodeEditorLand/SideCar/tree/Current/CHANGELOG.md)
