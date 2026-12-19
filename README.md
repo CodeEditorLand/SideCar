@@ -330,8 +330,8 @@ Element/SideCar/
 workbench. During the application build, `Mountain`'s assembly consumes the
 `node-runtime` provider; at run time `Cocoon` receives a deterministic path - no
 runtime detection, no fallback chains, no platform-specific edge cases.
-`Rest server` compiles the tree `SideCarServe` runs; `Water`'s `WaterNode`
-provisions the patched `Node.js` a live harness needs.
+`Rest server` compiles the tree `SideCarServe` runs; `Water`'s `Node` provisions
+the patched `Node.js` a live harness needs.
 
 ### Integration 🔗
 
@@ -340,7 +340,7 @@ provisions the patched `Node.js` a live harness needs.
 | **`Cocoon`** 🦋   | `TypeScript`, `JavaScript` | Platform-matched `Node.js` binary at a known path        | `Mountain` spawns the vendored binary; `Cocoon` runs on it                         |
 | **`Mountain`** ⛰️ | `Rust` / `Tauri`           | `node-runtime` provider and a deterministic runtime path | Assembly consumes the provider; the launcher or spawner picks the triple           |
 | **`Rest`** ⛱️     | `Rust`                     | Launches the `serve.js` tree `Rest server` produced      | `SideCarServe --tree <dir> --port <port>`                                          |
-| **`Water`** 💧    | `Rust`                     | Vendored distributions alongside the patched Node flow   | `WaterNode` returns `<Prefix>/bin/node`; `SideCar` holds the unpatched set         |
+| **`Water`** 💧    | `Rust`                     | Vendored distributions alongside the patched Node flow   | `Node` returns `<Prefix>/bin/node`; `SideCar` holds the unpatched set              |
 | **`Mist`** 🌫️     | `Rust`                     | DNS override resource for isolated resolution            | `Resource/dns-override.js` reads `Resolve` and targets the embedded Hickory server |
 
 The `Download` `Rust` binary populates the `SideCar` layout once during project
@@ -452,7 +452,7 @@ cargo test -p SideCar --bin Download
 | **`Cocoon`** 🦋   | Provides the exact `Node.js` binary at a deterministic path - no runtime detection |
 | **`Mountain`** ⛰️ | `node-runtime` provider; binary selected by target triple                          |
 | **`Rest`** ⛱️     | `SideCarServe` launches the `serve.js` tree `Rest server` produced                 |
-| **`Water`** 💧    | Complements `WaterNode`'s patched Node provisioning                                |
+| **`Water`** 💧    | Complements `Node`'s patched Node provisioning                                     |
 | **`nodejs.org`**  | Official distribution source; version resolution via the version index             |
 | **`Git LFS`**     | Large binary tracking via auto-managed `.gitattributes`                            |
 | **`Node.js`**     | Majors 16-24 across five target triples                                            |

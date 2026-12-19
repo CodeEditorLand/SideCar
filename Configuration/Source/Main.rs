@@ -1,18 +1,19 @@
 //! # SideCar::Main: SideCar binary entry point
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Application entry point running the sidecar vendoring pipeline
-//! (`SideCar::Download::Fn`: platform resolution, download, cache and
-//! `.gitattributes` bookkeeping); telemetry is initialised exactly once inside
-//! `SideCar::Download::Fn`, the shared pipeline entry point for both binaries;
-//! the library target intentionally holds no `main`.
+//! - `main()`: calls `SideCar::Download::Fn()` and reports a fatal pipeline
+//!   error by logging it and exiting with status 1 (mechanism: `match` on
+//!   `Result`).
+//! - `MUST NOT` initialise telemetry here; `SideCar::Download::Fn` is the
+//!   single init point for both binaries (mechanism: no telemetry call in
+//!   `main`; `Common::Telemetry::Initialize` is not idempotent).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A fatal pipeline error: logged with its cause and reported through exit
-//!   status 1; checksum verification is not performed today; this entry never
-//!   initialises telemetry a second time.
+//! - Checksum verification of downloads is not performed today.
+//! - The library target intentionally holds no `main`; the vendoring pipeline
+//!   and its per-file degradation live in `SideCar::Download`.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

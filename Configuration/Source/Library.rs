@@ -1,19 +1,18 @@
 //! # SideCar::Library: SideCar Element crate root
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Cocoon needs Node.js to run extensions; SideCar manages the embedded Node.js
-//! binary — `Download` fetches the platform-specific build (no checksum
-//! verification today, download cache `Cache.json`, `.gitattributes` LFS
-//! tracking) and `Assembly` wires it so Mountain can spawn it as a sidecar; no
-//! system Node.js installation is required.
+//! - `MUST` declare the `Assembly` and `Download` child modules; holds no
+//!   definition of its own.
+//! - `Download` fetches the platform-specific Node.js build (download cache
+//!   `Cache.json`, `.gitattributes` LFS tracking) and `Assembly` wires it so
+//!   Mountain can spawn it as a sidecar.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; checksum verification of
-//!   downloads is not performed today.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; `Download` owns the fetch and
+//!   `Assembly` owns the graph declaration.
+//! - Checksum verification of downloads is not performed today.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
 	non_snake_case,
@@ -33,11 +32,12 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+/// SideCar Element composite assembly declaration.
 pub mod Assembly;
 
-/// Platform-aware binary download module (checksum verification is not
-/// performed today).
+/// Node.js vendoring module (checksum verification is not performed today).
 ///
-/// Downloads Node.js binaries for the current OS/arch, manages a download
-/// cache (`Cache.json`), and maintains `.gitattributes` for Git LFS tracking.
+/// Downloads Node.js binaries for every platform in the vendoring matrix and
+/// supported major version, manages a download cache (`Cache.json`), and
+/// maintains `.gitattributes` for Git LFS tracking.
 pub mod Download;

@@ -1,21 +1,24 @@
 //! # Template: SideCar's crate-specific lexemes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The local `S!` lexicon for SideCar's TOML manifest reads. `toml::Value`
-//! exposes `as_str` on the value, not on an `Option<&Value>` the way
-//! `serde_json::Value` does, so the shared `Texted` atom cannot name it.
+//! - `S!`: the local `Lexeme::L` lexicon for SideCar's TOML manifest reads; it
+//!   has only the `Toml_Text` arm.
+//! - `Toml_Text(<Value>, <Key>) -> Option<&str>`: evaluates to
+//!   `(<Value>).get(<Key>).and_then(|Each| Each.as_str())` - the string at
+//!   `<Key>`, when present and a string.
+//! - `MUST NOT` name a shape outside the declared arms (mechanism: `L!` macro
+//!   expansion).
+//! - Refuses a shape whose fold fails at the shape's name span (mechanism:
+//!   macro expansion).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! SideCar reads `package.name` from both the current directory manifest and
-//! the workspace `Element/SideCar/Cargo.toml`; the same get-then-string motion
-//! runs twice and stays local to this Element.
+//! - Local to SideCar's TOML manifest reads; it does not replace the shared
+//!   `Texted` atom for `serde_json::Value` or add any other shape.
 //!
-//! ## What it refuses
-//!
-//! - A shape whose fold fails: refused at the shape's name span.
-//! - Anything outside the declared shapes: `S!` has only these arms.
+//! Because: `toml::Value` exposes `as_str` on the value rather than on an
+//! `Option<&Value>` the way `serde_json::Value` does.
 
 use Lexeme::L;
 

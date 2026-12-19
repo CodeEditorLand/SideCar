@@ -1,19 +1,20 @@
 //! # SideCar::Assembly: the SideCar Element's Composite assembly
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Composite::Assembly` for SideCar: the materials it implements, the
-//! provider keys it requires and the keys it provides.
+//! - `Connective::Element_Assembly!`: declares `SideCar` with materials
+//!   `Download` (Survey, Acquire, `url` -> `archive`), `Extract` (Archive,
+//!   Recover, `archive` -> `tree`) and `SideCarProcess` (Motion, Invoke,
+//!   `binary` -> `process`); requires `clock` and `filesystem` and provides
+//!   `node-runtime`.
+//! - `MUST` keep every material's Operation inside its Division.
+//! - Refuses an unnamed material or a duplicate key (mechanism: macro expansion
+//!   of the assembly declaration).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every Element is an assembly over Materials. Naming them here lets the
-//! backplane fold SideCar into the same graph as every other Element.
-//!
-//! ## What it refuses
-//!
-//! - A material whose Operation is outside its Division.
-//! - An assembly with an unnamed material or a duplicate key.
+//! - Nothing at this level: macro declaration only; the expansion owns graph
+//!   folding and validation.
 
 Connective::Element_Assembly! {
 	Name: "SideCar",

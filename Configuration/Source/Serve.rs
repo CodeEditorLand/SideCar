@@ -1,25 +1,25 @@
 //! # SideCar::Serve: launch the node server for a derived tree
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A launcher binary that starts the node-served workbench: it resolves the
-//! Node binary (an explicit `--node`, the vendored `NODE/<version>/bin/node`
-//! for the current target triple, or `node` on `PATH`) and runs `serve.js`
-//! from the tree directory with `--port <port> --without-connection-token`.
+//! - `main()`: resolves the Node binary (`--node <Path>`, the `Node` env var,
+//!   the vendored `NODE/<version>/bin/node` for the current target triple, then
+//!   `node` on `PATH`) and runs `serve.js --port <Port>
+//!   --without-connection-token` in the tree directory.
+//! - `MUST` default `<Port>` to the `Port` env var, then `8145`.
+//! - Refuses an unknown argument (exit 2), an unresolvable tree (exit 2), a
+//!   tree without `serve.js` (exit 2, naming the path), an explicit `--node`
+//!   that is not a file (exit 1), and a child that cannot start (exit 1)
+//!   (mechanism: `Result` mapped to `process::exit`).
+//! - Propagates a child that runs and fails as this process's exit status.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The "full VS Code over node" variant has no owner for its launcher: Rest
-//! compiles and places the tree, Cocoon is the extension host, and something
-//! has to start the served tree with the right Node. SideCar already owns the
-//! vendored Node runtime, so the launcher belongs here.
+//! - Does not check that `node` on `PATH` exists before spawning; absence
+//!   surfaces as a spawn error.
 //!
-//! ## What it refuses
-//!
-//! - A tree without `serve.js`: reported with the path and exit status 2.
-//! - No Node binary (explicit, vendored or on PATH): reported by name, exit 1.
-//! - A child that fails: its exit status is propagated as this process's
-//!   status.
+//! Because: SideCar owns the vendored Node runtime, so the launcher for the
+//! served tree belongs here.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -72,7 +72,8 @@ fn Triple() -> String {
 	format!("{Arch}-{Os}")
 }
 
-/// The vendored Node binary for this platform, highest version first.
+/// The vendored Node binary for this platform from the highest-sorting
+/// version directory, if one exists.
 fn Vendored() -> Option<PathBuf> {
 	let Root =
 		Path::new(env!("CARGO_MANIFEST_DIR")).join(Triple()).join("NODE");
@@ -105,7 +106,8 @@ fn Vendored() -> Option<PathBuf> {
 	Versions.into_iter().next().map(|(_, Path)| Path)
 }
 
-/// The Node binary to run: explicit path, vendored, or `node` on PATH.
+/// The Node binary to run: explicit path, `Node` env var, vendored, or `node`
+/// on `PATH`.
 fn Node(Explicit:Option<PathBuf>) -> Result<PathBuf, String> {
 	if let Some(Each) = Explicit {
 		if Each.is_file() {

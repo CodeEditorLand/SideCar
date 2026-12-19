@@ -1,19 +1,19 @@
 //! # SideCar::Build: bake the crate version
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads `Cargo.toml`, emits `CARGO_PKG_VERSION` from the manifest's own
-//! version, and declares the rerun triggers for the manifest and the DNS
-//! override resource.
+//! - `main() -> Result<(), Box<dyn std::error::Error>>`: emits
+//!   `CARGO_PKG_VERSION` from `Cargo.toml` and declares rerun triggers for the
+//!   manifest and `Resource/dns-override.js`.
+//! - `MUST` take the version from the manifest, never a hardcoded literal.
+//! - Refuses an unreadable or unparsable `Cargo.toml` by propagating the error
+//!   out of `main` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent manifest: an unreadable or unparsable `Cargo.toml` panics with
-//!   the reason, because a binary carrying no version is worse than a failed
-//!   build.
-
-//! The manifest read is `Connective::Environment::Package_Boilerplate`, shared
-//! by every Element build script.
+//! - The manifest read is delegated to
+//!   `Connective::Environment::Package_Boilerplate`; this file owns only the
+//!   watch of `Resource/dns-override.js` and the emit.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

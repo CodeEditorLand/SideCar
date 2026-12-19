@@ -1,16 +1,17 @@
 //! # SideCar::Test::Assembly: Element assembly declaration test
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests for `SideCar::Assembly` (the SideCar Element's `Composite::Assembly`
-//! declaration) via `Connective::Element_Assembly_Test!`: `Assembly::Graph`
-//! must fold and validate, and the declaration must pass `Check` with every
-//! material carrying an address.
+//! - `Connective::Element_Assembly_Test!(SideCar, "SideCar")`: generates the
+//!   test that folds and validates `SideCar::Assembly::Graph`.
+//! - `MUST` pass `Check` with every material carrying an address.
+//! - Refuses a graph that fails to fold or a material without an address when
+//!   the generated test runs (mechanism: test assertion).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A graph that fails to fold or a declaration with an unaddressed material:
-//!   the macro-generated test fails.
+//! - Nothing at this level: test declaration only; `SideCar::Assembly` owns the
+//!   materials and keys it checks.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

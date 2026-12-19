@@ -1,18 +1,34 @@
 //! # SideCar::Download: universal sidecar vendor
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Downloads and organises full sidecar runtimes (Node.js) for the Tauri app: a
-//! Rust rewrite of the shell vendoring script with Tokio concurrent downloads,
-//! a `Cache.json` version cache (newer patch detection per requested major),
-//! `.gitattributes` Git LFS management, `anyhow` error reporting and the
-//! `Architecture/SidecarName/Version` output layout; `Fn` is the shared
-//! pipeline entry point for both binaries and initialises telemetry once.
+//! - `Fn() -> Result<()>`: initialises telemetry once (`Tier::SideCar`), sets
+//!   the logger, resolves the base directory, updates `.gitattributes`, loads
+//!   `Cache.json`, fetches the Node.js index, and concurrently downloads,
+//!   extracts and installs every missing or outdated `NODE` major (16 through
+//!   24) for the five platform triples into
+//!   `<Triple>/<SidecarName>/<MajorVersion>`, then saves the cache.
+//! - `MUST` use the shared HTTP client with `RequestTimeout` (600 s) and
+//!   `ConnectTimeout` (30 s); a zero duration is refused before any download.
+//! - `MUST` fail a stream that ends before its advertised `Content-Length`
+//!   (mechanism: byte-count check in `DownloadFile`).
+//! - Refuses any failed, cancelled or panicked task with one aggregate `anyhow`
+//!   error naming the failing count (mechanism: `Result` from `Fn`).
+//! - Refuses a missing extracted folder and an unresolvable major version (the
+//!   latter is skipped with a warning) (mechanism: `Result` / `match`).
+//! - `Logger()` reads `RUST_LOG` and defaults to `info`.
+//! - `main()`: standalone entry point; logs a fatal `Fn` error and exits 1.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Checksum verification of downloads is not performed today; download or
-//!   extraction failures propagate as `anyhow` errors.
+//! - Checksum verification of downloads is not performed today; extraction
+//!   failures and partial downloads propagate as `anyhow` errors.
+//! - Only the `NODE` sidecar and the five triples in `GetPlatformMatrix` are
+//!   vendored.
+//!
+//! Because: this is the shared pipeline entry point for both the library
+//! binary and the standalone `Download` binary, and `Common::Telemetry` is
+//! not idempotent, so `Fn` owns the single telemetry initialisation.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -61,8 +77,10 @@ struct PlatformTarget {
 /// logic.
 #[derive(Clone, Debug, PartialEq)]
 enum ArchiveType {
+	/// A ZIP archive (Windows distributions).
 	Zip,
 
+	/// A gzip-compressed tar archive (Linux and macOS distributions).
 	TarGz,
 }
 
@@ -71,6 +89,7 @@ enum ArchiveType {
 /// Deserialized from the JSON response returned by the versions endpoint.
 #[derive(Deserialize, Debug)]
 struct NodeVersionInfo {
+	/// The full release version string (e.g., `"v24.0.0"`).
 	version:String,
 }
 
@@ -122,7 +141,8 @@ struct DownloadCache {
 
 impl DownloadCache {
 	/// Loads the cache from the `Cache.json` file in the base sidecar
-	/// directory. If the file doesn't exist, it returns a new, empty cache.
+	/// directory. If the file is missing, unreadable, or malformed, it warns
+	/// and returns a new, empty cache.
 	fn Load(CachePath:&Path) -> Self {
 		if !CachePath.exists() {
 			info!("Cache file not found. A new one will be created.");
@@ -167,8 +187,7 @@ impl DownloadCache {
 		// Create a BBTreeMap to sort entries alphabetically by key
 		let SortedEntries:BBTreeMap<_, _> = self.Entries.iter().collect();
 
-		// Create a temporary struct to hold the sorted entries for
-		// serialization
+		// Wrap the sorted entries for serialization.
 		let CacheToSerialize = serde_json::json!({
 
 			"Entries": SortedEntries
@@ -199,11 +218,12 @@ impl DownloadCache {
 // --- Configuration ---
 
 /// Returns the root directory where all sidecars will be stored.
-/// This is determined dynamically by navigating up from the executable's
-/// location and detecting the SideCar project root. It handles both:
-/// - Standalone builds: `.../SideCar/Target/release/`
-/// - Workspace builds: `.../workspace/Target/release/SideCar` (where the
-///   workspace root contains multiple crates including Element/SideCar)
+/// This is determined dynamically by walking up from the executable's
+/// location until it finds a directory holding
+/// `Configuration/Source/Library.rs`, a `Cargo.toml` whose `package.name` is
+/// `SideCar` beside `Configuration/Source`, or `Element/SideCar/Cargo.toml`
+/// with the same name and layout; it returns that directory or the
+/// `Element/SideCar` subdirectory.
 fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 	// Get the full path to the currently running executable.
 	let CurrentExePath = env::current_exe()
@@ -285,7 +305,8 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 										Some(PackageName) => {
 											if PackageName == "SideCar" {
 												// Verify that the
-												// Element/SideCar/Source
+												// Element/SideCar/
+												// Configuration/Source
 												// subdirectory exists.
 												let SourceDir = CurrentDir
 													.join("Element")
@@ -396,8 +417,8 @@ fn GetSidecarsToFetch() -> HashMap<String, Vec<String>> {
 
 /// Environment variable that controls the log level filter.
 ///
-/// Reads the `RUST_LOG` environment variable. Defaults to `"info"` if unset.
-/// Supported levels: `error`, `warn`, `info`, `debug`, `trace`.
+/// [`Logger`] reads this variable, defaulting to `"info"` if unset. Supported
+/// levels: `error`, `warn`, `info`, `debug`, `trace`.
 pub const LogEnvironmentVariable:&str = "RUST_LOG";
 
 /// Total per-request timeout for the shared vendoring HTTP client.
@@ -552,8 +573,9 @@ async fn FetchNodeVersions(Client:&Client) -> Result<Vec<NodeVersionInfo>> {
 	Ok(Versions)
 }
 
-/// Resolves a major version string (e.g., "22") to the latest full patch
-/// version (e.g., "v22.3.0") using the fetched version index.
+/// Resolves a major version string (e.g., "22") to the first matching full
+/// version in the fetched index (e.g., "v22.3.0"); the index is ordered
+/// newest first, so this is the latest patch for that major.
 fn ResolveLatestPatchVersion(
 	MajorVersion:&str,
 
@@ -1230,7 +1252,6 @@ pub async fn Fn() -> Result<()> {
 /// Invokes the [`Fn`] vendoring pipeline, logging any fatal error and exiting
 /// with status 1 on failure.
 fn main() {
-	// We use a block here to handle the Result from Fn.
 	match Fn() {
 		Err(Error) => {
 			// The logger should already be initialized by Fn, so we can use it.
