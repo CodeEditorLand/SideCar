@@ -18,6 +18,7 @@ serde = { workspace = true, features = ["derive"] }
 toml = { workspace = true }
 
 [dependencies]
+Store = { workspace = true }
 Lexeme = { workspace = true }
 Connective = { workspace = true }
 Compositional = { workspace = true }
@@ -79,3 +80,7 @@ targets = [
 [[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
+
+[[test]]
+name = "Boundary"
+path = "Test/Boundary.rs"

@@ -35,6 +35,9 @@
 /// SideCar Element composite assembly declaration.
 pub mod Assembly;
 
+/// The product-plane boundary gate.
+pub mod Boundary;
+
 /// The parser trees and their dispatch.
 pub mod CLI;
 
