@@ -488,8 +488,11 @@ mod Tests {
 		let Dir = tempfile::tempdir().expect("a temporary directory");
 
 		let Explicit = Dir.path().join("explicit-node");
+
 		let Env = Dir.path().join("env-node");
+
 		let Vendored = Dir.path().join("vendored-node");
+
 		let PathNode = Dir.path().join("path-node");
 
 		for Each in [&Explicit, &Env, &Vendored, &PathNode] {
