@@ -61,19 +61,30 @@ fn Triple() -> String {
 	format!("{Arch}-{Os}")
 }
 
-/// The vendored Node binary for this platform from the highest-sorting
-/// version directory, if one exists.
-fn Vendored() -> Option<PathBuf> {
-	let Root =
-		Path::new(env!("CARGO_MANIFEST_DIR")).join(Triple()).join("NODE");
+/// Orders two version directory names newest first.
+///
+/// A leading numeric component is compared as a number so `24` sorts above
+/// `9`; names without a numeric prefix fall back to lexical order.
+fn VersionKey(Name:&str) -> (Option<u64>, String) {
+	let Digits = Name
+		.trim_start_matches('v')
+		.split(|Each:char| !Each.is_ascii_digit())
+		.next()
+		.unwrap_or("");
 
-	let Entries = std::fs::read_dir(&Root).ok()?;
+	let Numeric = match Digits.is_empty() {
+		true => None,
 
-	let Binary = match std::env::consts::OS {
-		"windows" => "node.exe",
-
-		_ => "node",
+		false => Digits.parse::<u64>().ok(),
 	};
+
+	(Numeric, Name.to_string())
+}
+
+/// Selects the vendored Node binary under `Root` from the highest version
+/// directory that holds `<version>/bin/<Binary>`, if one exists.
+fn SelectVendored(Root:&Path, Binary:&str) -> Option<PathBuf> {
+	let Entries = std::fs::read_dir(Root).ok()?;
 
 	let mut Versions:Vec<(String, PathBuf)> = Entries
 		.flatten()
@@ -90,9 +101,50 @@ fn Vendored() -> Option<PathBuf> {
 		})
 		.collect();
 
-	Versions.sort_by(|A, B| B.0.cmp(&A.0));
+	Versions.sort_by(|A, B| VersionKey(&B.0).cmp(&VersionKey(&A.0)));
 
 	Versions.into_iter().next().map(|(_, Path)| Path)
+}
+
+/// The vendored Node binary for this platform from the highest-sorting
+/// version directory, if one exists.
+fn Vendored() -> Option<PathBuf> {
+	let Root =
+		Path::new(env!("CARGO_MANIFEST_DIR")).join(Triple()).join("NODE");
+
+	let Binary = match std::env::consts::OS {
+		"windows" => "node.exe",
+
+		_ => "node",
+	};
+
+	SelectVendored(&Root, Binary)
+}
+
+/// Parses a `PATHEXT` value into ordered executable suffixes, falling back
+/// to `.COM;.EXE;.BAT;.CMD` when unset or empty.
+fn ParsePathExt(Raw:&str) -> Vec<String> {
+	let Parsed:Vec<String> = Raw
+		.split(';')
+		.map(|Each| Each.trim())
+		.filter(|Each| !Each.is_empty())
+		.map(|Each| {
+			match Each.starts_with('.') {
+				true => Each.to_string(),
+
+				false => format!(".{Each}"),
+			}
+		})
+		.collect();
+
+	if !Parsed.is_empty() {
+		return Parsed;
+	}
+
+	[".COM", ".EXE", ".BAT", ".CMD"]
+		.iter()
+		.map(|Each| Each.to_string())
+		.collect()
 }
 
 /// Executable name suffixes probed for a bare command name.
@@ -105,27 +157,7 @@ fn Suffixes() -> Vec<String> {
 	{
 		let Raw = std::env::var("PATHEXT").unwrap_or_default();
 
-		let Parsed:Vec<String> = Raw
-			.split(';')
-			.map(|Each| Each.trim())
-			.filter(|Each| !Each.is_empty())
-			.map(|Each| {
-				match Each.starts_with('.') {
-					true => Each.to_string(),
-
-					false => format!(".{Each}"),
-				}
-			})
-			.collect();
-
-		if !Parsed.is_empty() {
-			return Parsed;
-		}
-
-		return [".COM", ".EXE", ".BAT", ".CMD"]
-			.iter()
-			.map(|Each| Each.to_string())
-			.collect();
+		return ParsePathExt(&Raw);
 	}
 
 	#[cfg(not(windows))]
@@ -178,9 +210,17 @@ fn OnPath(Name:&str) -> Option<PathBuf> {
 	Probe(&Directories, &Candidates(Name, &Suffixes()))
 }
 
-/// The Node binary to run: explicit path, `Node` env var, vendored, or `node`
-/// on `PATH`.
-fn Node(Explicit:Option<PathBuf>) -> Result<PathBuf, String> {
+/// Resolves the Node binary from the explicit path, the `Node` environment
+/// value, the vendored path, then `node` on `PATH`.
+fn ResolveNode(
+	Explicit:Option<PathBuf>,
+
+	EnvNode:Option<String>,
+
+	VendoredPath:Option<PathBuf>,
+
+	PathNode:Option<PathBuf>,
+) -> Result<PathBuf, String> {
 	if let Some(Each) = Explicit {
 		if Each.is_file() {
 			return Ok(Each);
@@ -189,7 +229,7 @@ fn Node(Explicit:Option<PathBuf>) -> Result<PathBuf, String> {
 		return Err(format!("--Node {} is not a file", Each.display()));
 	}
 
-	if let Ok(Each) = std::env::var("Node") {
+	if let Some(Each) = EnvNode {
 		let Path = PathBuf::from(&Each);
 
 		if Path.is_file() {
@@ -197,11 +237,11 @@ fn Node(Explicit:Option<PathBuf>) -> Result<PathBuf, String> {
 		}
 	}
 
-	if let Some(Each) = Vendored() {
+	if let Some(Each) = VendoredPath {
 		return Ok(Each);
 	}
 
-	if let Some(Each) = OnPath("node") {
+	if let Some(Each) = PathNode {
 		return Ok(Each);
 	}
 
@@ -210,19 +250,33 @@ fn Node(Explicit:Option<PathBuf>) -> Result<PathBuf, String> {
 		.to_string())
 }
 
-/// The tree directory: `--Tree`, `LandTree`, or the current directory when it
-/// holds `serve.js`.
-fn Tree(Explicit:Option<PathBuf>) -> Result<PathBuf, String> {
+/// The Node binary to run: explicit path, `Node` env var, vendored, or `node`
+/// on `PATH`.
+fn Node(Explicit:Option<PathBuf>) -> Result<PathBuf, String> {
+	ResolveNode(
+		Explicit,
+		std::env::var("Node").ok(),
+		Vendored(),
+		OnPath("node"),
+	)
+}
+
+/// Resolves the tree directory from the explicit path, the `LandTree`
+/// environment value, then `Current` when it holds `serve.js`.
+fn ResolveTree(
+	Explicit:Option<PathBuf>,
+
+	EnvTree:Option<String>,
+
+	Current:PathBuf,
+) -> Result<PathBuf, String> {
 	if let Some(Each) = Explicit {
 		return Ok(Each);
 	}
 
-	if let Ok(Each) = std::env::var("LandTree") {
+	if let Some(Each) = EnvTree {
 		return Ok(PathBuf::from(Each));
 	}
-
-	let Current = std::env::current_dir()
-		.map_err(|Cause| format!("current directory: {Cause}"))?;
 
 	if Current.join("serve.js").is_file() {
 		return Ok(Current);
@@ -231,6 +285,15 @@ fn Tree(Explicit:Option<PathBuf>) -> Result<PathBuf, String> {
 	Err("no tree: pass --Tree <dir>, set LandTree, or run from the directory \
 	     that holds serve.js"
 		.to_string())
+}
+
+/// The tree directory: `--Tree`, `LandTree`, or the current directory when it
+/// holds `serve.js`.
+fn Tree(Explicit:Option<PathBuf>) -> Result<PathBuf, String> {
+	let Current = std::env::current_dir()
+		.map_err(|Cause| format!("current directory: {Cause}"))?;
+
+	ResolveTree(Explicit, std::env::var("LandTree").ok(), Current)
 }
 
 /// Dispatch one parsed verb to the launcher.
@@ -288,7 +351,17 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 #[cfg(test)]
 mod Tests {
-	use super::{Candidates, Probe};
+	use std::path::PathBuf;
+
+	use super::{
+		Candidates,
+		ParsePathExt,
+		Probe,
+		ResolveNode,
+		ResolveTree,
+		SelectVendored,
+		VersionKey,
+	};
 
 	#[test]
 	fn candidates_probe_the_bare_name_then_every_suffix_once() {
@@ -338,5 +411,179 @@ mod Tests {
 			Probe(&[First.path().to_path_buf()], &[String::from("missing")]),
 			None
 		);
+	}
+
+	#[test]
+	fn path_ext_parses_entries_and_falls_back_when_empty() {
+		assert_eq!(
+			ParsePathExt(".EXE;.CMD"),
+			vec![String::from(".EXE"), String::from(".CMD")]
+		);
+
+		assert_eq!(
+			ParsePathExt("exe; cmd"),
+			vec![String::from(".exe"), String::from(".cmd")]
+		);
+
+		assert_eq!(
+			ParsePathExt(""),
+			vec![
+				String::from(".COM"),
+				String::from(".EXE"),
+				String::from(".BAT"),
+				String::from(".CMD")
+			]
+		);
+
+		assert_eq!(
+			ParsePathExt(" ; ; "),
+			vec![
+				String::from(".COM"),
+				String::from(".EXE"),
+				String::from(".BAT"),
+				String::from(".CMD")
+			]
+		);
+	}
+
+	#[test]
+	fn version_key_orders_majors_numerically() {
+		assert!(VersionKey("24") > VersionKey("9"));
+
+		assert!(VersionKey("v10") > VersionKey("v9"));
+
+		assert!(VersionKey("24") > VersionKey("23"));
+	}
+
+	#[test]
+	fn select_vendored_picks_the_highest_version_with_a_binary() {
+		let Root = tempfile::tempdir().expect("a temporary directory");
+
+		for Version in ["9", "23", "24"] {
+			let Bin = Root.path().join(Version).join("bin");
+
+			std::fs::create_dir_all(&Bin)
+				.expect("the version directory exists");
+
+			std::fs::write(Bin.join("node"), b"").expect("the binary exists");
+		}
+
+		// A directory without a binary is ignored even when its name sorts
+		// high.
+		std::fs::create_dir_all(Root.path().join("99"))
+			.expect("an empty version");
+
+		assert_eq!(
+			SelectVendored(Root.path(), "node"),
+			Some(Root.path().join("24").join("bin").join("node"))
+		);
+
+		assert_eq!(SelectVendored(Root.path(), "missing"), None);
+
+		assert_eq!(SelectVendored(&Root.path().join("absent"), "node"), None);
+	}
+
+	#[test]
+	fn resolve_node_honours_precedence_and_rejects_bad_explicit() {
+		let Dir = tempfile::tempdir().expect("a temporary directory");
+
+		let Explicit = Dir.path().join("explicit-node");
+		let Env = Dir.path().join("env-node");
+		let Vendored = Dir.path().join("vendored-node");
+		let PathNode = Dir.path().join("path-node");
+
+		for Each in [&Explicit, &Env, &Vendored, &PathNode] {
+			std::fs::write(Each, b"").expect("the node file is written");
+		}
+
+		assert_eq!(
+			ResolveNode(
+				Some(Explicit.clone()),
+				Some(Env.display().to_string()),
+				Some(Vendored.clone()),
+				Some(PathNode.clone())
+			),
+			Ok(Explicit.clone())
+		);
+
+		let Missing = Dir.path().join("missing-node");
+
+		let Error = ResolveNode(Some(Missing.clone()), None, None, None)
+			.expect_err("an explicit non-file is refused");
+
+		assert!(Error.contains("is not a file"), "{Error}");
+
+		// A non-file `Node` value falls through to the vendored build.
+		assert_eq!(
+			ResolveNode(
+				None,
+				Some(Missing.display().to_string()),
+				Some(Vendored.clone()),
+				Some(PathNode.clone())
+			),
+			Ok(Vendored.clone())
+		);
+
+		assert_eq!(
+			ResolveNode(
+				None,
+				None,
+				Some(Vendored.clone()),
+				Some(PathNode.clone())
+			),
+			Ok(Vendored)
+		);
+
+		assert_eq!(
+			ResolveNode(None, None, None, Some(PathNode.clone())),
+			Ok(PathNode)
+		);
+
+		let Error = ResolveNode(None, None, None, None)
+			.expect_err("no node anywhere is refused");
+
+		assert!(Error.contains("no node"), "{Error}");
+	}
+
+	#[test]
+	fn resolve_tree_prefers_explicit_then_env_then_cwd_with_serve_js() {
+		let Dir = tempfile::tempdir().expect("a temporary directory");
+
+		let Empty = tempfile::tempdir().expect("a temporary directory");
+
+		let WithEntry = tempfile::tempdir().expect("a temporary directory");
+
+		std::fs::write(WithEntry.path().join("serve.js"), b"")
+			.expect("serve.js is written");
+
+		assert_eq!(
+			ResolveTree(
+				Some(PathBuf::from("/explicit")),
+				Some(String::from("/env")),
+				WithEntry.path().to_path_buf()
+			),
+			Ok(PathBuf::from("/explicit"))
+		);
+
+		assert_eq!(
+			ResolveTree(
+				None,
+				Some(String::from("/env")),
+				WithEntry.path().to_path_buf()
+			),
+			Ok(PathBuf::from("/env"))
+		);
+
+		assert_eq!(
+			ResolveTree(None, None, WithEntry.path().to_path_buf()),
+			Ok(WithEntry.path().to_path_buf())
+		);
+
+		let Error = ResolveTree(None, None, Empty.path().to_path_buf())
+			.expect_err("a directory without serve.js is refused");
+
+		assert!(Error.contains("no tree"), "{Error}");
+
+		let _ = Dir;
 	}
 }

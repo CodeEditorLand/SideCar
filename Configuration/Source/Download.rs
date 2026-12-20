@@ -226,15 +226,10 @@ impl DownloadCache {
 /// `SideCar` beside `Configuration/Source`, or `Element/SideCar/Cargo.toml`
 /// with the same name and layout; it returns that directory or the
 /// `Element/SideCar` subdirectory.
-fn GetBaseSidecarDirectory() -> Result<PathBuf> {
-	// Get the full path to the currently running executable.
-	let CurrentExePath = env::current_exe()
-		.context("Failed to get the path of the current executable.")?;
-
+/// Walks up from `StartDir` looking for the SideCar crate root.
+fn FindBaseSidecarDirectory(StartDir:&Path) -> Option<PathBuf> {
 	// Start from the directory containing the executable and walk up the tree.
-	let mut CurrentDir = CurrentExePath
-		.parent()
-		.context("Executable must be in a directory (not the root).")?;
+	let mut CurrentDir = StartDir;
 
 	loop {
 		// Check A: Does Configuration/Source/Library.rs exist in current
@@ -243,7 +238,7 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 			CurrentDir.join("Configuration").join("Source").join("Library.rs");
 
 		if LibraryRsPath.exists() {
-			return Ok(CurrentDir.to_path_buf());
+			return Some(CurrentDir.to_path_buf());
 		}
 
 		// Check B: Does a Cargo.toml exist in current directory with
@@ -268,8 +263,10 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 													.join("Source");
 
 												if SourceDir.exists() {
-													return Ok(CurrentDir
-														.to_path_buf());
+													return Some(
+														CurrentDir
+															.to_path_buf(),
+													);
 												}
 											}
 										},
@@ -320,9 +317,11 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 													// Return the full path to
 													// the Element/SideCar
 													// subdirectory.
-													return Ok(CurrentDir
-														.join("Element")
-														.join("SideCar"));
+													return Some(
+														CurrentDir
+															.join("Element")
+															.join("SideCar"),
+													);
 												}
 											}
 										},
@@ -344,17 +343,39 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 		}
 
 		// Move up one level.
-		let NextDir = S!(Take_Some_Or(CurrentDir.parent(), Parent, break));
+		let NextDir = match CurrentDir.parent() {
+			Some(Parent) => Parent,
+
+			None => break None,
+		};
 
 		CurrentDir = NextDir;
 	}
+}
 
-	Err(anyhow!(
-		"Could not determine the SideCar base directory. The executable \
-		 should be built from within the SideCar crate or from the workspace \
-		 containing Element/SideCar. Searched up from: {}",
-		CurrentExePath.display()
-	))
+/// Returns the root directory where all sidecars will be stored.
+/// This is determined dynamically by walking up from the executable's
+/// location until it finds a directory holding
+/// `Configuration/Source/Library.rs`, a `Cargo.toml` whose `package.name` is
+/// `SideCar` beside `Configuration/Source`, or `Element/SideCar/Cargo.toml`
+/// with the same name and layout; it returns that directory or the
+/// `Element/SideCar` subdirectory.
+fn GetBaseSidecarDirectory() -> Result<PathBuf> {
+	let CurrentExePath = env::current_exe()
+		.context("Failed to get the path of the current executable.")?;
+
+	let StartDir = CurrentExePath
+		.parent()
+		.context("Executable must be in a directory (not the root).")?;
+
+	FindBaseSidecarDirectory(StartDir).ok_or_else(|| {
+		anyhow!(
+			"Could not determine the SideCar base directory. The executable \
+			 should be built from within the SideCar crate or from the workspace \
+			 containing Element/SideCar. Searched up from: {}",
+			CurrentExePath.display()
+		)
+	})
 }
 
 /// Defines the matrix of platforms to target. Each entry specifies how to
@@ -483,6 +504,9 @@ fn UpdateGitattributes(BaseDirectory:&Path) -> Result<()> {
 		"",
 		"Target/debug/Download filter=lfs diff=lfs merge=lfs -text",
 		"Target/release/Download filter=lfs diff=lfs merge=lfs -text",
+		"",
+		"Target/debug/SideCarServe filter=lfs diff=lfs merge=lfs -text",
+		"Target/release/SideCarServe filter=lfs diff=lfs merge=lfs -text",
 	];
 
 	let GitattributesPath = BaseDirectory.join(".gitattributes");
@@ -692,6 +716,50 @@ async fn DownloadFile(
 	Ok(())
 }
 
+/// Parses the lower-case SHA-256 digest for `FileName` from a
+/// `SHASUMS256.txt` body, if an entry names it.
+fn ParseChecksum(Text:&str, FileName:&str) -> Option<String> {
+	Text.lines()
+		.filter_map(|Line| {
+			let mut Parts = Line.split_whitespace();
+
+			let Hash = Parts.next()?;
+
+			let Name = Parts.next()?;
+
+			(Name == FileName).then(|| Hash.to_ascii_lowercase())
+		})
+		.next()
+}
+
+/// Lower-case hex SHA-256 of the file at `Path`.
+fn Sha256File(Path:&Path) -> Result<String> {
+	use sha2::{Digest, Sha256};
+
+	let mut File = File::open(Path).with_context(|| {
+		format!("Failed to open {} for checksum verification", Path.display())
+	})?;
+
+	let mut Hasher = Sha256::new();
+
+	let mut Buffer = [0u8; 64 * 1024];
+
+	loop {
+		let Read = std::io::Read::read(&mut File, &mut Buffer)
+			.with_context(|| format!("Failed to hash {}", Path.display()))?;
+
+		if Read == 0 {
+			break;
+		}
+
+		Hasher.update(&Buffer[..Read]);
+	}
+
+	let Digest = Hasher.finalize();
+
+	Ok(Digest.iter().map(|Byte| format!("{:02x}", Byte)).collect::<String>())
+}
+
 /// Verifies a downloaded file against the SHA-256 listed in the sibling
 /// `SHASUMS256.txt` published beside it.
 ///
@@ -705,8 +773,6 @@ async fn VerifyChecksum(
 
 	DestinationPath:&Path,
 ) -> Result<()> {
-	use sha2::{Digest, Sha256};
-
 	let Some((Base, FileName)) = URL.rsplit_once('/') else {
 		return Ok(());
 	};
@@ -739,50 +805,11 @@ async fn VerifyChecksum(
 
 	let Text = Response.text().await.context("Failed to read checksum list")?;
 
-	let Expected = Text
-		.lines()
-		.filter_map(|Line| {
-			let mut Parts = Line.split_whitespace();
-
-			let Hash = Parts.next()?;
-
-			let Name = Parts.next()?;
-
-			(Name == FileName).then(|| Hash.to_ascii_lowercase())
-		})
-		.next()
-		.ok_or_else(|| {
-			anyhow!("No checksum entry for {} in {}", FileName, ShasumsURL)
-		})?;
-
-	let mut File = File::open(DestinationPath).with_context(|| {
-		format!(
-			"Failed to open {} for checksum verification",
-			DestinationPath.display()
-		)
+	let Expected = ParseChecksum(&Text, FileName).ok_or_else(|| {
+		anyhow!("No checksum entry for {} in {}", FileName, ShasumsURL)
 	})?;
 
-	let mut Hasher = Sha256::new();
-
-	let mut Buffer = [0u8; 64 * 1024];
-
-	loop {
-		let Read =
-			std::io::Read::read(&mut File, &mut Buffer).with_context(|| {
-				format!("Failed to hash {}", DestinationPath.display())
-			})?;
-
-		if Read == 0 {
-			break;
-		}
-
-		Hasher.update(&Buffer[..Read]);
-	}
-
-	let Digest = Hasher.finalize();
-
-	let Actual =
-		Digest.iter().map(|Byte| format!("{:02x}", Byte)).collect::<String>();
+	let Actual = Sha256File(DestinationPath)?;
 
 	if Actual != Expected {
 		let _ = std::fs::remove_file(DestinationPath);
@@ -1382,10 +1409,14 @@ use toml;
 #[cfg(test)]
 mod Tests {
 	use super::{
+		DownloadCache,
+		FindBaseSidecarDirectory,
 		GetPlatformMatrix,
 		GetSidecarsToFetch,
 		NodeVersionInfo,
+		ParseChecksum,
 		ResolveLatestPatchVersion,
+		Sha256File,
 		UpdateGitattributes,
 	};
 
@@ -1464,6 +1495,10 @@ mod Tests {
 			"**/NODE/**/bin/node filter=lfs diff=lfs merge=lfs -text"
 		));
 
+		assert!(First.contains(
+			"Target/debug/SideCarServe filter=lfs diff=lfs merge=lfs -text"
+		));
+
 		UpdateGitattributes(Dir.path()).expect("the second run succeeds");
 
 		let Second =
@@ -1500,5 +1535,184 @@ mod Tests {
 		assert!(Text.contains(
 			"**/NODE/**/bin/node filter=lfs diff=lfs merge=lfs -text"
 		));
+	}
+
+	#[test]
+	fn find_base_sidecar_directory_recognizes_crate_and_workspace_layouts() {
+		// Layout A: Configuration/Source/Library.rs directly in the crate.
+		let Crate = tempfile::tempdir().expect("a temporary directory");
+
+		std::fs::create_dir_all(Crate.path().join("Configuration/Source"))
+			.expect("the source directory exists");
+
+		std::fs::write(
+			Crate.path().join("Configuration/Source/Library.rs"),
+			b"",
+		)
+		.expect("Library.rs is written");
+
+		let Deep = Crate.path().join("Target/debug");
+
+		std::fs::create_dir_all(&Deep).expect("the build directory exists");
+
+		assert_eq!(
+			FindBaseSidecarDirectory(&Deep),
+			Some(Crate.path().to_path_buf())
+		);
+
+		// Layout B: Cargo.toml names SideCar beside Configuration/Source.
+		let ManifestCrate = tempfile::tempdir().expect("a temporary directory");
+
+		std::fs::create_dir_all(
+			ManifestCrate.path().join("Configuration/Source"),
+		)
+		.expect("the source directory exists");
+
+		std::fs::write(
+			ManifestCrate.path().join("Cargo.toml"),
+			"[package]\nname = \"SideCar\"\n",
+		)
+		.expect("Cargo.toml is written");
+
+		let Nested = ManifestCrate.path().join("Nested/Deep");
+
+		std::fs::create_dir_all(&Nested).expect("the nested directory exists");
+
+		assert_eq!(
+			FindBaseSidecarDirectory(&Nested),
+			Some(ManifestCrate.path().to_path_buf())
+		);
+
+		// Layout C: Element/SideCar/Cargo.toml under the workspace root.
+		let Workspace = tempfile::tempdir().expect("a temporary directory");
+
+		let Element = Workspace.path().join("Element/SideCar");
+
+		std::fs::create_dir_all(Element.join("Configuration/Source"))
+			.expect("the element source directory exists");
+
+		std::fs::write(
+			Element.join("Cargo.toml"),
+			"[package]\nname = \"SideCar\"\n",
+		)
+		.expect("the element manifest is written");
+
+		let WorkspaceDeep = Workspace.path().join("Target/debug");
+
+		std::fs::create_dir_all(&WorkspaceDeep)
+			.expect("the workspace build directory exists");
+
+		assert_eq!(FindBaseSidecarDirectory(&WorkspaceDeep), Some(Element));
+
+		// No marker anywhere above the start: refused.
+		let Empty = tempfile::tempdir().expect("a temporary directory");
+
+		assert_eq!(FindBaseSidecarDirectory(Empty.path()), None);
+	}
+
+	#[test]
+	fn cache_round_trips_sorted_and_recovers_from_malformed_files() {
+		let Dir = tempfile::tempdir().expect("a temporary directory");
+
+		let CachePath = Dir.path().join("Cache.json");
+
+		let Missing = DownloadCache::Load(&CachePath);
+
+		assert!(Missing.Entries.is_empty());
+
+		let mut Cache = DownloadCache::default();
+
+		Cache.Entries.insert(
+			"aarch64-apple-darwin/NODE/24".to_string(),
+			"v24.1.0".to_string(),
+		);
+
+		Cache.Entries.insert(
+			"x86_64-unknown-linux-gnu/NODE/22".to_string(),
+			"v22.3.1".to_string(),
+		);
+
+		Cache.Save(&CachePath).expect("the cache is saved");
+
+		let Text =
+			std::fs::read_to_string(&CachePath).expect("the cache is read");
+
+		let First =
+			Text.find("aarch64-apple-darwin/NODE/24").expect("first key");
+
+		let Second =
+			Text.find("x86_64-unknown-linux-gnu/NODE/22").expect("second key");
+
+		assert!(First < Second, "entries are sorted by key: {Text}");
+
+		assert!(
+			Text.bytes().any(|Byte| Byte == 9),
+			"the cache is tab-indented: {Text}"
+		);
+
+		let Loaded = DownloadCache::Load(&CachePath);
+
+		assert_eq!(
+			Loaded
+				.Entries
+				.get("aarch64-apple-darwin/NODE/24")
+				.map(String::as_str),
+			Some("v24.1.0")
+		);
+
+		assert_eq!(
+			Loaded
+				.Entries
+				.get("x86_64-unknown-linux-gnu/NODE/22")
+				.map(String::as_str),
+			Some("v22.3.1")
+		);
+
+		std::fs::write(&CachePath, b"{ not json")
+			.expect("bad cache is written");
+
+		let Malformed = DownloadCache::Load(&CachePath);
+
+		assert!(Malformed.Entries.is_empty());
+	}
+
+	#[test]
+	fn parse_checksum_selects_the_named_file_case_insensitively() {
+		let Text = "\
+ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  node-v24.0.0-darwin-arm64.tar.gz
+ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789  node-v24.0.0-linux-x64.tar.gz
+";
+
+		assert_eq!(
+			ParseChecksum(Text, "node-v24.0.0-darwin-arm64.tar.gz").as_deref(),
+			Some(
+				"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+			)
+		);
+
+		assert_eq!(
+			ParseChecksum(Text, "node-v24.0.0-linux-x64.tar.gz").as_deref(),
+			Some(
+				"abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
+			)
+		);
+
+		assert_eq!(ParseChecksum(Text, "node-v24.0.0-win-x64.zip"), None);
+	}
+
+	#[test]
+	fn sha256_file_hashes_known_bytes() {
+		let Dir = tempfile::tempdir().expect("a temporary directory");
+
+		let Path = Dir.path().join("abc.bin");
+
+		std::fs::write(&Path, b"abc").expect("the file is written");
+
+		assert_eq!(
+			Sha256File(&Path).expect("the file is hashed"),
+			"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+		);
+
+		assert!(Sha256File(&Dir.path().join("missing")).is_err());
 	}
 }

@@ -41,4 +41,7 @@ Target/release/SideCar filter=lfs diff=lfs merge=lfs -text
 Target/debug/Download filter=lfs diff=lfs merge=lfs -text
 Target/release/Download filter=lfs diff=lfs merge=lfs -text
 
+Target/debug/SideCarServe filter=lfs diff=lfs merge=lfs -text
+Target/release/SideCarServe filter=lfs diff=lfs merge=lfs -text
+
 # Hooks are extensionless executables; a CRLF checkout breaks the shebang.
