@@ -12,7 +12,8 @@
 //!
 //! - Nothing at this level: declaration file; `Download` owns the fetch and
 //!   `Assembly` owns the graph declaration.
-//! - Downloads are verified against the sibling `SHASUMS256.txt` when the host publishes one.
+//! - Downloads are verified against the sibling `SHASUMS256.txt` when the host
+//!   publishes one.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
 	non_snake_case,

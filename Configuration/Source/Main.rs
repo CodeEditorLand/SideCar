@@ -14,7 +14,8 @@
 //!
 //! - Nothing beyond process setup: verb parsing and dispatch live in
 //!   `CLI::Run::Fn`.
-//! - Downloads are verified against the sibling `SHASUMS256.txt` when the host publishes one.
+//! - Downloads are verified against the sibling `SHASUMS256.txt` when the host
+//!   publishes one.
 //! - The library target intentionally holds no `main`; the vendoring pipeline
 //!   and its per-file degradation live in `SideCar::Download`.
 //!

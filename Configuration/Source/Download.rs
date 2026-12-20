@@ -12,10 +12,10 @@
 //!   `ConnectTimeout` (30 s); a zero duration is refused before any download.
 //! - `MUST` fail a stream that ends before its advertised `Content-Length`
 //!   (mechanism: byte-count check in `DownloadFile`).
-//! - `MUST` verify each download against the sibling `SHASUMS256.txt` when
-//!   that file is published beside it (Node.js dist): a missing entry or a
-//!   digest mismatch is an error, and a mismatched file is removed; a host
-//!   without a `SHASUMS256.txt` skips verification with a warning.
+//! - `MUST` verify each download against the sibling `SHASUMS256.txt` when that
+//!   file is published beside it (Node.js dist): a missing entry or a digest
+//!   mismatch is an error, and a mismatched file is removed; a host without a
+//!   `SHASUMS256.txt` skips verification with a warning.
 //! - Refuses any failed, cancelled or panicked task with one aggregate `anyhow`
 //!   error naming the failing count (mechanism: `Result` from `Fn`).
 //! - Refuses a missing extracted folder and an unresolvable major version (the
@@ -737,10 +737,7 @@ async fn VerifyChecksum(
 		return Ok(());
 	}
 
-	let Text = Response
-		.text()
-		.await
-		.context("Failed to read checksum list")?;
+	let Text = Response.text().await.context("Failed to read checksum list")?;
 
 	let Expected = Text
 		.lines()
@@ -784,10 +781,8 @@ async fn VerifyChecksum(
 
 	let Digest = Hasher.finalize();
 
-	let Actual = Digest
-		.iter()
-		.map(|Byte| format!("{:02x}", Byte))
-		.collect::<String>();
+	let Actual =
+		Digest.iter().map(|Byte| format!("{:02x}", Byte)).collect::<String>();
 
 	if Actual != Expected {
 		let _ = std::fs::remove_file(DestinationPath);
