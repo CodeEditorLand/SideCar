@@ -254,7 +254,7 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 						Ok(Manifest) => {
 							match Manifest.get("package") {
 								Some(Package) => {
-									match S!(Toml_Text(Package, "name")) {
+									match S!(TOML_Text(Package, "name")) {
 										Some(PackageName) => {
 											if PackageName == "SideCar" {
 												// Verify that Source
@@ -300,7 +300,7 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 						Ok(Manifest) => {
 							match Manifest.get("package") {
 								Some(Package) => {
-									match S!(Toml_Text(Package, "name")) {
+									match S!(TOML_Text(Package, "name")) {
 										Some(PackageName) => {
 											if PackageName == "SideCar" {
 												// Verify that the

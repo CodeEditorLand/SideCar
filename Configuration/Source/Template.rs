@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `S!`: the local `Lexeme::L` lexicon for SideCar's TOML manifest reads; it
-//!   has only the `Toml_Text` arm.
-//! - `Toml_Text(<Value>, <Key>) -> Option<&str>`: evaluates to
+//!   has only the `TOML_Text` arm.
+//! - `TOML_Text(<Value>, <Key>) -> Option<&str>`: evaluates to
 //!   `(<Value>).get(<Key>).and_then(|Each| Each.as_str())` - the string at
 //!   `<Key>`, when present and a string.
 //! - `MUST NOT` name a shape outside the declared arms (mechanism: `L!` macro
@@ -25,7 +25,7 @@ use Lexeme::L;
 L! {
 	local S
 
-	shape Toml_Text(Value, Key) = quote {
+	shape TOML_Text(Value, Key) = quote {
 		(#Value).get(#Key).and_then(|Each| Each.as_str())
 	};
 }
