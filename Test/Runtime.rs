@@ -69,7 +69,6 @@ fn download_cli_parses_bare_and_vendor_verb() {
 
 	assert!(matches!(
 		Vendor.Verb,
-
 		Some(SideCar::CLI::Download::Verb::Enum::Vendor)
 	));
 
@@ -83,22 +82,14 @@ fn download_cli_parses_bare_and_vendor_verb() {
 
 #[test]
 fn serve_cli_parses_tree_node_and_port_flags() {
-
 	let Parsed = SideCar::CLI::Serve::Root::Struct::try_parse_from([
 		"SideCarServe",
-
 		"Serve",
-
 		"--Tree",
-
 		"/tmp/tree",
-
 		"--Node",
-
 		"/usr/bin/node",
-
 		"--Port",
-
 		"9123",
 	])
 	.expect("the Serve verb parses");
@@ -107,13 +98,11 @@ fn serve_cli_parses_tree_node_and_port_flags() {
 		Some(SideCar::CLI::Serve::Verb::Enum::Serve { Tree, Node, Port }) => {
 			assert_eq!(
 				Tree.as_deref(),
-
 				Some(std::path::Path::new("/tmp/tree"))
 			);
 
 			assert_eq!(
 				Node.as_deref(),
-
 				Some(std::path::Path::new("/usr/bin/node"))
 			);
 
@@ -132,31 +121,25 @@ fn serve_cli_parses_tree_node_and_port_flags() {
 	assert!(
 		SideCar::CLI::Serve::Root::Struct::try_parse_from([
 			"SideCarServe",
-
 			"serve"
 		])
 		.is_err(),
-
 		"a lowercase serve spelling is refused"
 	);
 
 	assert!(
 		SideCar::CLI::Serve::Root::Struct::try_parse_from([
 			"SideCarServe",
-
 			"Serve",
-
 			"--Port"
 		])
 		.is_err(),
-
 		"a flag without its value is refused"
 	);
 }
 
 #[test]
 fn serve_run_refuses_a_tree_without_serve_js() {
-
 	let Dir = tempfile::tempdir().expect("a temporary directory");
 
 	let Error = SideCar::CLI::Serve::Run::Fn(Some(
@@ -175,12 +158,9 @@ fn serve_run_refuses_a_tree_without_serve_js() {
 
 #[test]
 fn binaries_report_the_manifest_version() {
-
 	for (Binary, Name) in [
 		(env!("CARGO_BIN_EXE_SideCar"), "SideCar"),
-
 		(env!("CARGO_BIN_EXE_Download"), "Download"),
-
 		(env!("CARGO_BIN_EXE_SideCarServe"), "SideCarServe"),
 	] {
 		let Output = Command::new(Binary)
@@ -190,9 +170,7 @@ fn binaries_report_the_manifest_version() {
 
 		assert!(
 			Output.status.success(),
-
 			"{Name} --version failed: {}",
-
 			String::from_utf8_lossy(&Output.stderr)
 		);
 
@@ -200,13 +178,11 @@ fn binaries_report_the_manifest_version() {
 
 		assert!(
 			Stdout.contains(Name),
-
 			"{Name} --version names the binary: {Stdout}"
 		);
 
 		assert!(
 			Stdout.contains(env!("CARGO_PKG_VERSION")),
-
 			"{Name} --version prints the manifest version: {Stdout}"
 		);
 	}
@@ -214,7 +190,6 @@ fn binaries_report_the_manifest_version() {
 
 #[test]
 fn serve_binary_refuses_non_file_node_and_missing_serve_js() {
-
 	let Tree = tempfile::tempdir().expect("a temporary directory");
 
 	std::fs::write(Tree.path().join("serve.js"), b"")
@@ -235,9 +210,7 @@ fn serve_binary_refuses_non_file_node_and_missing_serve_js() {
 
 	assert!(
 		String::from_utf8_lossy(&Output.stderr).contains("is not a file"),
-
 		"{}",
-
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -256,9 +229,7 @@ fn serve_binary_refuses_non_file_node_and_missing_serve_js() {
 
 	assert!(
 		String::from_utf8_lossy(&Output.stderr).contains("has no serve.js"),
-
 		"{}",
-
 		String::from_utf8_lossy(&Output.stderr)
 	);
 }
@@ -266,7 +237,6 @@ fn serve_binary_refuses_non_file_node_and_missing_serve_js() {
 #[cfg(unix)]
 #[test]
 fn serve_binary_launches_node_with_serve_args_and_propagates_exit() {
-
 	use std::os::unix::fs::PermissionsExt;
 
 	let Tree = tempfile::tempdir().expect("a temporary directory");
@@ -278,7 +248,6 @@ fn serve_binary_launches_node_with_serve_args_and_propagates_exit() {
 
 	std::fs::write(
 		&Node,
-
 		"#!/bin/sh\nprintf 'node-args:%s\\n' \"$*\"\nexit 7\n",
 	)
 	.expect("the fake node script is written");
@@ -299,9 +268,7 @@ fn serve_binary_launches_node_with_serve_args_and_propagates_exit() {
 
 	assert_eq!(
 		Output.status.code(),
-
 		Some(7),
-
 		"the child's exit status is propagated"
 	);
 
@@ -311,7 +278,6 @@ fn serve_binary_launches_node_with_serve_args_and_propagates_exit() {
 		Stdout.contains(
 			"node-args:serve.js --port 9123 --without-connection-token"
 		),
-
 		"{Stdout}"
 	);
 }

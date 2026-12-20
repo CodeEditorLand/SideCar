@@ -24,7 +24,6 @@ use crate::CLI::Verb::Enum;
 ///
 /// Returns the vendoring error from `Download::Fn`.
 pub fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
-
 	match Verb {
 		None | Some(Enum::Vendor) => crate::Download::Fn(),
 	}
