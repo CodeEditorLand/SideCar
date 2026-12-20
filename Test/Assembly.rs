@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Connective::Element_Assembly_Test!(SideCar, "SideCar")`: generates the
+//! - `Compositional::Element_Assembly_Test!(SideCar, "SideCar")`: generates the
 //!   test that folds and validates `SideCar::Assembly::Graph`.
 //! - `MUST` pass `Check` with every material carrying an address.
 //! - Refuses a graph that fails to fold or a material without an address when
@@ -32,4 +32,4 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-Connective::Element_Assembly_Test!(SideCar, "SideCar");
+Compositional::Element_Assembly_Test!(SideCar, "SideCar");

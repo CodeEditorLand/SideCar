@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Connective::Element_Assembly!`: declares `SideCar` with materials
+//! - `Compositional::Element_Assembly!`: declares `SideCar` with materials
 //!   `Download` (Survey, Acquire, `url` -> `archive`), `Extract` (Archive,
 //!   Recover, `archive` -> `tree`) and `SideCarProcess` (Motion, Invoke,
 //!   `binary` -> `process`); requires `clock` and `filesystem` and provides
@@ -16,7 +16,7 @@
 //! - Nothing at this level: macro declaration only; the expansion owns graph
 //!   folding and validation.
 
-Connective::Element_Assembly! {
+Compositional::Element_Assembly! {
 	Name: "SideCar",
 
 	Materials: [

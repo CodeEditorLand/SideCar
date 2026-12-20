@@ -12,7 +12,7 @@
 //! ## Limits
 //!
 //! - The manifest read is delegated to
-//!   `Connective::Environment::Package_Boilerplate`; this file owns only the
+//!   `Compositional::Environment::Package_Boilerplate`; this file owns only the
 //!   watch of `Resource/dns-override.js` and the emit.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -34,12 +34,12 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Connective::Build::Build;
+use Compositional::Build::Build;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 
-	Connective::Environment::Package_Boilerplate(&mut Directives)?;
+	Compositional::Environment::Package_Boilerplate(&mut Directives)?;
 	Directives.Watch("Resource/dns-override.js");
 
 	Directives.Emit()?;

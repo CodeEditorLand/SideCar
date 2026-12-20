@@ -12,13 +12,15 @@ path = "Configuration/Source/Serve.rs"
 
 [build-dependencies]
 Connective = { workspace = true }
+Compositional = { workspace = true }
+
 serde = { workspace = true, features = ["derive"] }
 toml = { workspace = true }
 
 [dependencies]
 Lexeme = { workspace = true }
-
 Connective = { workspace = true }
+Compositional = { workspace = true }
 Composite = { workspace = true }
 
 tokio = { workspace = true, features = ["full"] }
