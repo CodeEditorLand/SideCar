@@ -923,7 +923,7 @@ pub fn Logger() {
 /// attribute handles runtime creation).
 #[tokio::main]
 pub async fn Fn() -> Result<()> {
-	// [Boot] [Telemetry] Bring up shared dual-pipe (PostHog + OTLP).
+	// [Boot] [Telemetry] Bring up shared OTLP telemetry.
 	// No-op in release builds and when `Capture=false`. This is the single
 	// canonical telemetry init for BOTH binaries: `Download` calls `Fn`
 	// directly, and `SideCar`'s main delegates to `Fn` too. Do not add a
