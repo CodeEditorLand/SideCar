@@ -84,9 +84,9 @@ The crate ships three binaries over one shared pipeline:
 - **`SideCar`** - the Element's default binary: runs the same vendoring pipeline
   as `Download` through `SideCar::Download::Fn`.
 - **`SideCarServe`** - the node-server launcher: resolves the `Node.js` binary
-  (explicit `--node`, `Node` environment variable, the vendored
+  (`--Node`, `Node` environment variable, the vendored
   `NODE/<version>/bin/node`, or `node` on `PATH`) and runs `serve.js` from a
-  tree with `--port <port> --without-connection-token`.
+  tree with `--Port <port> --without-connection-token`.
 
 **`SideCar` is engineered to:**
 
@@ -144,10 +144,10 @@ appends missing rules for `**/NODE/**/bin/node`, `node.exe`, `npm`, `npx`,
 vendored runtimes stay in LFS and the repository stays lean.
 
 **`SideCarServe` Launcher** - `SideCarServe` starts the node-served workbench:
-`--tree <dir>` (or `LandTree`, or the current directory when it holds
-`serve.js`), `--node <path>` (or the `Node` environment variable, or the
+`Serve --Tree <dir>` (or `LandTree`, or the current directory when it holds
+`serve.js`), `--Node <path>` (or the `Node` environment variable, or the
 vendored highest-major `NODE/<version>/bin/node` for the current triple, or
-`node` on `PATH`), and `--port <port>` (or `Port`, default `8145`). It runs
+`node` on `PATH`), and `--Port <port>` (or `Port`, default `8145`). It runs
 `serve.js --port <port> --without-connection-token` in the tree and propagates
 the child's exit status.
 

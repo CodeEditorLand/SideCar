@@ -1,6 +1,6 @@
 [[bin]]
 name = "Download"
-path = "Configuration/Source/Download.rs"
+path = "Configuration/Source/Bin/Download.rs"
 
 [[bin]]
 name = "SideCar"
@@ -39,6 +39,7 @@ toml = { workspace = true }
 Common = { workspace = true }
 tauri = { workspace = true }
 bbtree = { workspace = true }
+clap = { workspace = true }
 
 [lib]
 path = "Configuration/Source/Library.rs"

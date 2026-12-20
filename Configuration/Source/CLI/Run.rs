@@ -1,0 +1,30 @@
+//! # CLI::Run: the one dispatcher
+//!
+//! ## Contract
+//!
+//! - `Fn(Verb: Option<Enum>) -> anyhow::Result<()>`: dispatch each parsed verb
+//!   to the module that owns it; `None` dispatches the declared default
+//!   `Vendor` verb.
+//! - `MUST` cover every `CLI::Verb::Enum` variant with a named arm (mechanism:
+//!   exhaustive `match`).
+//! - Refuses a vendoring failure (mechanism: `anyhow::Result`).
+//!
+//! ## Limits
+//!
+//! - Does not own verb behaviour; `Download::Fn` does.
+//!
+//! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
+//! cannot be parsed and then silently ignored.
+
+use crate::CLI::Verb::Enum;
+
+/// Dispatch one parsed verb to the module that owns it.
+///
+/// # Errors
+///
+/// Returns the vendoring error from `Download::Fn`.
+pub fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
+	match Verb {
+		None | Some(Enum::Vendor) => crate::Download::Fn(),
+	}
+}

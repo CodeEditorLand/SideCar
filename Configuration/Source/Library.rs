@@ -35,6 +35,9 @@
 /// SideCar Element composite assembly declaration.
 pub mod Assembly;
 
+/// The parser trees and their dispatch.
+pub mod CLI;
+
 /// Node.js vendoring module (checksum verification is not performed today).
 ///
 /// Downloads Node.js binaries for every platform in the vendoring matrix and

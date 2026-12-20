@@ -17,7 +17,6 @@
 //! - Refuses a missing extracted folder and an unresolvable major version (the
 //!   latter is skipped with a warning) (mechanism: `Result` / `match`).
 //! - `Logger()` reads `RUST_LOG` and defaults to `info`.
-//! - `main()`: standalone entry point; logs a fatal `Fn` error and exits 1.
 //!
 //! ## Limits
 //!
@@ -981,9 +980,9 @@ pub async fn Fn() -> Result<()> {
 		.timeout(RequestTimeout)
 		.connect_timeout(ConnectTimeout)
 		.build()
-		.with_context(|| {
-			"Failed to build the vendoring HTTP client with timeouts."
-		})?;
+		.with_context(
+			|| "Failed to build the vendoring HTTP client with timeouts.",
+		)?;
 
 	let PlatformMatrix = GetPlatformMatrix();
 
@@ -1245,23 +1244,6 @@ pub async fn Fn() -> Result<()> {
 	);
 
 	Ok(())
-}
-
-/// Standalone binary entry point.
-///
-/// Invokes the [`Fn`] vendoring pipeline, logging any fatal error and exiting
-/// with status 1 on failure.
-fn main() {
-	match Fn() {
-		Err(Error) => {
-			// The logger should already be initialized by Fn, so we can use it.
-			error!("The application encountered a fatal error: {}", Error);
-
-			std::process::exit(1);
-		},
-
-		Ok(_) => {},
-	}
 }
 
 // --- Imports ---

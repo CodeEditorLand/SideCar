@@ -1,19 +1,26 @@
-//! # SideCar::Main: SideCar binary entry point
+//! # SideCar::Main: the binary entry point
 //!
 //! ## Contract
 //!
-//! - `main()`: calls `SideCar::Download::Fn()` and reports a fatal pipeline
-//!   error by logging it and exiting with status 1 (mechanism: `match` on
-//!   `Result`).
+//! - `main()`: parses the PascalCase verb surface with
+//!   `CLI::Root::Struct::parse` and dispatches through `CLI::Run::Fn`.
+//! - `MUST` print a dispatch error to standard error and exit non-zero.
+//! - `MUST NOT` keep a second verb table, mode detection or dispatcher.
 //! - `MUST NOT` initialise telemetry here; `SideCar::Download::Fn` is the
 //!   single init point for both binaries (mechanism: no telemetry call in
 //!   `main`; `Common::Telemetry::Initialize` is not idempotent).
 //!
 //! ## Limits
 //!
+//! - Nothing beyond process setup: verb parsing and dispatch live in
+//!   `CLI::Run::Fn`.
 //! - Checksum verification of downloads is not performed today.
 //! - The library target intentionally holds no `main`; the vendoring pipeline
 //!   and its per-file degradation live in `SideCar::Download`.
+//!
+//! Because: argument parsing and dispatch stay beside the verbs they name.
+//!
+//! Crate root: `Main` declares the binary entry point only.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -34,23 +41,17 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use log::error;
+use clap::Parser;
+use SideCar::CLI;
 
 fn main() {
-	// [Boot] [Telemetry] Telemetry is deliberately NOT initialised here.
-	// `SideCar::Download::Fn` (called below) is the single canonical init point
-	// for both binaries. Initialising here as well would call Common's
-	// non-idempotent initializer twice and emit a duplicate session event.
+	let Parsed = CLI::Root::Struct::parse();
 
-	// The vendoring pipeline is the binary's responsibility. A fatal error is
-	// logged with its cause and reported through the process exit status - the
-	// pipeline itself degrades per-file, so this path is reached only when the
-	// run cannot produce a usable sidecar at all.
-	match SideCar::Download::Fn() {
+	match CLI::Run::Fn(Parsed.Verb) {
 		Ok(()) => {},
 
-		Err(Error) => {
-			error!("The application encountered a fatal error: {}", Error);
+		Err(Cause) => {
+			eprintln!("Error: {}", Cause);
 
 			std::process::exit(1);
 		},
