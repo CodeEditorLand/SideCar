@@ -10,18 +10,18 @@
 //! - `MUST` default `Port` to the `Port` env var, then `8145` (mechanism:
 //!   `or_else` fallback).
 //! - `MUST` honour every `PATHEXT` entry when probing `node` on `PATH` on
-//!   Windows, falling back to `.COM;.EXE;.BAT;.CMD` when `PATHEXT` is unset
-//!   or empty (mechanism: `Suffixes` + `Candidates`).
+//!   Windows, falling back to `.COM;.EXE;.BAT;.CMD` when `PATHEXT` is unset or
+//!   empty (mechanism: `Suffixes` + `Candidates`).
 //! - Refuses an unresolvable tree, a tree without `serve.js`, an explicit
 //!   `--Node` that is not a file, a `node` missing from `PATH`, and a child
-//!   that cannot start (mechanism: `Result<(), String>`); a child that runs
-//!   and fails exits this process with its status.
+//!   that cannot start (mechanism: `Result<(), String>`); a child that runs and
+//!   fails exits this process with its status.
 //!
 //! ## Limits
 //!
 //! - Resolves `node` on `PATH` before spawning; on Windows every `PATHEXT`
-//!   entry is probed, in the order `PATHEXT` lists them, and `.COM;.EXE;.BAT;.CMD`
-//!   is used when `PATHEXT` is unset or empty.
+//!   entry is probed, in the order `PATHEXT` lists them, and
+//!   `.COM;.EXE;.BAT;.CMD` is used when `PATHEXT` is unset or empty.
 //! - Exits the process with the child's status instead of returning it, so a
 //!   running server propagates its own exit code.
 //!
@@ -109,10 +109,12 @@ fn Suffixes() -> Vec<String> {
 			.split(';')
 			.map(|Each| Each.trim())
 			.filter(|Each| !Each.is_empty())
-			.map(|Each| match Each.starts_with('.') {
-				true => Each.to_string(),
+			.map(|Each| {
+				match Each.starts_with('.') {
+					true => Each.to_string(),
 
-				false => format!(".{Each}"),
+					false => format!(".{Each}"),
+				}
 			})
 			.collect();
 
