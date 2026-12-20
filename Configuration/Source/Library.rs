@@ -12,7 +12,7 @@
 //!
 //! - Nothing at this level: declaration file; `Download` owns the fetch and
 //!   `Assembly` owns the graph declaration.
-//! - Checksum verification of downloads is not performed today.
+//! - Downloads are verified against the sibling `SHASUMS256.txt` when the host publishes one.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
 	non_snake_case,
@@ -41,7 +41,7 @@ pub mod Boundary;
 /// The parser trees and their dispatch.
 pub mod CLI;
 
-/// Node.js vendoring module (checksum verification is not performed today).
+/// Node.js vendoring module (downloads verified against `SHASUMS256.txt`).
 ///
 /// Downloads Node.js binaries for every platform in the vendoring matrix and
 /// supported major version, manages a download cache (`Cache.json`), and

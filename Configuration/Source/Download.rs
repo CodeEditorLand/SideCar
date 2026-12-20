@@ -12,6 +12,10 @@
 //!   `ConnectTimeout` (30 s); a zero duration is refused before any download.
 //! - `MUST` fail a stream that ends before its advertised `Content-Length`
 //!   (mechanism: byte-count check in `DownloadFile`).
+//! - `MUST` verify each download against the sibling `SHASUMS256.txt` when
+//!   that file is published beside it (Node.js dist): a missing entry or a
+//!   digest mismatch is an error, and a mismatched file is removed; a host
+//!   without a `SHASUMS256.txt` skips verification with a warning.
 //! - Refuses any failed, cancelled or panicked task with one aggregate `anyhow`
 //!   error naming the failing count (mechanism: `Result` from `Fn`).
 //! - Refuses a missing extracted folder and an unresolvable major version (the
@@ -20,8 +24,7 @@
 //!
 //! ## Limits
 //!
-//! - Checksum verification of downloads is not performed today; extraction
-//!   failures and partial downloads propagate as `anyhow` errors.
+//! - Extraction failures and partial downloads propagate as `anyhow` errors.
 //! - Only the `NODE` sidecar and the five triples in `GetPlatformMatrix` are
 //!   vendored.
 //!
@@ -684,6 +687,121 @@ async fn DownloadFile(
 		None => {},
 	}
 
+	VerifyChecksum(Client, URL, DestinationPath).await?;
+
+	Ok(())
+}
+
+/// Verifies a downloaded file against the SHA-256 listed in the sibling
+/// `SHASUMS256.txt` published beside it.
+///
+/// Returns `Ok(())` without verifying when the sibling file is not available
+/// (a host that publishes no checksums); refuses a missing entry or a digest
+/// mismatch, removing the mismatched file first.
+async fn VerifyChecksum(
+	Client:&Client,
+
+	URL:&str,
+
+	DestinationPath:&Path,
+) -> Result<()> {
+	use sha2::{Digest, Sha256};
+
+	let Some((Base, FileName)) = URL.rsplit_once('/') else {
+		return Ok(());
+	};
+
+	let ShasumsURL = format!("{}/SHASUMS256.txt", Base);
+
+	let Response = match Client.get(&ShasumsURL).send().await {
+		Ok(Response) => Response,
+
+		Err(Error) => {
+			warn!(
+				"      Checksum list {} unavailable ({}); skipping \
+				 verification.",
+				ShasumsURL, Error
+			);
+
+			return Ok(());
+		},
+	};
+
+	if !Response.status().is_success() {
+		warn!(
+			"      Checksum list {} returned {}; skipping verification.",
+			ShasumsURL,
+			Response.status()
+		);
+
+		return Ok(());
+	}
+
+	let Text = Response
+		.text()
+		.await
+		.context("Failed to read checksum list")?;
+
+	let Expected = Text
+		.lines()
+		.filter_map(|Line| {
+			let mut Parts = Line.split_whitespace();
+
+			let Hash = Parts.next()?;
+
+			let Name = Parts.next()?;
+
+			(Name == FileName).then(|| Hash.to_ascii_lowercase())
+		})
+		.next()
+		.ok_or_else(|| {
+			anyhow!("No checksum entry for {} in {}", FileName, ShasumsURL)
+		})?;
+
+	let mut File = File::open(DestinationPath).with_context(|| {
+		format!(
+			"Failed to open {} for checksum verification",
+			DestinationPath.display()
+		)
+	})?;
+
+	let mut Hasher = Sha256::new();
+
+	let mut Buffer = [0u8; 64 * 1024];
+
+	loop {
+		let Read =
+			std::io::Read::read(&mut File, &mut Buffer).with_context(|| {
+				format!("Failed to hash {}", DestinationPath.display())
+			})?;
+
+		if Read == 0 {
+			break;
+		}
+
+		Hasher.update(&Buffer[..Read]);
+	}
+
+	let Digest = Hasher.finalize();
+
+	let Actual = Digest
+		.iter()
+		.map(|Byte| format!("{:02x}", Byte))
+		.collect::<String>();
+
+	if Actual != Expected {
+		let _ = std::fs::remove_file(DestinationPath);
+
+		return Err(anyhow!(
+			"Checksum mismatch for {}: expected {}, got {}",
+			FileName,
+			Expected,
+			Actual
+		));
+	}
+
+	info!("Checksum verified for {} ({})", FileName, Actual);
+
 	Ok(())
 }
 
@@ -904,8 +1022,8 @@ pub fn Logger() {
 /// 5. Fetches the platform matrix and sidecar definitions.
 /// 6. Downloads all required binaries concurrently.
 /// 7. Extracts and places each binary in the correct output directory, cleaning
-///    up temporary files on completion (no checksum verification is performed
-///    today).
+///    up temporary files on completion; each download is verified against the
+///    sibling `SHASUMS256.txt` when the host publishes one.
 ///
 /// ## Returns
 ///
@@ -914,8 +1032,7 @@ pub fn Logger() {
 /// ## Errors
 ///
 /// Returns an [`anyhow::Error`] if any step in the pipeline fails - network
-/// errors, filesystem issues, etc. (checksum verification is not performed
-/// today, so checksum mismatches cannot arise).
+/// errors, filesystem issues, a checksum mismatch, etc.
 ///
 /// ## Panics
 ///
