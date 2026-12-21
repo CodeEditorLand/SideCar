@@ -72,13 +72,14 @@ fn VersionKey(Name:&str) -> (Option<u64>, String) {
 		.next()
 		.unwrap_or("");
 
-	let Numeric = match Digits.is_empty() {
-		true => None,
+	(
+		match Digits.is_empty() {
+			true => None,
 
-		false => Digits.parse::<u64>().ok(),
-	};
-
-	(Numeric, Name.to_string())
+			false => Digits.parse::<u64>().ok(),
+		},
+		Name.to_string(),
+	)
 }
 
 /// Selects the vendored Node binary under `Root` from the highest version
@@ -112,13 +113,14 @@ fn Vendored() -> Option<PathBuf> {
 	let Root =
 		Path::new(env!("CARGO_MANIFEST_DIR")).join(Triple()).join("NODE");
 
-	let Binary = match std::env::consts::OS {
-		"windows" => "node.exe",
+	SelectVendored(
+		&Root,
+		match std::env::consts::OS {
+			"windows" => "node.exe",
 
-		_ => "node",
-	};
-
-	SelectVendored(&Root, Binary)
+			_ => "node",
+		},
+	)
 }
 
 /// Parses a `PATHEXT` value into ordered executable suffixes, falling back
@@ -155,9 +157,7 @@ fn ParsePathExt(Raw:&str) -> Vec<String> {
 fn Suffixes() -> Vec<String> {
 	#[cfg(windows)]
 	{
-		let Raw = std::env::var("PATHEXT").unwrap_or_default();
-
-		return ParsePathExt(&Raw);
+		return ParsePathExt(&std::env::var("PATHEXT").unwrap_or_default());
 	}
 
 	#[cfg(not(windows))]
@@ -315,9 +315,7 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 	let Tree = Tree(TreeArg)?;
 
-	let Entry = Tree.join("serve.js");
-
-	if !Entry.is_file() {
+	if !Tree.join("serve.js").is_file() {
 		return Err(format!(
 			"{} has no serve.js - run `Rest Server` first",
 			Tree.display()
@@ -332,15 +330,14 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		Tree.display()
 	);
 
-	let Status = Command::new(&Node)
+	match Command::new(&Node)
 		.arg("serve.js")
 		.arg("--port")
 		.arg(&Port)
 		.arg("--without-connection-token")
 		.current_dir(&Tree)
-		.status();
-
-	match Status {
+		.status()
+	{
 		Ok(Each) => {
 			std::process::exit(Each.code().unwrap_or(1));
 		},
@@ -365,10 +362,11 @@ mod Tests {
 
 	#[test]
 	fn candidates_probe_the_bare_name_then_every_suffix_once() {
-		let Suffixes = vec![String::from(".EXE"), String::from(".CMD")];
-
 		assert_eq!(
-			Candidates("node", &Suffixes),
+			Candidates(
+				"node",
+				&vec![String::from(".EXE"), String::from(".CMD")]
+			),
 			vec!["node", "node.EXE", "node.CMD"]
 		);
 

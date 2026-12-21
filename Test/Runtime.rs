@@ -32,10 +32,13 @@ use clap::Parser;
 
 #[test]
 fn sidecar_cli_parses_bare_vendor_and_version_identity() {
-	let Bare = SideCar::CLI::Root::Struct::try_parse_from(["SideCar"])
-		.expect("the bare SideCar parser succeeds");
-
-	assert!(Bare.Verb.is_none(), "a bare invocation has no verb");
+	assert!(
+		SideCar::CLI::Root::Struct::try_parse_from(["SideCar"])
+			.expect("the bare SideCar parser succeeds")
+			.Verb
+			.is_none(),
+		"a bare invocation has no verb"
+	);
 
 	let Vendor =
 		SideCar::CLI::Root::Struct::try_parse_from(["SideCar", "Vendor"])
@@ -56,11 +59,12 @@ fn sidecar_cli_parses_bare_vendor_and_version_identity() {
 
 #[test]
 fn download_cli_parses_bare_and_vendor_verb() {
-	let Bare =
+	assert!(
 		SideCar::CLI::Download::Root::Struct::try_parse_from(["Download"])
-			.expect("the bare Download parser succeeds");
-
-	assert!(Bare.Verb.is_none());
+			.expect("the bare Download parser succeeds")
+			.Verb
+			.is_none()
+	);
 
 	let Vendor = SideCar::CLI::Download::Root::Struct::try_parse_from([
 		"Download", "Vendor",
@@ -112,11 +116,12 @@ fn serve_cli_parses_tree_node_and_port_flags() {
 		None => panic!("Serve parsed to no verb"),
 	}
 
-	let Bare =
+	assert!(
 		SideCar::CLI::Serve::Root::Struct::try_parse_from(["SideCarServe"])
-			.expect("the bare SideCarServe parser succeeds");
-
-	assert!(Bare.Verb.is_none());
+			.expect("the bare SideCarServe parser succeeds")
+			.Verb
+			.is_none()
+	);
 
 	assert!(
 		SideCar::CLI::Serve::Root::Struct::try_parse_from([

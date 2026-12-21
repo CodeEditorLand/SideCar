@@ -40,9 +40,7 @@ use clap::Parser;
 use SideCar::CLI;
 
 fn main() {
-	let Parsed = CLI::Serve::Root::Struct::parse();
-
-	match CLI::Serve::Run::Fn(Parsed.Verb) {
+	match CLI::Serve::Run::Fn(CLI::Serve::Root::Struct::parse().Verb) {
 		Ok(()) => {},
 
 		Err(Cause) => {

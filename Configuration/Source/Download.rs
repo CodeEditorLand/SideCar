@@ -364,11 +364,12 @@ fn GetBaseSidecarDirectory() -> Result<PathBuf> {
 	let CurrentExePath = env::current_exe()
 		.context("Failed to get the path of the current executable.")?;
 
-	let StartDir = CurrentExePath
-		.parent()
-		.context("Executable must be in a directory (not the root).")?;
-
-	FindBaseSidecarDirectory(StartDir).ok_or_else(|| {
+	FindBaseSidecarDirectory(
+		CurrentExePath
+			.parent()
+			.context("Executable must be in a directory (not the root).")?,
+	)
+	.ok_or_else(|| {
 		anyhow!(
 			"Could not determine the SideCar base directory. The executable \
 			 should be built from within the SideCar crate or from the workspace \
@@ -591,12 +592,10 @@ async fn FetchNodeVersions(Client:&Client) -> Result<Vec<NodeVersionInfo>> {
 		)
 	));
 
-	let Versions = Response
+	Ok(Response
 		.json::<Vec<NodeVersionInfo>>()
 		.await
-		.context("Failed to parse Node.js version index JSON.")?;
-
-	Ok(Versions)
+		.context("Failed to parse Node.js version index JSON.")?)
 }
 
 /// Resolves a major version string (e.g., "22") to the first matching full
@@ -842,19 +841,15 @@ fn ExtractArchive(
 
 	match ArchiveType {
 		ArchiveType::Zip => {
-			let File = File::open(ArchivePath)?;
-
-			let mut Archive = zip::ZipArchive::new(File)?;
+			let mut Archive = zip::ZipArchive::new(File::open(ArchivePath)?)?;
 
 			Archive.extract(ExtractionDirectory)?;
 		},
 
 		ArchiveType::TarGz => {
-			let File = File::open(ArchivePath)?;
-
-			let Decompressor = flate2::read::GzDecoder::new(File);
-
-			let mut Archive = tar::Archive::new(Decompressor);
+			let mut Archive = tar::Archive::new(flate2::read::GzDecoder::new(
+				File::open(ArchivePath)?,
+			));
 
 			Archive.unpack(ExtractionDirectory)?;
 		},
@@ -1008,23 +1003,21 @@ pub fn Logger() {
 	env_logger::Builder::new()
 		.filter_level(LogLevel)
 		.format(|Buffer, Record| {
-			let LevelStyle = match Record.level() {
-				log::Level::Error => "ERROR".red().bold(),
-
-				log::Level::Warn => "WARN".yellow().bold(),
-
-				log::Level::Info => "INFO".green(),
-
-				log::Level::Debug => "DEBUG".blue(),
-
-				log::Level::Trace => "TRACE".magenta(),
-			};
-
 			writeln!(
 				Buffer,
 				"[{}] [{}]: {}",
 				"Download".red(),
-				LevelStyle,
+				(match Record.level() {
+					log::Level::Error => "ERROR".red().bold(),
+
+					log::Level::Warn => "WARN".yellow().bold(),
+
+					log::Level::Info => "INFO".green(),
+
+					log::Level::Debug => "DEBUG".blue(),
+
+					log::Level::Trace => "TRACE".magenta(),
+				}),
 				Record.args()
 			)
 		})
@@ -1236,7 +1229,7 @@ pub async fn Fn() -> Result<()> {
 						FullVersion, Platform.DownloadIdentifier
 					);
 
-					let Task = DownloadTask {
+					TasksToRun.push(DownloadTask {
 						ArchiveType:if ArchiveExtension == "zip" {
 							ArchiveType::Zip
 						} else {
@@ -1258,9 +1251,7 @@ pub async fn Fn() -> Result<()> {
 						TauriTargetTriple:Platform.TauriTargetTriple.clone(),
 
 						TempParentDirectory:TempDownloadsDirectory.clone(),
-					};
-
-					TasksToRun.push(Task);
+					});
 				}
 
 				// To add Deno, you would add an `else if SidecarName == "DENO"`
@@ -1501,10 +1492,11 @@ mod Tests {
 
 		UpdateGitattributes(Dir.path()).expect("the second run succeeds");
 
-		let Second =
-			std::fs::read_to_string(&Path).expect("the file is read again");
-
-		assert_eq!(First, Second, "a second run adds nothing");
+		assert_eq!(
+			First,
+			std::fs::read_to_string(&Path).expect("the file is read again"),
+			"a second run adds nothing"
+		);
 	}
 
 	#[test]
@@ -1616,9 +1608,7 @@ mod Tests {
 
 		let CachePath = Dir.path().join("Cache.json");
 
-		let Missing = DownloadCache::Load(&CachePath);
-
-		assert!(Missing.Entries.is_empty());
+		assert!(DownloadCache::Load(&CachePath).Entries.is_empty());
 
 		let mut Cache = DownloadCache::default();
 
@@ -1637,13 +1627,13 @@ mod Tests {
 		let Text =
 			std::fs::read_to_string(&CachePath).expect("the cache is read");
 
-		let First =
-			Text.find("aarch64-apple-darwin/NODE/24").expect("first key");
-
-		let Second =
-			Text.find("x86_64-unknown-linux-gnu/NODE/22").expect("second key");
-
-		assert!(First < Second, "entries are sorted by key: {Text}");
+		assert!(
+			Text.find("aarch64-apple-darwin/NODE/24").expect("first key")
+				< Text
+					.find("x86_64-unknown-linux-gnu/NODE/22")
+					.expect("second key"),
+			"entries are sorted by key: {Text}"
+		);
 
 		assert!(
 			Text.bytes().any(|Byte| Byte == 9),
@@ -1671,9 +1661,7 @@ mod Tests {
 		std::fs::write(&CachePath, b"{ not json")
 			.expect("bad cache is written");
 
-		let Malformed = DownloadCache::Load(&CachePath);
-
-		assert!(Malformed.Entries.is_empty());
+		assert!(DownloadCache::Load(&CachePath).Entries.is_empty());
 	}
 
 	#[test]

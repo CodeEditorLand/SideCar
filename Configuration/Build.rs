@@ -41,9 +41,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Compositional::Environment::Package_Boilerplate(&mut Directives)?;
 
-	let Package = std::env::current_dir()?;
-
-	Identity::Emit::Fn(&mut Directives, &Package)?;
+	Identity::Emit::Fn(&mut Directives, &std::env::current_dir()?)?;
 
 	Directives.Watch("Resource/dns-override.js");
 
