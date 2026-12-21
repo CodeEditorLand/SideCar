@@ -1,3 +1,40 @@
+# SideCar - the platform Node.js sidecar download and assembly Element.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+build = "Configuration/Build.rs"
+default-run = "SideCar"
+description = "SideCar 🚃 - The platform Node.js sidecar download and assembly Element."
+documentation = "https://Documentation.SideCar.Editor.Land"
+edition.workspace = true
+homepage = "https://SideCar.Editor.Land"
+license.workspace = true
+name = "SideCar"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+cargo-args = ["-Zunstable-options", "-Zrustdoc-scrape-examples"]
+default-target = "x86_64-unknown-linux-gnu"
+targets = [
+	"x86_64-unknown-linux-gnu",
+	"x86_64-apple-darwin",
+	"aarch64-apple-darwin",
+]
+
+[lints]
+workspace = true
+
+[lib]
+path = "Configuration/Source/Library.rs"
+
 [[bin]]
 name = "Download"
 path = "Configuration/Source/Bin/Download.rs"
@@ -10,76 +47,48 @@ path = "Configuration/Source/Main.rs"
 name = "SideCarServe"
 path = "Configuration/Source/Serve.rs"
 
-[build-dependencies]
-Connective = { workspace = true }
-Compositional = { workspace = true }
-Identity = { workspace = true }
-
-serde = { workspace = true, features = ["derive"] }
-toml = { workspace = true }
-
 [dependencies]
-sha2 = { workspace = true }
-Store = { workspace = true }
-Lexeme = { workspace = true }
-Connective = { workspace = true }
-Compositional = { workspace = true }
+# --- Workspace crates ---
+Common = { workspace = true }
 Composite = { workspace = true }
+Compositional = { workspace = true }
+Connective = { workspace = true }
 Hosted = { workspace = true }
+Lexeme = { workspace = true }
+Store = { workspace = true }
 
-tokio = { workspace = true, features = ["full"] }
+# --- External crates ---
+anyhow = { workspace = true }
+bbtree = { workspace = true }
+clap = { workspace = true }
+colored = { workspace = true }
+env_logger = { workspace = true }
+flate2 = { workspace = true }
+futures = { workspace = true }
+log = { workspace = true }
+num_cpus = { workspace = true }
 reqwest = { workspace = true, features = ["json"] }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
-futures = { workspace = true }
-tempfile = { workspace = true }
-zip = { workspace = true }
+sha2 = { workspace = true }
 tar = { workspace = true }
-flate2 = { workspace = true }
-colored = { workspace = true }
-anyhow = { workspace = true }
-num_cpus = { workspace = true }
-log = { workspace = true }
-env_logger = { workspace = true }
-toml = { workspace = true }
-Common = { workspace = true }
 tauri = { workspace = true }
-bbtree = { workspace = true }
-clap = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["full"] }
+toml = { workspace = true }
+zip = { workspace = true }
 
-[lib]
-path = "Configuration/Source/Library.rs"
+[build-dependencies]
+# --- Workspace crates ---
+Compositional = { workspace = true }
+Connective = { workspace = true }
+Identity = { workspace = true }
 
-[lints]
-workspace = true
+# --- External crates ---
+serde = { workspace = true, features = ["derive"] }
+toml = { workspace = true }
 
-[package]
-build = "Configuration/Build.rs"
-autobenches = false
-autobins = false
-autoexamples = false
-autotests = false
-default-run = "SideCar"
-description = "SideCar 🚃"
-documentation = "https://Documentation.SideCar.Editor.Land"
-edition = "2024"
-homepage = "https://SideCar.Editor.Land"
-license-file = "LICENSE"
-name = "SideCar"
-publish = false
-repository = "https://github.com/CodeEditorLand/SideCar"
-version = "0.0.1"
-
-[package.metadata.docs.rs]
-cargo-args = ["-Zunstable-options", "-Zrustdoc-scrape-examples"]
-all-features = true
-default-target = "x86_64-unknown-linux-gnu"
-targets = [
-	"x86_64-unknown-linux-gnu",
-	"x86_64-apple-darwin",
-	"aarch64-apple-darwin",
-]
-
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
