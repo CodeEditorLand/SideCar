@@ -25,5 +25,9 @@ dns.lookup = (hostname, options, cb) => {
 	const callback = typeof options === "function" ? options : cb;
 
 	// .editor.land always force-resolves via Hickory (already configured above)
-	origLookup(hostname, { ...typeof options === "object" ? options : {}, verbatim: true }, callback);
+	origLookup(
+		hostname,
+		{ ...(typeof options === "object" ? options : {}), verbatim: true },
+		callback,
+	);
 };
