@@ -42,19 +42,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use clap::Parser;
 use SideCar::CLI;
 
-fn main() {
-	let Parsed = CLI::Root::Struct::parse();
-
-	match CLI::Run::Fn(Parsed.Verb) {
-		Ok(()) => {},
-
-		Err(Cause) => {
-			eprintln!("Error: {}", Cause);
-
-			std::process::exit(1);
-		},
-	}
-}
+Hosted::CLI_Main!(CLI);
