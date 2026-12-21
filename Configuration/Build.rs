@@ -40,6 +40,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 
 	Compositional::Environment::Package_Boilerplate(&mut Directives)?;
+
+	let Package = std::env::current_dir()?;
+
+	Maintain::Identity::Emit::Fn(&mut Directives, &Package)?;
+
 	Directives.Watch("Resource/dns-override.js");
 
 	Directives.Emit()?;

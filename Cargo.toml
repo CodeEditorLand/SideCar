@@ -13,6 +13,7 @@ path = "Configuration/Source/Serve.rs"
 [build-dependencies]
 Connective = { workspace = true }
 Compositional = { workspace = true }
+Maintain = { workspace = true }
 
 serde = { workspace = true, features = ["derive"] }
 toml = { workspace = true }
