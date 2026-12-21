@@ -24,6 +24,7 @@ Lexeme = { workspace = true }
 Connective = { workspace = true }
 Compositional = { workspace = true }
 Composite = { workspace = true }
+Hosted = { workspace = true }
 
 tokio = { workspace = true, features = ["full"] }
 reqwest = { workspace = true, features = ["json"] }
