@@ -48,7 +48,7 @@ fn Triple() -> String {
 		Other => Other,
 	};
 
-	let Os = match std::env::consts::OS {
+	let OS = match std::env::consts::OS {
 		"macos" => "apple-darwin",
 
 		"linux" => "unknown-linux-gnu",
@@ -58,7 +58,7 @@ fn Triple() -> String {
 		Other => Other,
 	};
 
-	format!("{Arch}-{Os}")
+	format!("{Arch}-{OS}")
 }
 
 /// Orders two version directory names newest first.
