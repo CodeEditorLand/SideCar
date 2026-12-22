@@ -1,0 +1,15 @@
+################################################################################
+# Git LFS configuration for vendored Tauri Sidecars
+#
+# This file tells Git to use LFS (Large File Storage) for the heavy binary
+# files and modules downloaded by the sidecar vendoring script. This keeps the
+# main repository history small and fast.
+#
+# The `-text` attribute is used to prevent Git from normalizing line endings,
+
+# which is critical for binary files and scripts.
+#
+# This file is automatically managed by the sidecar vendor script.
+################################################################################
+
+# --- Rule Definitions ---

@@ -466,21 +466,7 @@ pub const ConnectTimeout:Duration = Duration::from_secs(30);
 /// If the file does not exist, it is created. If it exists, missing rules are
 /// appended.
 fn UpdateGitattributes(BaseDirectory:&Path) -> Result<()> {
-	const AttributesHeader:&str = r#"################################################################################
-# Git LFS configuration for vendored Tauri Sidecars
-#
-# This file tells Git to use LFS (Large File Storage) for the heavy binary
-# files and modules downloaded by the sidecar vendoring script. This keeps the
-# main repository history small and fast.
-#
-# The `-text` attribute is used to prevent Git from normalizing line endings,
-
-# which is critical for binary files and scripts.
-#
-# This file is automatically managed by the sidecar vendor script.
-################################################################################
-
-# --- Rule Definitions ---"#;
+	const AttributesHeader:&str = include_str!("Download/GitAttributes");
 
 	const AttributesRules:&[&str] = &[
 		"**/NODE/**/bin/node filter=lfs diff=lfs merge=lfs -text",
