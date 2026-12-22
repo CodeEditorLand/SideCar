@@ -1,4 +1,4 @@
-//! # SideCar::Test::Runtime: CLI, version and serve entry gates
+//! # LibrarySideCar::Test::Runtime: CLI, version and serve entry gates
 //!
 //! ## Contract
 //!
@@ -33,7 +33,7 @@ use clap::Parser;
 #[test]
 fn sidecar_cli_parses_bare_vendor_and_version_identity() {
 	assert!(
-		SideCar::CLI::Root::Struct::try_parse_from(["SideCar"])
+		LibrarySideCar::CLI::Root::Struct::try_parse_from(["SideCar"])
 			.expect("the bare SideCar parser succeeds")
 			.Verb
 			.is_none(),
@@ -41,43 +41,43 @@ fn sidecar_cli_parses_bare_vendor_and_version_identity() {
 	);
 
 	let Vendor =
-		SideCar::CLI::Root::Struct::try_parse_from(["SideCar", "Vendor"])
+		LibrarySideCar::CLI::Root::Struct::try_parse_from(["SideCar", "Vendor"])
 			.expect("the Vendor verb parses");
 
-	assert!(matches!(Vendor.Verb, Some(SideCar::CLI::Verb::Enum::Vendor)));
+	assert!(matches!(Vendor.Verb, Some(LibrarySideCar::CLI::Verb::Enum::Vendor)));
 
 	assert!(
-		SideCar::CLI::Root::Struct::try_parse_from(["SideCar", "vendor"])
+		LibrarySideCar::CLI::Root::Struct::try_parse_from(["SideCar", "vendor"])
 			.is_err(),
 		"a lowercase verb spelling is refused"
 	);
 
-	assert_eq!(SideCar::CLI::Version::Identity, env!("CARGO_PKG_VERSION"));
+	assert_eq!(LibrarySideCar::CLI::Version::Identity, env!("CARGO_PKG_VERSION"));
 
-	assert!(!SideCar::CLI::Version::Identity.is_empty());
+	assert!(!LibrarySideCar::CLI::Version::Identity.is_empty());
 }
 
 #[test]
 fn download_cli_parses_bare_and_vendor_verb() {
 	assert!(
-		SideCar::CLI::Download::Root::Struct::try_parse_from(["Download"])
+		LibrarySideCar::CLI::Download::Root::Struct::try_parse_from(["Download"])
 			.expect("the bare Download parser succeeds")
 			.Verb
 			.is_none()
 	);
 
-	let Vendor = SideCar::CLI::Download::Root::Struct::try_parse_from([
+	let Vendor = LibrarySideCar::CLI::Download::Root::Struct::try_parse_from([
 		"Download", "Vendor",
 	])
 	.expect("the Download Vendor verb parses");
 
 	assert!(matches!(
 		Vendor.Verb,
-		Some(SideCar::CLI::Download::Verb::Enum::Vendor)
+		Some(LibrarySideCar::CLI::Download::Verb::Enum::Vendor)
 	));
 
 	assert!(
-		SideCar::CLI::Download::Root::Struct::try_parse_from([
+		LibrarySideCar::CLI::Download::Root::Struct::try_parse_from([
 			"Download", "vendor"
 		])
 		.is_err()
@@ -86,7 +86,7 @@ fn download_cli_parses_bare_and_vendor_verb() {
 
 #[test]
 fn serve_cli_parses_tree_node_and_port_flags() {
-	let Parsed = SideCar::CLI::Serve::Root::Struct::try_parse_from([
+	let Parsed = LibrarySideCar::CLI::Serve::Root::Struct::try_parse_from([
 		"SideCarServe",
 		"Serve",
 		"--Tree",
@@ -99,7 +99,7 @@ fn serve_cli_parses_tree_node_and_port_flags() {
 	.expect("the Serve verb parses");
 
 	match Parsed.Verb {
-		Some(SideCar::CLI::Serve::Verb::Enum::Serve { Tree, Node, Port }) => {
+		Some(LibrarySideCar::CLI::Serve::Verb::Enum::Serve { Tree, Node, Port }) => {
 			assert_eq!(
 				Tree.as_deref(),
 				Some(std::path::Path::new("/tmp/tree"))
@@ -117,14 +117,14 @@ fn serve_cli_parses_tree_node_and_port_flags() {
 	}
 
 	assert!(
-		SideCar::CLI::Serve::Root::Struct::try_parse_from(["SideCarServe"])
+		LibrarySideCar::CLI::Serve::Root::Struct::try_parse_from(["SideCarServe"])
 			.expect("the bare SideCarServe parser succeeds")
 			.Verb
 			.is_none()
 	);
 
 	assert!(
-		SideCar::CLI::Serve::Root::Struct::try_parse_from([
+		LibrarySideCar::CLI::Serve::Root::Struct::try_parse_from([
 			"SideCarServe",
 			"serve"
 		])
@@ -133,7 +133,7 @@ fn serve_cli_parses_tree_node_and_port_flags() {
 	);
 
 	assert!(
-		SideCar::CLI::Serve::Root::Struct::try_parse_from([
+		LibrarySideCar::CLI::Serve::Root::Struct::try_parse_from([
 			"SideCarServe",
 			"Serve",
 			"--Port"
@@ -147,8 +147,8 @@ fn serve_cli_parses_tree_node_and_port_flags() {
 fn serve_run_refuses_a_tree_without_serve_js() {
 	let Dir = tempfile::tempdir().expect("a temporary directory");
 
-	let Error = SideCar::CLI::Serve::Run::Fn(Some(
-		SideCar::CLI::Serve::Verb::Enum::Serve {
+	let Error = LibrarySideCar::CLI::Serve::Run::Fn(Some(
+		LibrarySideCar::CLI::Serve::Verb::Enum::Serve {
 			Tree:Some(Dir.path().to_path_buf()),
 
 			Node:None,

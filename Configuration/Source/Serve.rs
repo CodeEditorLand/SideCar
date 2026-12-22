@@ -1,4 +1,4 @@
-//! # SideCar::Serve: the binary entry point
+//! # LibrarySideCar::Serve: the binary entry point
 //!
 //! ## Contract
 //!
@@ -37,7 +37,7 @@
 )]
 
 use clap::Parser;
-use SideCar::CLI;
+use LibrarySideCar::CLI;
 
 fn main() {
 	match CLI::Serve::Run::Fn(CLI::Serve::Root::Struct::parse().Verb) {

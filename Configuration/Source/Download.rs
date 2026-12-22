@@ -1,4 +1,4 @@
-//! # SideCar::Download: universal sidecar vendor
+//! # LibrarySideCar::Download: universal sidecar vendor
 //!
 //! ## Contract
 //!

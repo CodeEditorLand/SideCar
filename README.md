@@ -75,6 +75,11 @@ extension host, receives the exact runtime binary that matches the target
 platform and major version. `SideCar` replaces runtime detection and fallback
 chains with a single lookup at build or launch time.
 
+`SideCar` makes the editor's extension host and server workbench start reliably
+on every supported platform. Users do not need a matching `Node.js` installed.
+`Cocoon` always finds the binary built for the host, and `SideCarServe` starts
+the served workbench with that same runtime.
+
 `VS Code` ships one `Node.js` binary and detects the platform at runtime - a
 strategy that breaks on `Alpine Linux`, custom `glibc` versions, and `ARM`
 configurations. `SideCar` eliminates this class of failure by vendoring the
@@ -111,61 +116,77 @@ The crate ships three binaries over one shared pipeline:
 
 ## Key Features 🚃
 
-**Deterministic Layout** - Every runtime lives at `<triple>/NODE/<major>/` (for
-example `aarch64-apple-darwin/NODE/24/`), as the full official distribution:
-`bin/`, `include/`, `lib/`, `share/`, `CHANGELOG.md`, `LICENSE` and `README.md`.
-A consumer looks up a path; it never guesses.
+- **Deterministic Layout.**
 
-**Platform Matrix** - Five target triples, each with its `nodejs.org` download
-identifier and archive format:
+    Every runtime lives at `<triple>/NODE/<major>/` (for example
+    `aarch64-apple-darwin/NODE/24/`), as the full official distribution: `bin/`,
+    `include/`, `lib/`, `share/`, `CHANGELOG.md`, `LICENSE` and `README.md`. A
+    consumer looks up a path; it never guesses.
 
-| Target triple               | Download identifier | Archive  |
-| --------------------------- | ------------------- | -------- |
-| `x86_64-pc-windows-msvc`    | `win-x64`           | `zip`    |
-| `x86_64-unknown-linux-gnu`  | `linux-x64`         | `tar.gz` |
-| `aarch64-unknown-linux-gnu` | `linux-arm64`       | `tar.gz` |
-| `x86_64-apple-darwin`       | `darwin-x64`        | `tar.gz` |
-| `aarch64-apple-darwin`      | `darwin-arm64`      | `tar.gz` |
+- **Platform Matrix.**
 
-**Major Version Matrix** - `NODE` majors 16 through 24 are vendored
-(`GetSidecarsToFetch`). Each major resolves to the latest patch release from the
-`nodejs.org` version index, so a new patch is picked up on the next vendoring
-run without editing a pinned version.
+    Five target triples, each with its `nodejs.org` download identifier and
+    archive format:
 
-**`Cache.json`** - Maps `<triple>/NODE/<major>` (for example
-`x86_64-pc-windows-msvc/NODE/24`) to the full version last downloaded. A task
-whose resolved latest version equals the cached version is skipped; a newer
-patch is scheduled as an update.
+    | Target triple               | Download identifier | Archive  |
+    | --------------------------- | ------------------- | -------- |
+    | `x86_64-pc-windows-msvc`    | `win-x64`           | `zip`    |
+    | `x86_64-unknown-linux-gnu`  | `linux-x64`         | `tar.gz` |
+    | `aarch64-unknown-linux-gnu` | `linux-arm64`       | `tar.gz` |
+    | `x86_64-apple-darwin`       | `darwin-x64`        | `tar.gz` |
+    | `aarch64-apple-darwin`      | `darwin-arm64`      | `tar.gz` |
 
-**Concurrent Downloads** - `Download` uses `Tokio` to fetch multiple runtime
-archives in parallel from `nodejs.org/dist/`. One shared HTTP client carries a
-30-second connect timeout and a 600-second total request timeout, and the body
-is streamed to disk with an expected-length check so a partial download is never
-mistaken for a complete file.
+- **Major Version Matrix.**
 
-**`Git LFS` Bookkeeping** - `UpdateGitattributes` creates `.gitattributes` or
-appends missing rules for `**/NODE/**/bin/node`, `node.exe`, `npm`, `npx`,
-`corepack` (and their Windows spellings) plus the `Target/` binaries, so the
-vendored runtimes stay in LFS and the repository stays lean.
+    `NODE` majors 16 through 24 are vendored (`GetSidecarsToFetch`). Each major
+    resolves to the latest patch release from the `nodejs.org` version index, so
+    a new patch is picked up on the next vendoring run without editing a pinned
+    version.
 
-**`SideCarServe` Launcher** - `SideCarServe` starts the node-served workbench:
-`Serve --Tree <dir>` (or `LandTree`, or the current directory when it holds
-`serve.js`), `--Node <path>` (or the `Node` environment variable, or the
-vendored highest-major `NODE/<version>/bin/node` for the current triple, or
-`node` on `PATH`), and `--Port <port>` (or `Port`, default `8145`). It runs
-`serve.js --port <port> --without-connection-token` in the tree and propagates
-the child's exit status.
+- **`Cache.json`.**
 
-**Composite Assembly** - `Assembly` declares the Element's materials
-(`Download`, `Extract`, `SideCarProcess`), requires `clock` and `filesystem`,
-and provides `node-runtime` to the Land graph.
+    Maps `<triple>/NODE/<major>` (for example `x86_64-pc-windows-msvc/NODE/24`)
+    to the full version last downloaded. A task whose resolved latest version
+    equals the cached version is skipped; a newer patch is scheduled as an
+    update.
 
-**Honest Refusal** - Checksum verification of downloads is **not performed
-today**; download or extraction failures propagate as `anyhow` errors and the
-pipeline exits non-zero. `SideCarServe` refuses a tree without `serve.js` (exit
-2), a missing `Node.js` binary (exit 1), and propagates a failing child.
+- **Concurrent Downloads.**
 
----
+    `Download` uses `Tokio` to fetch multiple runtime archives in parallel from
+    `nodejs.org/dist/`. One shared HTTP client carries a 30-second connect
+    timeout and a 600-second total request timeout. The body is streamed to disk
+    with an expected-length check, so a partial download is never mistaken for a
+    complete file.
+
+- **`Git LFS` Bookkeeping.**
+
+    `UpdateGitattributes` creates `.gitattributes` or appends missing rules for
+    `**/NODE/**/bin/node`, `node.exe`, `npm`, `npx`, `corepack` (and their
+    Windows spellings) plus the `Target/` binaries. The vendored runtimes stay
+    in LFS and the repository stays lean.
+
+- **`SideCarServe` Launcher.**
+
+    `SideCarServe` starts the node-served workbench. It takes
+    `Serve --Tree <dir>` (or `LandTree`, or the current directory when it holds
+    `serve.js`), `--Node <path>` (or the `Node` environment variable, or the
+    vendored highest-major `NODE/<version>/bin/node` for the current triple, or
+    `node` on `PATH`), and `--Port <port>` (or `Port`, default `8145`). It runs
+    `serve.js --port <port> --without-connection-token` in the tree and
+    propagates the child's exit status.
+
+- **Composite Assembly.**
+
+    `Assembly` declares the Element's materials (`Download`, `Extract`,
+    `SideCarProcess`), requires `clock` and `filesystem`, and provides
+    `node-runtime` to the Land graph.
+
+- **Honest Refusal.**
+
+    Checksum verification of downloads is **not performed today**. Download or
+    extraction failures propagate as `anyhow` errors and the pipeline exits
+    non-zero. `SideCarServe` refuses a tree without `serve.js` (exit 2) and a
+    missing `Node.js` binary (exit 1), and propagates a failing child.
 
 ## Core Architecture Principles 🏗️
 

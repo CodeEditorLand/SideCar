@@ -1,4 +1,4 @@
-//! # SideCar::Boundary: the product-plane boundary gate
+//! # LibrarySideCar::Boundary: the product-plane boundary gate
 //!
 //! ## Contract
 //!

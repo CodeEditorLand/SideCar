@@ -1,4 +1,4 @@
-//! # SideCar::Main: the binary entry point
+//! # LibrarySideCar::Main: the binary entry point
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!   `CLI::Root::Struct::parse` and dispatches through `CLI::Run::Fn`.
 //! - `MUST` print a dispatch error to standard error and exit non-zero.
 //! - `MUST NOT` keep a second verb table, mode detection or dispatcher.
-//! - `MUST NOT` initialise telemetry here; `SideCar::Download::Fn` is the
+//! - `MUST NOT` initialise telemetry here; `LibrarySideCar::Download::Fn` is the
 //!   single init point for both binaries (mechanism: no telemetry call in
 //!   `main`; `Common::Telemetry::Initialize` is not idempotent).
 //!
@@ -17,7 +17,7 @@
 //! - Downloads are verified against the sibling `SHASUMS256.txt` when the host
 //!   publishes one.
 //! - The library target intentionally holds no `main`; the vendoring pipeline
-//!   and its per-file degradation live in `SideCar::Download`.
+//!   and its per-file degradation live in `LibrarySideCar::Download`.
 //!
 //! Because: argument parsing and dispatch stay beside the verbs they name.
 //!
@@ -42,6 +42,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use SideCar::CLI;
+use LibrarySideCar::CLI;
 
 Hosted::CLI_Main!(CLI);

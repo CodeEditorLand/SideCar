@@ -1,4 +1,4 @@
-//! # SideCar::Build: bake the crate version
+//! # LibrarySideCar::Build: bake the crate version
 //!
 //! ## Contract
 //!

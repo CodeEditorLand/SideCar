@@ -1,4 +1,4 @@
-//! # SideCar::Test::Boundary: product-plane boundary gate tests
+//! # LibrarySideCar::Test::Boundary: product-plane boundary gate tests
 //!
 //! ## Contract
 //!

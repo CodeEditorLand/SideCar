@@ -1,4 +1,4 @@
-//! # SideCar::Library: SideCar Element crate root
+//! # LibrarySideCar::Library: SideCar Element crate root
 //!
 //! ## Contract
 //!

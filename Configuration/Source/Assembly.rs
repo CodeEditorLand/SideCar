@@ -1,4 +1,4 @@
-//! # SideCar::Assembly: the SideCar Element's Composite assembly
+//! # LibrarySideCar::Assembly: the SideCar Element's Composite assembly
 //!
 //! ## Contract
 //!

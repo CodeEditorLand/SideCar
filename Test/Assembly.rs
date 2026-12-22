@@ -1,16 +1,16 @@
-//! # SideCar::Test::Assembly: Element assembly declaration test
+//! # LibrarySideCar::Test::Assembly: Element assembly declaration test
 //!
 //! ## Contract
 //!
 //! - `Compositional::Element_Assembly_Test!(SideCar, "SideCar")`: generates the
-//!   test that folds and validates `SideCar::Assembly::Graph`.
+//!   test that folds and validates `LibrarySideCar::Assembly::Graph`.
 //! - `MUST` pass `Check` with every material carrying an address.
 //! - Refuses a graph that fails to fold or a material without an address when
 //!   the generated test runs (mechanism: test assertion).
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: test declaration only; `SideCar::Assembly` owns the
+//! - Nothing at this level: test declaration only; `LibrarySideCar::Assembly` owns the
 //!   materials and keys it checks.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]

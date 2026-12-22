@@ -37,7 +37,7 @@
 )]
 
 use clap::Parser;
-use SideCar::CLI;
+use LibrarySideCar::CLI;
 
 fn main() {
 	match CLI::Download::Run::Fn(CLI::Download::Root::Struct::parse().Verb) {
