@@ -328,12 +328,12 @@ the patched `Node.js` a live harness needs.
 
 ### Integration 🔗
 
-| Consumer          | Language                   | How `SideCar` Delivers                                   | Integration Point                                                                  |
-| ----------------- | -------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **`Cocoon`** 🦋   | `TypeScript`, `JavaScript` | Platform-matched `Node.js` binary at a known path        | `Mountain` spawns the vendored binary; `Cocoon` runs on it                         |
-| **`Mountain`** ⛰️ | `Rust` / `Tauri`           | `node-runtime` provider and a deterministic runtime path | Assembly consumes the provider; the launcher or spawner picks the triple           |
-| **`Rest`** ⛱️     | `Rust`                     | Launches the `serve.js` tree `Rest server` produced      | `SideCarServe --tree <dir> --port <port>`                                          |
-| **`Water`** 💧    | `Rust`                     | Vendored distributions alongside the patched Node flow   | `Node` returns `<Prefix>/bin/node`; `SideCar` holds the unpatched set              |
+| Consumer          | Language                   | How `SideCar` Delivers                                   | Integration Point                                                        |
+| ----------------- | -------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------ |
+| **`Cocoon`** 🦋   | `TypeScript`, `JavaScript` | Platform-matched `Node.js` binary at a known path        | `Mountain` spawns the vendored binary; `Cocoon` runs on it               |
+| **`Mountain`** ⛰️ | `Rust` / `Tauri`           | `node-runtime` provider and a deterministic runtime path | Assembly consumes the provider; the launcher or spawner picks the triple |
+| **`Rest`** ⛱️     | `Rust`                     | Launches the `serve.js` tree `Rest server` produced      | `SideCarServe --tree <dir> --port <port>`                                |
+| **`Water`** 💧    | `Rust`                     | Vendored distributions alongside the patched Node flow   | `Node` returns `<Prefix>/bin/node`; `SideCar` holds the unpatched set    |
 
 The `Download` `Rust` binary populates the `SideCar` layout once during project
 setup by fetching official distributions from `nodejs.org` and organizing them
@@ -403,20 +403,20 @@ cargo test -p SideCar --bin Download
 
 ### Key Dependencies 🧩
 
-| Crate                               | Purpose                                                    |
-| ----------------------------------- | ---------------------------------------------------------- |
-| `tokio`                             | Async runtime and concurrent downloads                     |
-| `reqwest`                           | HTTPS client for the version index and archives            |
-| `zip`, `tar`, `flate2`              | Archive extraction (`zip` for Windows, `tar.gz` elsewhere) |
-| `serde`, `serde_json`, `toml`       | Cache and manifest serialization                           |
-| `futures`                           | Concurrent task driving                                    |
-| `tempfile`                          | Temporary staging directories                              |
-| `num_cpus`                          | Concurrency sizing                                         |
-| `colored`, `log`, `env_logger`      | Console reporting and `RUST_LOG` filtering                 |
-| `anyhow`                            | Error reporting                                            |
-| `tauri`, `bbtree`                   | Workspace runtime and store substrates                     |
-| `Connective`, `Composite`, `Lexeme` | Assembly, build directives and lexemes                     |
-| `Common`                            | Shared telemetry and workspace types                       |
+| Crate                          | Purpose                                                    |
+| ------------------------------ | ---------------------------------------------------------- |
+| `tokio`                        | Async runtime and concurrent downloads                     |
+| `reqwest`                      | HTTPS client for the version index and archives            |
+| `zip`, `tar`, `flate2`         | Archive extraction (`zip` for Windows, `tar.gz` elsewhere) |
+| `serde`, `serde_json`, `toml`  | Cache and manifest serialization                           |
+| `futures`                      | Concurrent task driving                                    |
+| `tempfile`                     | Temporary staging directories                              |
+| `num_cpus`                     | Concurrency sizing                                         |
+| `colored`, `log`, `env_logger` | Console reporting and `RUST_LOG` filtering                 |
+| `anyhow`                       | Error reporting                                            |
+| `bbtree`                       | Ordered map substrate                                      |
+| `Composite`, `Lexeme`          | Assembly, build directives and lexemes                     |
+| `Common`                       | Shared telemetry and workspace types                       |
 
 ---
 

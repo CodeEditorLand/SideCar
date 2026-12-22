@@ -52,10 +52,8 @@ path = "Configuration/Source/Serve.rs"
 Common = { workspace = true }
 Composite = { workspace = true }
 Compositional = { workspace = true }
-Connective = { workspace = true }
 Hosted = { workspace = true }
 Lexeme = { workspace = true }
-Store = { workspace = true }
 
 # --- External crates ---
 anyhow = { workspace = true }
@@ -72,7 +70,6 @@ serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
 tar = { workspace = true }
-tauri = { workspace = true }
 tempfile = { workspace = true }
 tokio = { workspace = true, features = ["full"] }
 toml = { workspace = true }
