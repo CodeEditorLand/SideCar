@@ -156,12 +156,6 @@ vendored highest-major `NODE/<version>/bin/node` for the current triple, or
 `serve.js --port <port> --without-connection-token` in the tree and propagates
 the child's exit status.
 
-**DNS Isolation Resource** - `Resource/dns-override.js` redirects `Node.js` DNS
-resolution to the embedded `Hickory` server: it reads `Resolve` (default
-`127.0.0.1:5380`), calls `dns.setServers`, overrides the default resolver, and
-patches `dns.lookup` so `http`/`https` use the same path.
-`Configuration/Build.rs` watches the resource so a change triggers a rebuild.
-
 **Composite Assembly** - `Assembly` declares the Element's materials
 (`Download`, `Extract`, `SideCarProcess`), requires `clock` and `filesystem`,
 and provides `node-runtime` to the Land graph.
@@ -231,7 +225,6 @@ graph LR
         RestTree["Rest server tree<br/>serve.js + out/"]:::consumer
         Cocoon["Cocoon - extension host"]:::consumer
         Mountain["Mountain - spawns Node"]:::consumer
-        DNS["Resource/dns-override.js<br/>Resolve → Hickory DNS"]:::consumer
     end
 
     NodeIndex --> Download
@@ -242,7 +235,6 @@ graph LR
     Spawn --> RestTree
     LAYOUT --> Mountain
     Mountain --> Cocoon
-    DNS --> Mountain
 ```
 
 **Connection paths:**
@@ -256,7 +248,6 @@ graph LR
 | layout → `SideCarServe` 🚃         | File-system read             | Picks the vendored highest-major `Node.js` for the current triple |
 | `SideCarServe` 🚃 → `serve.js`     | Process spawn                | Runs the `Rest server` tree with `--port` and no connection token |
 | `Assembly` 🚃 → `Mountain` ⛰️      | Composite `node-runtime` key | Provides the runtime to the Land assembly graph                   |
-| `Resource/dns-override.js` → Node  | Preload / `require`          | Redirects DNS to the embedded `Hickory` server via `Resolve`      |
 
 ---
 
@@ -270,8 +261,7 @@ graph LR
 | Library           | `Configuration/Source/Library.rs`  | Declares the crate's modules (`Assembly`, `Download`); no `main`.                                                                  |
 | Assembly          | `Configuration/Source/Assembly.rs` | `Composite::Assembly`: materials, required keys (`clock`, `filesystem`) and provided key (`node-runtime`).                         |
 | Template          | `Configuration/Source/Template.rs` | Local `S!` lexeme for the crate's TOML manifest reads.                                                                             |
-| Build Script      | `Configuration/Build.rs`           | Bakes `CARGO_PKG_VERSION` and watches `Resource/dns-override.js`.                                                                  |
-| DNS Override      | `Resource/dns-override.js`         | Shared `Node.js` resource that redirects DNS to the embedded `Hickory` server (`Resolve`, default `127.0.0.1:5380`).               |
+| Build Script      | `Configuration/Build.rs`           | Bakes `CARGO_PKG_VERSION` from the manifest.                                                                                       |
 | Cache             | `Cache.json`                       | Download cache: `<triple>/NODE/<major>` → full version (majors 16-24).                                                             |
 | Git Attributes    | `.gitattributes`                   | `Git LFS` pointer rules for vendored binaries and `Target/` outputs; managed by `Download`.                                        |
 | Assembly Test     | `Test/Assembly.rs`                 | Assembly contract test.                                                                                                            |
@@ -291,8 +281,6 @@ Element/SideCar/
 │       ├── Serve.rs             # `SideCarServe` launcher
 │       ├── Assembly.rs          # Composite assembly
 │       └── Template.rs          # Local S! lexeme
-├── Resource/
-│   └── dns-override.js          # DNS redirection to the embedded Hickory server
 ├── aarch64-apple-darwin/
 │   └── NODE/
 │       ├── 22/                  # bin/ include/ lib/ share/ CHANGELOG.md LICENSE README.md
@@ -346,7 +334,6 @@ the patched `Node.js` a live harness needs.
 | **`Mountain`** ⛰️ | `Rust` / `Tauri`           | `node-runtime` provider and a deterministic runtime path | Assembly consumes the provider; the launcher or spawner picks the triple           |
 | **`Rest`** ⛱️     | `Rust`                     | Launches the `serve.js` tree `Rest server` produced      | `SideCarServe --tree <dir> --port <port>`                                          |
 | **`Water`** 💧    | `Rust`                     | Vendored distributions alongside the patched Node flow   | `Node` returns `<Prefix>/bin/node`; `SideCar` holds the unpatched set              |
-| **`Mist`** 🌫️     | `Rust`                     | DNS override resource for isolated resolution            | `Resource/dns-override.js` reads `Resolve` and targets the embedded Hickory server |
 
 The `Download` `Rust` binary populates the `SideCar` layout once during project
 setup by fetching official distributions from `nodejs.org` and organizing them
@@ -444,7 +431,6 @@ cargo test -p SideCar --bin Download
 | **Deterministic Layout**  | Path `<triple>/NODE/<major>/` is the identity of a runtime - a consumer looks up a path rather than substituting at runtime                                 |
 | **`Git LFS` Integrity**   | Large binaries tracked through `Git LFS` with auto-managed `.gitattributes` pointer rules                                                                   |
 | **Launcher Refusal**      | `SideCarServe` refuses a tree without `serve.js` and a missing `Node.js` binary by name and exit status                                                     |
-| **DNS Scope**             | `Resource/dns-override.js` redirects resolution only to the server named by `Resolve` (default `127.0.0.1:5380`)                                            |
 
 ---
 

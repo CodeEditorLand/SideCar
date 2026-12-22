@@ -4,7 +4,7 @@
 //!
 //! - `main() -> Result<(), Box<dyn std::error::Error>>`: emits
 //!   `CARGO_PKG_VERSION` from `Cargo.toml` and declares rerun triggers for the
-//!   manifest and `Resource/dns-override.js`.
+//!   manifest.
 //! - `MUST` take the version from the manifest, never a hardcoded literal.
 //! - Refuses an unreadable or unparsable `Cargo.toml` by propagating the error
 //!   out of `main` (mechanism: `Result`).
@@ -13,7 +13,7 @@
 //!
 //! - The manifest read is delegated to
 //!   `Compositional::Environment::Package_Boilerplate`; this file owns only the
-//!   watch of `Resource/dns-override.js` and the emit.
+//!   emit.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -42,8 +42,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	Compositional::Environment::Package_Boilerplate(&mut Directives)?;
 
 	Identity::Emit::Fn(&mut Directives, &std::env::current_dir()?)?;
-
-	Directives.Watch("Resource/dns-override.js");
 
 	Directives.Emit()?;
 
