@@ -40,7 +40,6 @@ use crate::CLI::Serve::Verb::Enum;
 
 /// The target triple directory SideCar vendors Node under.
 fn Triple() -> String {
-
 	let Arch = match std::env::consts::ARCH {
 		"aarch64" => "aarch64",
 
@@ -67,7 +66,6 @@ fn Triple() -> String {
 /// A leading numeric component is compared as a number so `24` sorts above
 /// `9`; names without a numeric prefix fall back to lexical order.
 fn VersionKey(Name:&str) -> (Option<u64>, String) {
-
 	let Digits = Name
 		.trim_start_matches('v')
 		.split(|Each:char| !Each.is_ascii_digit())
@@ -80,7 +78,6 @@ fn VersionKey(Name:&str) -> (Option<u64>, String) {
 
 			false => Digits.parse::<u64>().ok(),
 		},
-
 		Name.to_string(),
 	)
 }
@@ -88,7 +85,6 @@ fn VersionKey(Name:&str) -> (Option<u64>, String) {
 /// Selects the vendored Node binary under `Root` from the highest version
 /// directory that holds `<version>/bin/<Binary>`, if one exists.
 fn SelectVendored(Root:&Path, Binary:&str) -> Option<PathBuf> {
-
 	let Entries = std::fs::read_dir(Root).ok()?;
 
 	let mut Versions:Vec<(String, PathBuf)> = Entries
@@ -114,13 +110,11 @@ fn SelectVendored(Root:&Path, Binary:&str) -> Option<PathBuf> {
 /// The vendored Node binary for this platform from the highest-sorting
 /// version directory, if one exists.
 fn Vendored() -> Option<PathBuf> {
-
 	let Root =
 		Path::new(env!("CARGO_MANIFEST_DIR")).join(Triple()).join("NODE");
 
 	SelectVendored(
 		&Root,
-
 		match std::env::consts::OS {
 			"windows" => "node.exe",
 
@@ -132,7 +126,6 @@ fn Vendored() -> Option<PathBuf> {
 /// Parses a `PATHEXT` value into ordered executable suffixes, falling back
 /// to `.COM;.EXE;.BAT;.CMD` when unset or empty.
 fn ParsePathExt(Raw:&str) -> Vec<String> {
-
 	let Parsed:Vec<String> = Raw
 		.split(';')
 		.map(|Each| Each.trim())
@@ -162,7 +155,6 @@ fn ParsePathExt(Raw:&str) -> Vec<String> {
 /// lists them, falling back to `.COM;.EXE;.BAT;.CMD` when `PATHEXT` is unset
 /// or empty. Elsewhere the platform executable suffix is the only one.
 fn Suffixes() -> Vec<String> {
-
 	#[cfg(windows)]
 	{
 		return ParsePathExt(&std::env::var("PATHEXT").unwrap_or_default());
@@ -177,7 +169,6 @@ fn Suffixes() -> Vec<String> {
 /// Candidate file names for `Name`: the bare name first, then each suffix,
 /// with no candidate repeated.
 fn Candidates(Name:&str, Suffixes:&[String]) -> Vec<String> {
-
 	let mut Out:Vec<String> = vec![Name.to_string()];
 
 	for Each in Suffixes {
@@ -194,7 +185,6 @@ fn Candidates(Name:&str, Suffixes:&[String]) -> Vec<String> {
 /// First regular file among `Names`, searched directory by directory in the
 /// order `Directories` gives them.
 fn Probe(Directories:&[PathBuf], Names:&[String]) -> Option<PathBuf> {
-
 	for Directory in Directories {
 		for CandidateName in Names {
 			let Candidate = Directory.join(CandidateName);
@@ -213,7 +203,6 @@ fn Probe(Directories:&[PathBuf], Names:&[String]) -> Option<PathBuf> {
 /// Probes `Name` and `Name` plus each suffix from `Suffixes` in each `PATH`
 /// directory; returns the first regular file found.
 fn OnPath(Name:&str) -> Option<PathBuf> {
-
 	let Paths = std::env::var_os("PATH")?;
 
 	let Directories:Vec<PathBuf> = std::env::split_paths(&Paths).collect();
@@ -232,7 +221,6 @@ fn ResolveNode(
 
 	PathNode:Option<PathBuf>,
 ) -> Result<PathBuf, String> {
-
 	if let Some(Each) = Explicit {
 		if Each.is_file() {
 			return Ok(Each);
@@ -265,14 +253,10 @@ fn ResolveNode(
 /// The Node binary to run: explicit path, `Node` env var, vendored, or `node`
 /// on `PATH`.
 fn Node(Explicit:Option<PathBuf>) -> Result<PathBuf, String> {
-
 	ResolveNode(
 		Explicit,
-
 		std::env::var("Node").ok(),
-
 		Vendored(),
-
 		OnPath("node"),
 	)
 }
@@ -286,7 +270,6 @@ fn ResolveTree(
 
 	Current:PathBuf,
 ) -> Result<PathBuf, String> {
-
 	if let Some(Each) = Explicit {
 		return Ok(Each);
 	}
@@ -307,7 +290,6 @@ fn ResolveTree(
 /// The tree directory: `--Tree`, `LandTree`, or the current directory when it
 /// holds `serve.js`.
 fn Tree(Explicit:Option<PathBuf>) -> Result<PathBuf, String> {
-
 	let Current = std::env::current_dir()
 		.map_err(|Cause| format!("current directory: {Cause}"))?;
 
@@ -321,7 +303,6 @@ fn Tree(Explicit:Option<PathBuf>) -> Result<PathBuf, String> {
 /// Returns a message when the tree or the Node binary cannot be resolved or
 /// the child cannot start.
 pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
-
 	let (TreeArg, NodeArg, PortArg) = match Verb {
 		None => (None, None, None),
 
@@ -337,7 +318,6 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 	if !Tree.join("serve.js").is_file() {
 		return Err(format!(
 			"{} has no serve.js - run `Rest Server` first",
-
 			Tree.display()
 		));
 	}
@@ -346,9 +326,7 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 	println!(
 		"SideCarServe: {} serve.js --port {Port} (in {})",
-
 		Node.display(),
-
 		Tree.display()
 	);
 
@@ -359,7 +337,6 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		.arg("--without-connection-token")
 		.current_dir(&Tree)
 		.status()
-
 	{
 		Ok(Each) => {
 			std::process::exit(Each.code().unwrap_or(1));
@@ -388,10 +365,8 @@ mod Tests {
 		assert_eq!(
 			Candidates(
 				"node",
-
 				&vec![String::from(".EXE"), String::from(".CMD")]
 			),
-
 			vec!["node", "node.EXE", "node.CMD"]
 		);
 
@@ -419,24 +394,19 @@ mod Tests {
 		assert_eq!(
 			Probe(
 				&[First.path().to_path_buf(), Second.path().to_path_buf()],
-
 				&Names
 			),
-
 			Some(First.path().join("node.CMD")),
-
 			"the suffix order and directory order both decide the hit"
 		);
 
 		assert_eq!(
 			Probe(&[Second.path().to_path_buf()], &Names),
-
 			Some(Second.path().join("node.EXE"))
 		);
 
 		assert_eq!(
 			Probe(&[First.path().to_path_buf()], &[String::from("missing")]),
-
 			None
 		);
 	}
@@ -445,40 +415,30 @@ mod Tests {
 	fn path_ext_parses_entries_and_falls_back_when_empty() {
 		assert_eq!(
 			ParsePathExt(".EXE;.CMD"),
-
 			vec![String::from(".EXE"), String::from(".CMD")]
 		);
 
 		assert_eq!(
 			ParsePathExt("exe; cmd"),
-
 			vec![String::from(".exe"), String::from(".cmd")]
 		);
 
 		assert_eq!(
 			ParsePathExt(""),
-
 			vec![
 				String::from(".COM"),
-
 				String::from(".EXE"),
-
 				String::from(".BAT"),
-
 				String::from(".CMD")
 			]
 		);
 
 		assert_eq!(
 			ParsePathExt(" ; ; "),
-
 			vec![
 				String::from(".COM"),
-
 				String::from(".EXE"),
-
 				String::from(".BAT"),
-
 				String::from(".CMD")
 			]
 		);
@@ -513,7 +473,6 @@ mod Tests {
 
 		assert_eq!(
 			SelectVendored(Root.path(), "node"),
-
 			Some(Root.path().join("24").join("bin").join("node"))
 		);
 
@@ -541,14 +500,10 @@ mod Tests {
 		assert_eq!(
 			ResolveNode(
 				Some(Explicit.clone()),
-
 				Some(Env.display().to_string()),
-
 				Some(Vendored.clone()),
-
 				Some(PathNode.clone())
 			),
-
 			Ok(Explicit.clone())
 		);
 
@@ -563,34 +518,25 @@ mod Tests {
 		assert_eq!(
 			ResolveNode(
 				None,
-
 				Some(Missing.display().to_string()),
-
 				Some(Vendored.clone()),
-
 				Some(PathNode.clone())
 			),
-
 			Ok(Vendored.clone())
 		);
 
 		assert_eq!(
 			ResolveNode(
 				None,
-
 				None,
-
 				Some(Vendored.clone()),
-
 				Some(PathNode.clone())
 			),
-
 			Ok(Vendored)
 		);
 
 		assert_eq!(
 			ResolveNode(None, None, None, Some(PathNode.clone())),
-
 			Ok(PathNode)
 		);
 
@@ -614,30 +560,23 @@ mod Tests {
 		assert_eq!(
 			ResolveTree(
 				Some(PathBuf::from("/explicit")),
-
 				Some(String::from("/env")),
-
 				WithEntry.path().to_path_buf()
 			),
-
 			Ok(PathBuf::from("/explicit"))
 		);
 
 		assert_eq!(
 			ResolveTree(
 				None,
-
 				Some(String::from("/env")),
-
 				WithEntry.path().to_path_buf()
 			),
-
 			Ok(PathBuf::from("/env"))
 		);
 
 		assert_eq!(
 			ResolveTree(None, None, WithEntry.path().to_path_buf()),
-
 			Ok(WithEntry.path().to_path_buf())
 		);
 

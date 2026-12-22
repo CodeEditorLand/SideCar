@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: test declaration only; `LibrarySideCar::Assembly` owns the
-//!   materials and keys it checks.
+//! - Nothing at this level: test declaration only; `LibrarySideCar::Assembly`
+//!   owns the materials and keys it checks.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

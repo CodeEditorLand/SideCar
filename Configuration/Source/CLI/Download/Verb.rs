@@ -24,7 +24,6 @@ use clap::Subcommand;
 /// The Download verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum Enum {
-
 	/// Vendor every missing or outdated sidecar binary
 	#[command(name = "Vendor")]
 	Vendor,
