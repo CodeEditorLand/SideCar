@@ -128,13 +128,13 @@ The crate ships three binaries over one shared pipeline:
     Five target triples, each with its `nodejs.org` download identifier and
     archive format:
 
-    | Target triple               | Download identifier | Archive  |
-    | --------------------------- | ------------------- | -------- |
-    | `x86_64-pc-windows-msvc`    | `win-x64`           | `zip`    |
-    | `x86_64-unknown-linux-gnu`  | `linux-x64`         | `tar.gz` |
-    | `aarch64-unknown-linux-gnu` | `linux-arm64`       | `tar.gz` |
-    | `x86_64-apple-darwin`       | `darwin-x64`        | `tar.gz` |
-    | `aarch64-apple-darwin`      | `darwin-arm64`      | `tar.gz` |
+| Target triple               | Download identifier | Archive  |
+| --------------------------- | ------------------- | -------- |
+| `x86_64-pc-windows-msvc`    | `win-x64`           | `zip`    |
+| `x86_64-unknown-linux-gnu`  | `linux-x64`         | `tar.gz` |
+| `aarch64-unknown-linux-gnu` | `linux-arm64`       | `tar.gz` |
+| `x86_64-apple-darwin`       | `darwin-x64`        | `tar.gz` |
+| `aarch64-apple-darwin`      | `darwin-arm64`      | `tar.gz` |
 
 - **Major Version Matrix.**
 
@@ -260,8 +260,8 @@ graph LR
 
 **Connection paths:**
 
-| Path                               | Protocol / Mechanism         | Use Case                                                          |
-| ---------------------------------- | ---------------------------- | ----------------------------------------------------------------- |
+| Path                              | Protocol / Mechanism         | Use Case                                                          |
+| --------------------------------- | ---------------------------- | ----------------------------------------------------------------- |
 | `nodejs.org` → `Download` 🚃       | HTTPS (`reqwest`)            | Version index and archive fetch                                   |
 | `Download` 🚃 → layout directories | Archive extraction           | `zip` / `tar.gz` extracted to `<triple>/NODE/<major>/`            |
 | `Download` 🚃 → `Cache.json`       | `serde_json`                 | Resolved version per `<triple>/NODE/<major>`                      |
@@ -351,10 +351,10 @@ the patched `Node.js` a live harness needs.
 
 | Consumer          | Language                   | How `SideCar` Delivers                                   | Integration Point                                                        |
 | ----------------- | -------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------ |
-| **`Cocoon`** 🦋   | `TypeScript`, `JavaScript` | Platform-matched `Node.js` binary at a known path        | `Mountain` spawns the vendored binary; `Cocoon` runs on it               |
+| **`Cocoon`** 🦋    | `TypeScript`, `JavaScript` | Platform-matched `Node.js` binary at a known path        | `Mountain` spawns the vendored binary; `Cocoon` runs on it               |
 | **`Mountain`** ⛰️ | `Rust` / `Tauri`           | `node-runtime` provider and a deterministic runtime path | Assembly consumes the provider; the launcher or spawner picks the triple |
 | **`Rest`** ⛱️     | `Rust`                     | Launches the `serve.js` tree `Rest server` produced      | `SideCarServe --tree <dir> --port <port>`                                |
-| **`Water`** 💧    | `Rust`                     | Vendored distributions alongside the patched Node flow   | `Node` returns `<Prefix>/bin/node`; `SideCar` holds the unpatched set    |
+| **`Water`** 💧     | `Rust`                     | Vendored distributions alongside the patched Node flow   | `Node` returns `<Prefix>/bin/node`; `SideCar` holds the unpatched set    |
 
 The `Download` `Rust` binary populates the `SideCar` layout once during project
 setup by fetching official distributions from `nodejs.org` and organizing them
@@ -461,10 +461,10 @@ cargo test -p SideCar --bin Download
 
 | Target            | Integration                                                                        |
 | ----------------- | ---------------------------------------------------------------------------------- |
-| **`Cocoon`** 🦋   | Provides the exact `Node.js` binary at a deterministic path - no runtime detection |
+| **`Cocoon`** 🦋    | Provides the exact `Node.js` binary at a deterministic path - no runtime detection |
 | **`Mountain`** ⛰️ | `node-runtime` provider; binary selected by target triple                          |
 | **`Rest`** ⛱️     | `SideCarServe` launches the `serve.js` tree `Rest server` produced                 |
-| **`Water`** 💧    | Complements `Node`'s patched Node provisioning                                     |
+| **`Water`** 💧     | Complements `Node`'s patched Node provisioning                                     |
 | **`nodejs.org`**  | Official distribution source; version resolution via the version index             |
 | **`Git LFS`**     | Large binary tracking via auto-managed `.gitattributes`                            |
 | **`Node.js`**     | Majors 16-24 across five target triples                                            |
