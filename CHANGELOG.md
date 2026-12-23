@@ -7,8 +7,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/).
 
 ## [v2.1] - Full Workbench Lift (April 2026)
 
-We brought SideCar up alongside the rest of the v2.1 wave - DNS knob integration
-with Mist, README/CHANGELOG expansion, and PascalCase/import-path cleanups.
+We brought SideCar up alongside the rest of the v2.1 release - DNS knob
+integration with Mist, README/CHANGELOG expansion, and PascalCase/import-path
+cleanups.
 
 ### Added
 

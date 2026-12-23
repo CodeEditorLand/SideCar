@@ -25,4 +25,6 @@
 	unused_mut
 )]
 
+use LibrarySideCar as SideCar;
+
 Common::Boundary_Tests!(SideCar);

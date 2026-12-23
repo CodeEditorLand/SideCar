@@ -32,4 +32,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+use LibrarySideCar as SideCar;
+
 Compositional::Element_Assembly_Test!(SideCar, "SideCar");
