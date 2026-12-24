@@ -26,16 +26,23 @@
 	unused_mut
 )]
 
+#[path = "Runtime/BinariesReportTheManifestVersion.rs"]
 mod BinariesReportTheManifestVersion;
 
+#[path = "Runtime/DownloadCliParsesBareAndVendorVerb.rs"]
 mod DownloadCliParsesBareAndVendorVerb;
 
+#[path = "Runtime/ServeBinaryLaunchesNodeWithServeArgsAndPropagatesExit.rs"]
 mod ServeBinaryLaunchesNodeWithServeArgsAndPropagatesExit;
 
+#[path = "Runtime/ServeBinaryRefusesNonFileNodeAndMissingServeJs.rs"]
 mod ServeBinaryRefusesNonFileNodeAndMissingServeJs;
 
+#[path = "Runtime/ServeCliParsesTreeAndPortFlags.rs"]
 mod ServeCliParsesTreeAndPortFlags;
 
+#[path = "Runtime/ServeRunRefusesATreeWithoutServeJs.rs"]
 mod ServeRunRefusesATreeWithoutServeJs;
 
+#[path = "Runtime/SidecarCliParsesBareVendorAndVersionIdentity.rs"]
 mod SidecarCliParsesBareVendorAndVersionIdentity;
