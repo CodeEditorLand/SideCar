@@ -1,10 +1,3 @@
-# **SideCar**
-
-**Plane / Owner** - Product plane, owner `SideCar`: consumes observed/classified
-`RouteState` rows and generated contracts; never reads `Research/Keys`, driver
-crates or `Research/` artifacts; boundary audited by `Maintain::Boundary`
-(`MaintainBoundary` / `ElementBoundary` gates).
-
 <table>
 	<tr>
 		<td>
@@ -44,6 +37,16 @@ crates or `Research/` artifacts; boundary audited by `Maintain::Boundary`
 	</tr>
 </table>
 
+# **SideCar**
+
+**Plane / Owner** - Product plane, owner `SideCar`: the vendored `Node.js`
+runtime manager for `Land`. It ships official `Node.js` distributions per target
+triple and major version, keeps `Cache.json` and `.gitattributes` current, and
+launches the `Rest` server tree with the resolved runtime. Its product-plane
+boundary gate (`Configuration/Source/Boundary.rs`, `Test/Boundary.rs`) scans the
+tree for `Research/` and driver-artifact references, forbidden dependencies,
+local ledgers, and facades.
+
 Prebuilt `Node.js` Sidecar for `Land` 🏞️
 
 > **`VS Code` ships one `Node.js` binary and detects the platform at runtime,
@@ -57,7 +60,7 @@ _"The right binary, for the right platform, at the right time."_
 
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/SideCar/tree/Current/LICENSE)
 [<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
-[![Rust Version](https://img.shields.io/badge/Rust-1.95+-orange.svg)](https://www.rust-lang.org/)
+[![Rust Version](https://img.shields.io/badge/Rust-1.85.0+-orange.svg)](https://www.rust-lang.org/)
 [![Edition](https://img.shields.io/badge/Edition-2024-blue.svg)](https://doc.rust-lang.org/edition-guide/rust-2024/index.html)
 [![Node.js](https://img.shields.io/badge/Node.js-16--24-339933.svg)](https://nodejs.org/)
 
@@ -66,14 +69,35 @@ _"The right binary, for the right platform, at the right time."_
 
 ---
 
+## Table of Contents 📑
+
+1. [Overview](#overview)
+2. [Key Features](#key-features)
+3. [Core Architecture Principles](#core-architecture-principles)
+4. [System Architecture](#system-architecture)
+5. [Key Components](#key-components)
+6. [Project Structure](#project-structure)
+7. [In the Land Project](#in-the-land-project)
+8. [Boundaries](#boundaries)
+9. [Getting Started](#getting-started)
+10. [Security](#security)
+11. [Compatibility](#compatibility)
+12. [API Reference](#api-reference)
+13. [Related Documentation](#related-documentation)
+14. [License](#license)
+15. [Changelog](#changelog)
+16. [Funding & Acknowledgements](#funding--acknowledgements)
+
+---
+
 ## Overview 📋
 
-**`SideCar`** is the prebuilt `Node.js` sidecar repository for the **`Land`**
-Code Editor. It vendors full `Node.js` distributions under a deterministic
-layout - `<target-triple>/NODE/<major>/` - so **`Cocoon`**, `Land`'s `Node.js`
-extension host, receives the exact runtime binary that matches the target
-platform and major version. `SideCar` replaces runtime detection and fallback
-chains with a single lookup at build or launch time.
+**`SideCar`** is the vendored `Node.js` runtime manager for the **`Land`** Code
+Editor. It vendors full `Node.js` distributions under a deterministic layout -
+`<target-triple>/NODE/<major>/` - so **`Cocoon`**, `Land`'s `Node.js` extension
+host, receives the exact runtime binary that matches the target platform and
+major version. `SideCar` resolves the runtime through a single lookup at build
+or launch time instead of runtime detection and fallback chains.
 
 `SideCar` makes the editor's extension host and server workbench start reliably
 on every supported platform. Users do not need a matching `Node.js` installed.
@@ -82,21 +106,27 @@ the served workbench with that same runtime.
 
 `VS Code` ships one `Node.js` binary and detects the platform at runtime - a
 strategy that breaks on `Alpine Linux`, custom `glibc` versions, and `ARM`
-configurations. `SideCar` eliminates this class of failure by vendoring the
-official distribution per target triple and major version, and by owning the
-launcher that starts a `Rest`-built server tree with the vendored runtime.
+configurations. `SideCar` avoids this class of failure by vendoring the official
+distribution per target triple and major version, and by owning the launcher
+that starts a `Rest`-built server tree with the vendored runtime.
+
+`SideCar` is a separate Element from the sidecar processes `Mountain`
+orchestrates (`Cocoon`, `Air`): it supplies the `Node.js` runtime those
+processes run on and is not itself an extension-host or daemon process.
 
 The crate ships three binaries over one shared pipeline:
 
 - **`Download`** - the vendoring tool: resolves the latest patch for each
-  requested major, downloads the official archives concurrently, extracts them
-  into the target-triple layout, and updates `Cache.json` and `.gitattributes`.
+  requested major, downloads the official archives concurrently, verifies each
+  archive against `SHASUMS256.txt`, extracts them into the target-triple layout,
+  and updates `Cache.json` and `.gitattributes`.
 - **`SideCar`** - the Element's default binary: runs the same vendoring pipeline
-  as `Download` through `SideCar::Download::Fn`.
+  as `Download` through `LibrarySideCar::Download::Fn`; a bare invocation runs
+  the default `Vendor` verb.
 - **`SideCarServe`** - the node-server launcher: resolves the `Node.js` binary
   (`--Node`, `Node` environment variable, the vendored
   `NODE/<version>/bin/node`, or `node` on `PATH`) and runs `serve.js` from a
-  tree with `--Port <port> --without-connection-token`.
+  tree with `--port <Port> --without-connection-token`.
 
 **`SideCar` is engineered to:**
 
@@ -107,8 +137,8 @@ The crate ships three binaries over one shared pipeline:
    selection with no runtime detection.
 3. **Support Multiple Platforms** - Cover `macOS`, `Linux`, and `Windows` on
    `x86_64` and `aarch64` - five target triples across `Node.js` majors 16-24.
-4. **Automate Vendoring** - Fetch, resolve, cache and `Git LFS`-track the
-   official distributions through one `Rust` pipeline.
+4. **Automate Vendoring** - Fetch, verify, resolve, cache and `Git LFS`-track
+   the official distributions through one `Rust` pipeline.
 5. **Launch the Served Workbench** - Start `Rest server`'s `serve.js` tree with
    the vendored `Node.js` through `SideCarServe`.
 
@@ -138,25 +168,43 @@ The crate ships three binaries over one shared pipeline:
 
 - **Major Version Matrix.**
 
-    `NODE` majors 16 through 24 are vendored (`GetSidecarsToFetch`). Each major
-    resolves to the latest patch release from the `nodejs.org` version index, so
-    a new patch is picked up on the next vendoring run without editing a pinned
-    version.
+    `NODE` majors 16 through 24 are vendored (`GetSidecarsToFetch::Fn`). Each
+    major resolves to the latest patch release from the `nodejs.org` version
+    index (`ResolveLatestPatchVersion::Fn`), so a new patch is picked up on the
+    next vendoring run without editing a pinned version.
 
 - **`Cache.json`.**
 
     Maps `<triple>/NODE/<major>` (for example `x86_64-pc-windows-msvc/NODE/24`)
     to the full version last downloaded. A task whose resolved latest version
     equals the cached version is skipped; a newer patch is scheduled as an
-    update.
+    update. Load recovers from a missing, unreadable, or malformed file with an
+    empty cache and a warning; save writes tab-indented JSON with entries sorted
+    alphabetically by key.
 
 - **Concurrent Downloads.**
 
     `Download` uses `Tokio` to fetch multiple runtime archives in parallel from
-    `nodejs.org/dist/`. One shared HTTP client carries a 30-second connect
-    timeout and a 600-second total request timeout. The body is streamed to disk
-    with an expected-length check, so a partial download is never mistaken for a
-    complete file.
+    `nodejs.org/dist/`, with at most `min(num_cpus, 8)` tasks in flight. One
+    shared HTTP client carries a 30-second connect timeout and a 600-second
+    total request timeout; a zero duration is refused before any download. The
+    body is streamed to disk with an expected-length check, so a partial
+    download is never mistaken for a complete file.
+
+- **SHA-256 Verification.**
+
+    After the body completes, `DownloadFile` fetches the sibling
+    `SHASUMS256.txt` and compares the archive's SHA-256 digest (`Sha256File`,
+    lower-case hex in 64 KiB chunks). A missing entry or a digest mismatch is an
+    error and a mismatched file is removed; a host without `SHASUMS256.txt`
+    skips verification with a warning.
+
+- **Extraction and Install.**
+
+    `ExtractArchive` fully extracts `zip` on Windows and `tar.gz` elsewhere;
+    `ProcessDownloadTask` removes any existing destination and renames the
+    extracted folder into `<triple>/NODE/<major>/`. A missing extracted folder
+    is an error.
 
 - **`Git LFS` Bookkeeping.**
 
@@ -170,10 +218,20 @@ The crate ships three binaries over one shared pipeline:
     `SideCarServe` starts the node-served workbench. It takes
     `Serve --Tree <dir>` (or `LandTree`, or the current directory when it holds
     `serve.js`), `--Node <path>` (or the `Node` environment variable, or the
-    vendored highest-major `NODE/<version>/bin/node` for the current triple, or
-    `node` on `PATH`), and `--Port <port>` (or `Port`, default `8145`). It runs
-    `serve.js --port <port> --without-connection-token` in the tree and
-    propagates the child's exit status.
+    vendored highest-sorting `NODE/<version>/bin/node` for the current triple,
+    or `node` on `PATH`), and `--Port <port>` (or `Port`, default `8145`). It
+    runs `serve.js --port <port> --without-connection-token` in the tree and
+    propagates the child's exit status. Flags accept lowercase aliases
+    (`--tree`, `--node`, `--port`); verbs are PascalCase (`Vendor`, `Serve`) and
+    a lowercase verb spelling is refused by the parser.
+
+- **Build-Time Staging.**
+
+    `Maintain Build` reads `NODE_VERSION`, detects the host target triple, and
+    stages `<triple>/NODE/<version>/node.exe` (Windows) or
+    `<triple>/NODE/<version>/bin/node` (Unix) as `node-<triple><EXE_SUFFIX>` in
+    `Element/Mountain/Binary/` staging directory. A missing binary refuses the
+    build.
 
 - **Composite Assembly.**
 
@@ -181,23 +239,28 @@ The crate ships three binaries over one shared pipeline:
     `SideCarProcess`), requires `clock` and `filesystem`, and provides
     `node-runtime` to the Land graph.
 
-- **Honest Refusal.**
+- **Refusal Over Guess.**
 
-    Checksum verification of downloads is **not performed today**. Download or
-    extraction failures propagate as `anyhow` errors and the pipeline exits
-    non-zero. `SideCarServe` refuses a tree without `serve.js` (exit 2) and a
-    missing `Node.js` binary (exit 1), and propagates a failing child.
+    Any failed, cancelled, or panicked download task yields one aggregate error
+    naming the failing count and total; the process exits non-zero.
+    `SideCarServe` refuses a tree without `serve.js`, an explicit `--Node` that
+    is not a file, a missing `Node.js` source, and a child that cannot start,
+    each with a named message and exit status `1`; a running child's exit status
+    is propagated.
+
+---
 
 ## Core Architecture Principles 🏗️
 
-| Principle                   | Description                                                                                                                                      | Key Components                                               |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
-| **Deterministic Delivery**  | Path is identity: `<triple>/NODE/<major>/` names the exact runtime. No runtime detection, no fallback chains.                                    | Target-triple directories, `Cache.json`                      |
-| **Offline-First Vendoring** | `Download` populates the layout once; `Cache.json` skips majors already at the resolved latest patch.                                            | `Download::Fn`, `DownloadCache`, `ResolveLatestPatchVersion` |
-| **Platform Completeness**   | Cover every target triple `Land` ships on - five triples across macOS, Linux and Windows on `x86_64` and `aarch64`.                              | `GetPlatformMatrix`                                          |
-| **Version Resolution**      | A major version resolves to the latest patch from the official index; nothing is hand-pinned.                                                    | `FetchNodeVersions`, `ResolveLatestPatchVersion`             |
-| **Launcher Owns Selection** | `SideCarServe` is the one place that resolves which `Node.js` runs a server tree, in a documented order.                                         | `Serve.rs` (`Node`, `Tree`, `Vendored`)                      |
-| **Refusal Over Guess**      | A missing tree, missing binary or failing child is reported by name and exit status; checksum verification is documented as absent, not implied. | `Serve.rs`, `Download.rs`                                    |
+| Principle                   | Description                                                                                                                                                             | Key Components                                                  |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| **Deterministic Delivery**  | Path is identity: `<triple>/NODE/<major>/` names the exact runtime. No runtime detection, no fallback chains.                                                           | Target-triple directories, `Cache.json`                         |
+| **Offline-First Vendoring** | `Download` populates the layout once; `Cache.json` skips majors already at the resolved latest patch.                                                                   | `Download::Fn`, `DownloadCache`, `ResolveLatestPatchVersion`    |
+| **Platform Completeness**   | Cover every target triple `Land` ships on - five triples across macOS, Linux and Windows on `x86_64` and `aarch64`.                                                     | `GetPlatformMatrix`                                             |
+| **Version Resolution**      | A major version resolves to the latest patch from the official index; nothing is hand-pinned.                                                                           | `FetchNodeVersions`, `ResolveLatestPatchVersion`                |
+| **Integrity Verified**      | Every archive is checked against its advertised `Content-Length` and the sibling `SHASUMS256.txt`; a missing entry or mismatch fails the task and removes the file.     | `DownloadFile`, `VerifyChecksum`, `Sha256File`, `ParseChecksum` |
+| **Launcher Owns Selection** | `SideCarServe` is the one place that resolves which `Node.js` runs a server tree, in a documented order.                                                                | `CLI::Serve::Run::Support` (`Node`, `Tree`, `Vendored`)         |
+| **Refusal Over Guess**      | A missing tree, missing binary or failing child is reported by name and exit status; a host without `SHASUMS256.txt` skips verification with a warning, never silently. | `ResolveNode`, `ResolveTree`, `Download`                        |
 
 ---
 
@@ -214,13 +277,15 @@ graph LR
     subgraph SOURCES["External Sources"]
         NodeIndex["nodejs.org/dist/index.json<br/>major → latest patch"]:::external
         NodeDist["nodejs.org/dist/<version>/<archive>"]:::external
+        Shasums["nodejs.org/dist/<version>/SHASUMS256.txt<br/>SHA-256 digests"]:::external
     end
 
     subgraph VENDOR["Download / SideCar - vendoring pipeline"]
-        Download["Download::Fn<br/>resolve / fetch / extract"]:::sidecar
+        Download["Download::Fn<br/>resolve / fetch / verify / extract"]:::sidecar
         Cache["Cache.json<br/><triple>/NODE/<major> → version"]:::storage
         LFS[".gitattributes<br/>Git LFS rules"]:::storage
         Temp["Temporary/<br/>archive staging"]:::storage
+        Assembly["Assembly<br/>provides node-runtime"]:::sidecar
         Download --> Cache
         Download --> LFS
         Download --> Temp
@@ -235,8 +300,8 @@ graph LR
     end
 
     subgraph LAUNCH["SideCarServe - node-server launcher"]
-        ResolveNode["Node - --node / Node / vendored / PATH"]:::launcher
-        ResolveTree["Tree - --tree / LandTree / cwd"]:::launcher
+        ResolveNode["Node - --Node / Node / vendored / PATH"]:::launcher
+        ResolveTree["Tree - --Tree / LandTree / cwd"]:::launcher
         Spawn["spawn serve.js --port --without-connection-token"]:::launcher
         ResolveNode --> Spawn
         ResolveTree --> Spawn
@@ -245,47 +310,64 @@ graph LR
     subgraph CONSUMERS["Consumers"]
         RestTree["Rest server tree<br/>serve.js + out/"]:::consumer
         Cocoon["Cocoon - extension host"]:::consumer
-        Mountain["Mountain - spawns Node"]:::consumer
+        Maintain["Maintain Build<br/>NODE_VERSION staging"]:::consumer
+        Mountain["Mountain - bundled Node<br/>spawns Cocoon"]:::consumer
     end
 
     NodeIndex --> Download
     NodeDist --> Download
+    Shasums --> Download
     Download --> LAYOUT
     LAYOUT --> ResolveNode
+    LAYOUT --> Maintain
     RestTree --> ResolveTree
     Spawn --> RestTree
+    Assembly --> Maintain
+    Maintain --> Mountain
     LAYOUT --> Mountain
     Mountain --> Cocoon
 ```
 
 **Connection paths:**
 
-| Path                               | Protocol / Mechanism         | Use Case                                                          |
-| ---------------------------------- | ---------------------------- | ----------------------------------------------------------------- |
-| `nodejs.org` → `Download` 🚃       | HTTPS (`reqwest`)            | Version index and archive fetch                                   |
-| `Download` 🚃 → layout directories | Archive extraction           | `zip` / `tar.gz` extracted to `<triple>/NODE/<major>/`            |
-| `Download` 🚃 → `Cache.json`       | `serde_json`                 | Resolved version per `<triple>/NODE/<major>`                      |
-| `Download` 🚃 → `.gitattributes`   | File write                   | Appends missing Git LFS rules for binaries                        |
-| layout → `SideCarServe` 🚃         | File-system read             | Picks the vendored highest-major `Node.js` for the current triple |
-| `SideCarServe` 🚃 → `serve.js`     | Process spawn                | Runs the `Rest server` tree with `--port` and no connection token |
-| `Assembly` 🚃 → `Mountain` ⛰️      | Composite `node-runtime` key | Provides the runtime to the Land assembly graph                   |
+| Path                                                       | Protocol / Mechanism         | Use Case                                                                                            |
+| ---------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------- |
+| `nodejs.org/dist/index.json` → `Download` 🚃               | HTTPS (`reqwest`)            | Version index fetch (`FetchNodeVersions`)                                                           |
+| `nodejs.org/dist/<version>/<archive>` → `Download` 🚃      | HTTPS (`reqwest`)            | Archive download streamed to `Temporary/`                                                           |
+| `nodejs.org/dist/<version>/SHASUMS256.txt` → `Download` 🚃 | HTTPS (`reqwest`)            | SHA-256 verification (`VerifyChecksum`)                                                             |
+| `Download` 🚃 → layout directories                         | Archive extraction           | `zip` / `tar.gz` extracted and installed to `<triple>/NODE/<major>/`                                |
+| `Download` 🚃 → `Cache.json`                               | `serde_json`                 | Resolved version per `<triple>/NODE/<major>`                                                        |
+| `Download` 🚃 → `.gitattributes`                           | File write                   | Appends missing Git LFS rules for binaries                                                          |
+| layout → `SideCarServe` 🚃                                 | File-system read             | Picks the vendored highest-sorting `NODE/<version>/bin/node` for the current triple                 |
+| `SideCarServe` 🚃 → `serve.js`                             | Process spawn                | Runs the `Rest` server tree with `--port` and no connection token; propagates exit status           |
+| layout → `Maintain Build` 🚃                               | File copy                    | Stages the host binary selected by `NODE_VERSION` into `Element/Mountain/Binary/` staging directory |
+| `Assembly` 🚃 → `Maintain` / `Mountain` ⛰️                 | Composite `node-runtime` key | Provides the runtime to the Land assembly graph                                                     |
 
 ---
 
 ## Key Components 🧩
 
-| Component         | Path                               | Description                                                                                                                        |
-| ----------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Download Pipeline | `Configuration/Source/Download.rs` | The vendoring pipeline: platform matrix, version resolution, cache, concurrent downloads, extraction, LFS bookkeeping, unit tests. |
-| Binary Entry      | `Configuration/Source/Main.rs`     | `SideCar` binary entry: delegates to `SideCar::Download::Fn`; reports a fatal error with exit status 1.                            |
-| Server Launcher   | `Configuration/Source/Serve.rs`    | `SideCarServe`: resolves `Node.js` and tree, runs `serve.js`, propagates exit status.                                              |
-| Library           | `Configuration/Source/Library.rs`  | Declares the crate's modules (`Assembly`, `Download`); no `main`.                                                                  |
-| Assembly          | `Configuration/Source/Assembly.rs` | `Composite::Material::Assembly::Struct`: materials, required keys (`clock`, `filesystem`) and provided key (`node-runtime`).                         |
-| Template          | `Configuration/Source/Template.rs` | Local `S!` lexeme for the crate's TOML manifest reads.                                                                             |
-| Build Script      | `Configuration/Build.rs`           | Bakes `CARGO_PKG_VERSION` from the manifest.                                                                                       |
-| Cache             | `Cache.json`                       | Download cache: `<triple>/NODE/<major>` → full version (majors 16-24).                                                             |
-| Git Attributes    | `.gitattributes`                   | `Git LFS` pointer rules for vendored binaries and `Target/` outputs; managed by `Download`.                                        |
-| Assembly Test     | `Test/Assembly.rs`                 | Assembly contract test.                                                                                                            |
+| Component                   | Path                                                                                             | Description                                                                                                                                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vendoring Pipeline          | `Configuration/Source/Download.rs`                                                               | `Download::Fn`: telemetry, logger, layout, cache, index, task generation, concurrent download/extract/install, cache save.                                                                            |
+| Layout and Platform Matrix  | `Configuration/Source/Download/Support/Layout/`                                                  | `GetPlatformMatrix` (five triples), `GetSidecarsToFetch` (majors 24 down to 16), `GetBaseSidecarDirectory` / `FindBaseSidecarDirectory` (crate root from the executable), `UpdateGitattributes`.      |
+| Network and Integrity       | `Configuration/Source/Download/Support/Network/`                                                 | `FetchNodeVersions` (`nodejs.org/dist/index.json`), `ResolveLatestPatchVersion`, `DownloadFile` (stream, `Content-Length` check), `VerifyChecksum` (`SHASUMS256.txt`), `Sha256File`, `ParseChecksum`. |
+| Tasks and Cache             | `Configuration/Source/Download/Support/Tasks/`                                                   | `DownloadTask`, `ProcessDownloadTask` (download, verify, extract, install, cache), `ExtractArchive`, `DownloadCache` (`Load`, `Save`), `ArchiveType`.                                                 |
+| Timeouts and Logging        | `Configuration/Source/Download/{RequestTimeout,ConnectTimeout,Logger,LogEnvironmentVariable}.rs` | `600 s` total request timeout, `30 s` connect timeout, and a `RUST_LOG`-driven coloured logger (default `info`).                                                                                      |
+| `Download` Binary Entry     | `Configuration/Source/Bin/Download.rs`                                                           | Parses `CLI::Download::Root` and dispatches through `CLI::Download::Run`.                                                                                                                             |
+| `SideCar` Binary Entry      | `Configuration/Source/Main.rs`                                                                   | Parses the `SideCar` CLI and dispatches through `CLI::Run`.                                                                                                                                           |
+| `SideCarServe` Binary Entry | `Configuration/Source/Serve.rs`                                                                  | Parses `CLI::Serve::Root` and dispatches through `CLI::Serve::Run`.                                                                                                                                   |
+| CLI Parsers and Dispatch    | `Configuration/Source/CLI.rs` and `Configuration/Source/CLI/`                                    | `Root`, `Verb`, `Run`, `Version`, the `Download` parser tree, and the `Serve` parser tree with `Run/Support/` helpers.                                                                                |
+| Server Launcher             | `Configuration/Source/CLI/Serve/Run.rs`                                                          | Resolves tree and Node, runs `serve.js --port <Port> --without-connection-token`, propagates exit status.                                                                                             |
+| Library                     | `Configuration/Source/Library.rs`                                                                | Declares the crate's modules (`Assembly`, `Boundary`, `CLI`, `Download`); no `main`.                                                                                                                  |
+| Assembly                    | `Configuration/Source/Assembly.rs`                                                               | `Composite::Material::Assembly::Struct`: materials `Download`, `Extract`, `SideCarProcess`; requires `clock`, `filesystem`; provides `node-runtime`.                                                  |
+| Boundary                    | `Configuration/Source/Boundary.rs` and `Configuration/Source/Boundary/`                          | Product-plane boundary gate; delegates to `Common::Boundary`.                                                                                                                                         |
+| Local Template              | `Configuration/Source/Template.rs`                                                               | Local `S!` lexeme for the crate's TOML manifest reads.                                                                                                                                                |
+| Build Script                | `Configuration/Build.rs`                                                                         | Emits the package version and build identity.                                                                                                                                                         |
+| Index Card Template         | `Source/Template.rs`                                                                             | Element index card collected by `Maintain Template`.                                                                                                                                                  |
+| Cache                       | `Cache.json`                                                                                     | Download cache: `<triple>/NODE/<major>` → full version (majors 16-24).                                                                                                                                |
+| Git Attributes              | `.gitattributes`                                                                                 | `Git LFS` pointer rules for vendored binaries and `Target/` outputs; managed by `Download`.                                                                                                           |
+| Tests                       | `Test/Assembly.rs`, `Test/Boundary.rs`, `Test/Runtime.rs`                                        | Assembly contract, boundary gate, and CLI/version/serve entry gates (leaves under `Test/Runtime/`).                                                                                                   |
 
 ---
 
@@ -294,44 +376,61 @@ graph LR
 ```text
 Element/SideCar/
 ├── Configuration/
-│   ├── Build.rs                 # Version bake + Resource watch
+│   ├── Build.rs                 # Emits package version and build identity
 │   └── Source/
-│       ├── Library.rs           # Crate root (Assembly, Download)
-│       ├── Main.rs              # `SideCar` binary entry (runs Download::Fn)
-│       ├── Download.rs          # Vendoring pipeline + unit tests
-│       ├── Serve.rs             # `SideCarServe` launcher
-│       ├── Assembly.rs          # Composite assembly
-│       └── Template.rs          # Local S! lexeme
+│       ├── Library.rs           # Crate root (Assembly, Boundary, CLI, Download)
+│       ├── Main.rs              # `SideCar` binary entry (CLI::Root -> CLI::Run)
+│       ├── Bin/
+│       │   └── Download.rs      # `Download` binary entry (CLI::Download::Root -> CLI::Download::Run)
+│       ├── Serve.rs             # `SideCarServe` binary entry (CLI::Serve::Root -> CLI::Serve::Run)
+│       ├── CLI.rs               # Parser trees and dispatch declarations
+│       ├── CLI/
+│       │   ├── Root.rs          # `SideCar` clap root
+│       │   ├── Verb.rs          # `Vendor` verb
+│       │   ├── Run.rs           # Dispatches bare/Vendor to Download::Fn
+│       │   ├── Version.rs       # Build identity
+│       │   ├── Download/        # `Download` parser tree (Root, Verb, Run)
+│       │   └── Serve/           # `SideCarServe` parser tree; Run/Support/ helpers
+│       ├── Download.rs          # Vendoring pipeline entry (Download::Fn)
+│       ├── Download/
+│       │   ├── Support/
+│       │   │   ├── Layout/      # Base dir, platform matrix, majors, .gitattributes
+│       │   │   ├── Network/     # Index, archive download, SHASUMS256.txt verification
+│       │   │   └── Tasks/       # Download task, extraction, cache, install
+│       │   ├── GitAttributes    # `.gitattributes` header included by UpdateGitattributes
+│       │   ├── RequestTimeout.rs
+│       │   ├── ConnectTimeout.rs
+│       │   ├── Logger.rs
+│       │   ├── LogEnvironmentVariable.rs
+│       │   ├── Tests.rs         # Unit tests + Tests/ leaves
+│       │   └── ...
+│       ├── Assembly.rs          # Composite assembly (node-runtime)
+│       ├── Boundary.rs          # Product-plane boundary gate (+ Boundary/)
+│       └── Template.rs          # Local S! lexemes
 ├── aarch64-apple-darwin/
-│   └── NODE/
-│       ├── 22/                  # bin/ include/ lib/ share/ CHANGELOG.md LICENSE README.md
-│       └── 24/
+│   └── NODE/                    # Populated by a vendor run; placeholders tracked
 ├── aarch64-unknown-linux-gnu/
 │   └── NODE/
-│       ├── 22/
-│       └── 24/
 ├── x86_64-apple-darwin/
 │   └── NODE/
-│       ├── 22/
-│       └── 24/
 ├── x86_64-pc-windows-msvc/
 │   └── NODE/
-│       ├── 22/
-│       └── 24/
 ├── x86_64-unknown-linux-gnu/
 │   └── NODE/
-│       ├── 22/
-│       └── 24/
-├── Temporary/                   # Download staging (cleaned after extraction)
-├── Target/                      # Cargo build output
+├── Temporary/                   # Per-task download staging (cleaned by tempdir)
+├── Target/                      # Cargo build output (gitignored)
 ├── Test/
-│   └── Assembly.rs              # Assembly contract test
+│   ├── Assembly.rs              # Assembly contract test
+│   ├── Boundary.rs              # Product-plane boundary gate tests
+│   └── Runtime.rs               # CLI, version, and serve entry gates (+ Runtime/)
 ├── Documentation/
-│   ├── GitHub/                  # Architecture.md, DeepDive.md
+│   ├── GitHub/                  # README.md, Architecture.md, DeepDive.md
 │   └── Rust/                    # Cargo doc output
+├── Source/
+│   └── Template.rs              # Element index card collected by Maintain Template
 ├── Cache.json                   # Resolved version per <triple>/NODE/<major>
 ├── .gitattributes               # Git LFS rules (managed by Download)
-├── Cargo.toml                   # Binaries: Download, SideCar, SideCarServe
+├── Cargo.toml                   # Library + Download, SideCar, SideCarServe binaries
 └── README.md
 ```
 
@@ -341,25 +440,68 @@ Element/SideCar/
 
 `SideCar` vendored binaries are the source of truth for the `Node.js` runtime
 `Cocoon` runs on, and `SideCarServe` is the launcher for the node-served
-workbench. During the application build, `Mountain`'s assembly consumes the
+workbench. `SideCar` is a separate Element from the sidecar processes `Mountain`
+orchestrates (`Cocoon`, `Air`): it supplies the `Node.js` runtime those
+processes run on and is not itself an extension-host or daemon process.
+
+At build time, `Maintain Build` reads `NODE_VERSION` (from `--NodeVersion` or
+the `NODE_VERSION` environment variable), detects the host target triple, and
+copies the host binary from this Element's `<triple>/NODE/<version>/` tree into
+`Element/Mountain/Binary/` staging directory as `node-<triple><EXE_SUFFIX>`. A
+missing source refuses the build with a message naming the missing
+`<triple>/NODE/<version>` path. `Mountain`'s assembly consumes the
 `node-runtime` provider; at run time `Cocoon` receives a deterministic path - no
 runtime detection, no fallback chains, no platform-specific edge cases.
-`Rest server` compiles the tree `SideCarServe` runs; `Water`'s `Node` provisions
-the patched `Node.js` a live harness needs.
+`Rest server` compiles the tree `SideCarServe` runs; `Water` provisions the
+patched `Node.js` a live harness needs. `SideCar` does not depend on `Mist`.
 
 ### Integration 🔗
 
-| Consumer          | Language                   | How `SideCar` Delivers                                   | Integration Point                                                        |
-| ----------------- | -------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------ |
-| **`Cocoon`** 🦋   | `TypeScript`, `JavaScript` | Platform-matched `Node.js` binary at a known path        | `Mountain` spawns the vendored binary; `Cocoon` runs on it               |
-| **`Mountain`** ⛰️ | `Rust` / `Tauri`           | `node-runtime` provider and a deterministic runtime path | Assembly consumes the provider; the launcher or spawner picks the triple |
-| **`Rest`** ⛱️     | `Rust`                     | Launches the `serve.js` tree `Rest server` produced      | `SideCarServe --tree <dir> --port <port>`                                |
-| **`Water`** 💧    | `Rust`                     | Vendored distributions alongside the patched Node flow   | `Node` returns `<Prefix>/bin/node`; `SideCar` holds the unpatched set    |
+| Consumer          | Language                   | How `SideCar` Delivers                                      | Integration Point                                                                                                                   |
+| ----------------- | -------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **`Cocoon`** 🦋   | `TypeScript`, `JavaScript` | Platform-matched `Node.js` binary at a known path           | `Mountain` spawns the vendored binary; `Cocoon` runs on it                                                                          |
+| **`Mountain`** ⛰️ | `Rust` / `Tauri`           | `node-runtime` provider and a staged `Node.js` binary       | `Maintain Build` stages `node-<triple><EXE_SUFFIX>` into `Element/Mountain/Binary/`; assembly consumes the provider                 |
+| **`Maintain`**    | `Rust`                     | Vendored layout selected by `NODE_VERSION`                  | `Maintain Build` reads `NODE_VERSION`, detects the host triple, and stages the host binary; a missing binary refuses the build      |
+| **`Rest`** ⛱️     | `Rust`                     | Launches the `serve.js` tree `Rest server` produced         | `SideCarServe --Tree <dir> --Port <port>`                                                                                           |
+| **`Water`** 💧    | `Rust`                     | Vendored distributions alongside the patched `Node.js` flow | `Water` provisions a patched `Node.js` for a live harness; `SideCar` holds the unpatched vendored set; complementary, not dependent |
+| **`Mist`**        | `Rust`                     | None                                                        | Separate Element for DNS isolation and local WebSocket transport; `SideCar` does not depend on it                                   |
 
-The `Download` `Rust` binary populates the `SideCar` layout once during project
-setup by fetching official distributions from `nodejs.org` and organizing them
-by target triple and major version. Subsequent runs only fetch new or updated
-versions.
+The `Download` `Rust` binary populates the `SideCar` layout on demand by
+fetching official distributions from `nodejs.org` and organizing them by target
+triple and major version. Subsequent runs skip entries already at the resolved
+latest patch and fetch only new or updated versions.
+
+---
+
+## Boundaries 🚧
+
+- **Not a sidecar process.** `SideCar` is not `Cocoon` or `Air`; it supplies the
+  `Node.js` runtime those processes run on and does not orchestrate them.
+- **Not a runtime service.** `Download` and `SideCar` vendor; `SideCarServe`
+  launches `serve.js` and exits with the child's status. `SideCar` has no
+  long-running process of its own.
+- **Fixed matrices.** Only `NODE` and the five triples in
+  `GetPlatformMatrix::Fn` are vendored; `GetSidecarsToFetch::Fn` lists majors
+  `16` through `24`. Adding a runtime, platform, or major is a code edit.
+- **Filesystem writes.** The vendoring pipeline writes `Cache.json`,
+  `.gitattributes`, `Temporary/`, and `<triple>/NODE/<major>/`. It makes no
+  other filesystem writes.
+- **No DNS.** `Mist` is a separate Element; `SideCar` does not depend on `Mist`
+  and does not configure DNS.
+- **Build-time staging.** `Maintain Build` reads `NODE_VERSION`, detects the
+  host target triple, and copies the host binary from this Element's
+  `<triple>/NODE/<version>/` tree into `Element/Mountain/Binary/` staging
+  directory. A missing binary refuses the build.
+- **Checksum availability.** Downloads are verified against the sibling
+  `SHASUMS256.txt` when the host publishes it. A missing entry or a digest
+  mismatch is an error and a mismatched file is removed; a host without the file
+  skips verification with a warning.
+- **Telemetry.** `Download::Fn` initializes telemetry once with `Tier::SideCar`.
+  Telemetry is OTLP-only and dev-opt-in; capture is a no-op in release builds or
+  when capture is off.
+- **No generated trees.** `SideCar` has no generated source tree. `Target/` is
+  Cargo build output and `Documentation/Rust/doc` is generated Cargo
+  documentation.
 
 ---
 
@@ -367,7 +509,8 @@ versions.
 
 ### Prerequisites 📦
 
-- **`Rust`** 1.95.0 or later (edition 2024)
+- **`Rust`** 1.85.0 or later (the workspace `rust-version`; edition 2024; the
+  workspace pins a nightly toolchain with `rust-toolchain.toml`)
 - `Git LFS` installed and configured (for binary tracking)
 - Network access to `nodejs.org` for vendoring
 
@@ -379,65 +522,90 @@ cargo build --release
 ```
 
 This produces three binaries under `Target/release/`: `Download`, `SideCar` and
-`SideCarServe`.
+`SideCarServe` (`.exe` on Windows).
 
 ### Run the Vendoring Pipeline 🚀
 
 ```bash
-# Vendor every platform and major version (Download and SideCar run the same pipeline)
+# Vendor every platform and major version (bare invocation runs Vendor)
 ./Target/release/Download
 
-# Or through the Element's default binary
-./Target/release/SideCar
+# The explicit PascalCase verb, or the Element's default binary
+./Target/release/Download Vendor
+./Target/release/SideCar Vendor
 ```
 
 `Download` resolves each major against the `nodejs.org` version index, skips
 `<triple>/NODE/<major>` entries already at the resolved latest patch, downloads
-the rest concurrently into `Temporary/`, extracts them into
-`<triple>/NODE/<major>/`, updates `Cache.json`, and cleans the temporary
-archives.
+the rest concurrently into `Temporary/`, verifies each archive against
+`SHASUMS256.txt`, extracts them into `<triple>/NODE/<major>/`, updates
+`Cache.json`, and cleans the temporary archives. Verbs are PascalCase (`Vendor`,
+`Serve`); a lowercase verb spelling is refused by the parser. All three binaries
+print their build identity with `--version` (`LAND_BUILD_IDENTITY` when the
+build script emitted it, otherwise `CARGO_PKG_VERSION`).
 
 ### Launch a Server Tree 🚀
 
 ```bash
 # Run Rest's server tree with the vendored Node.js
-./Target/release/SideCarServe --tree ../Rest/Target/Microsoft/VSCode --port 8145
+./Target/release/SideCarServe --Tree ../Rest/Target/Microsoft/VSCode --Port 8145
 
 # Explicit Node binary, or via the Node / LandTree / Port environment variables
-./Target/release/SideCarServe --node /path/to/node --tree ./tree --port 8145
+./Target/release/SideCarServe --Node /path/to/node --Tree ./tree --Port 8145
 ```
 
-`SideCarServe` resolves the `Node.js` binary in this order: `--node`, the `Node`
-environment variable, the vendored `NODE/<version>/bin/node` for the current
-target triple (highest major first), then `node` on `PATH`. It refuses a tree
-without `serve.js` with exit status 2 and a missing binary with exit status 1.
+`SideCarServe` defaults to the `Serve` verb when invoked bare. It resolves the
+`Node.js` binary in this order: `--Node` (must be a file), the `Node`
+environment variable (when it names a file), the vendored
+`NODE/<version>/bin/node` (or `NODE/<version>/bin/node.exe` on Windows) for the
+current target triple (highest-sorting version directory holding the binary),
+then `node` on `PATH`. On Windows, `PATH` probing honors every `PATHEXT` entry
+in order and falls back to `.COM;.EXE;.BAT;.CMD` when `PATHEXT` is unset or
+empty. The tree resolves from `--Tree`, `LandTree`, or the current directory
+when it holds `serve.js`; the port resolves from `--Port`, `Port`, or `8145`.
+Flags accept lowercase aliases (`--tree`, `--node`, `--port`). A tree without
+`serve.js` is refused with a message saying to run `Rest Server` first; an
+explicit `--Node` that is not a file, a missing Node source, and a child that
+cannot start are each reported by name and exit status `1`. A running child's
+exit status is propagated.
 
 ### Test 🧪
 
 ```bash
-# Assembly contract test
-cargo test -p SideCar
+# Library unit tests: download pipeline and launcher helpers
+cargo test -p SideCar --lib
 
-# Download pipeline unit tests (platform matrix, cache, .gitattributes)
-cargo test -p SideCar --bin Download
+# Assembly contract test
+cargo test -p SideCar --test Assembly
+
+# Product-plane boundary gate
+cargo test -p SideCar --test Boundary
+
+# CLI, version, and serve entry gates
+cargo test -p SideCar --test Runtime
 ```
+
+The `Runtime` launch gate uses a POSIX shell fixture as the fake Node child, so
+it runs on Unix only; the refusal tests run everywhere.
 
 ### Key Dependencies 🧩
 
-| Crate                          | Purpose                                                    |
-| ------------------------------ | ---------------------------------------------------------- |
-| `tokio`                        | Async runtime and concurrent downloads                     |
-| `reqwest`                      | HTTPS client for the version index and archives            |
-| `zip`, `tar`, `flate2`         | Archive extraction (`zip` for Windows, `tar.gz` elsewhere) |
-| `serde`, `serde_json`, `toml`  | Cache and manifest serialization                           |
-| `futures`                      | Concurrent task driving                                    |
-| `tempfile`                     | Temporary staging directories                              |
-| `num_cpus`                     | Concurrency sizing                                         |
-| `colored`, `log`, `env_logger` | Console reporting and `RUST_LOG` filtering                 |
-| `anyhow`                       | Error reporting                                            |
-| `bbtree`                       | Ordered map substrate                                      |
-| `Composite`, `Lexeme`          | Assembly, build directives and lexemes                     |
-| `Common`                       | Shared telemetry and workspace types                       |
+| Crate                                            | Purpose                                                            |
+| ------------------------------------------------ | ------------------------------------------------------------------ |
+| `tokio`                                          | Async runtime and concurrent downloads                             |
+| `reqwest`                                        | HTTPS client for the version index, archives, and `SHASUMS256.txt` |
+| `sha2`                                           | SHA-256 digest of downloaded archives                              |
+| `zip`, `tar`, `flate2`                           | Archive extraction (`zip` for Windows, `tar.gz` elsewhere)         |
+| `serde`, `serde_json`, `toml`                    | Cache, manifest, and version-index serialization                   |
+| `futures`                                        | Concurrent task driving                                            |
+| `tempfile`                                       | Per-task temporary staging directories                             |
+| `num_cpus`                                       | Concurrency sizing (`min(num_cpus, 8)`)                            |
+| `clap`                                           | PascalCase CLI parsers and verbs                                   |
+| `colored`, `log`, `env_logger`                   | Console reporting and `RUST_LOG` filtering                         |
+| `anyhow`                                         | Error reporting                                                    |
+| `bbtree`                                         | Sorted cache-entry map                                             |
+| `Common`                                         | Shared telemetry and workspace types                               |
+| `Composite`, `Compositional`, `Hosted`, `Lexeme` | Assembly, build directives, CLI entry, and lexemes                 |
 
 ---
 
@@ -445,13 +613,19 @@ cargo test -p SideCar --bin Download
 
 `SideCar` enforces binary integrity at multiple layers:
 
-| Layer                     | Mechanism                                                                                                                                                   |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Source of Truth**       | Binaries are fetched exclusively from `nodejs.org` official distribution feeds (`nodejs.org/dist/`) - no third-party mirrors                                |
-| **Checksum Verification** | **Not performed today.** Download and extraction failures propagate as `anyhow` errors; checksum verification is a documented gap, not an implied guarantee |
-| **Deterministic Layout**  | Path `<triple>/NODE/<major>/` is the identity of a runtime - a consumer looks up a path rather than substituting at runtime                                 |
-| **`Git LFS` Integrity**   | Large binaries tracked through `Git LFS` with auto-managed `.gitattributes` pointer rules                                                                   |
-| **Launcher Refusal**      | `SideCarServe` refuses a tree without `serve.js` and a missing `Node.js` binary by name and exit status                                                     |
+| Layer                    | Mechanism                                                                                                                                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Source of Truth**      | Binaries are fetched exclusively from `nodejs.org` official distribution feeds (`nodejs.org/dist/`) - no third-party mirrors                                                                                       |
+| **SHA-256 Verification** | Each archive is checked against the sibling `SHASUMS256.txt`: a missing entry or digest mismatch is an error and the mismatched file is removed; a host without `SHASUMS256.txt` skips verification with a warning |
+| **Transfer Integrity**   | Streams are checked against their advertised `Content-Length`; a short stream is discarded as a partial download                                                                                                   |
+| **Bounded Requests**     | The shared HTTP client uses a `30 s` connect timeout and a `600 s` total request timeout; a zero duration is refused before any download                                                                           |
+| **Deterministic Layout** | Path `<triple>/NODE/<major>/` is the identity of a runtime - a consumer looks up a path rather than substituting at runtime                                                                                        |
+| **`Git LFS` Integrity**  | Large binaries tracked through `Git LFS` with auto-managed `.gitattributes` pointer rules                                                                                                                          |
+| **Launcher Refusal**     | `SideCarServe` refuses a tree without `serve.js`, an explicit `--Node` that is not a file, a missing Node source, and a child that cannot start, each with a named message and exit status `1`                     |
+
+See
+[`SECURITY.md`](https://github.com/CodeEditorLand/SideCar/tree/Current/SECURITY.md)
+for the security policy.
 
 ---
 
@@ -459,25 +633,29 @@ cargo test -p SideCar --bin Download
 
 `SideCar` is designed to integrate with:
 
-| Target            | Integration                                                                        |
-| ----------------- | ---------------------------------------------------------------------------------- |
-| **`Cocoon`** 🦋   | Provides the exact `Node.js` binary at a deterministic path - no runtime detection |
-| **`Mountain`** ⛰️ | `node-runtime` provider; binary selected by target triple                          |
-| **`Rest`** ⛱️     | `SideCarServe` launches the `serve.js` tree `Rest server` produced                 |
-| **`Water`** 💧    | Complements `Node`'s patched Node provisioning                                     |
-| **`nodejs.org`**  | Official distribution source; version resolution via the version index             |
-| **`Git LFS`**     | Large binary tracking via auto-managed `.gitattributes`                            |
-| **`Node.js`**     | Majors 16-24 across five target triples                                            |
+| Target            | Integration                                                                                   |
+| ----------------- | --------------------------------------------------------------------------------------------- |
+| **`Cocoon`** 🦋   | Provides the exact `Node.js` binary at a deterministic path - no runtime detection            |
+| **`Mountain`** ⛰️ | `node-runtime` provider and build-time staging of the host binary                             |
+| **`Maintain`**    | Reads `NODE_VERSION` and stages the host binary; a missing binary refuses the build           |
+| **`Rest`** ⛱️     | `SideCarServe` launches the `serve.js` tree `Rest server` produced                            |
+| **`Water`** 💧    | Provisions a patched `Node.js` for a live harness; `SideCar` holds the unpatched vendored set |
+| **`Mist`**        | Separate Element; DNS isolation and local WebSocket transport; not a dependency               |
+| **`nodejs.org`**  | Official distribution source; version resolution via the version index and `SHASUMS256.txt`   |
+| **`Git LFS`**     | Large binary tracking via auto-managed `.gitattributes`                                       |
+| **`Node.js`**     | Majors 16-24 across five target triples                                                       |
 
 ---
 
 ## API Reference 📖
 
 - **[`Rust` API Documentation](https://rust.documentation.sidecar.editor.land/)**
+- [Documentation Index](https://github.com/CodeEditorLand/SideCar/tree/Current/Documentation/GitHub/README.md) -
+  architecture summary, source map, and boundaries
 - [Architecture](https://github.com/CodeEditorLand/SideCar/tree/Current/Documentation/GitHub/Architecture.md) -
-  detailed architecture document
+  module map, binary resolution, download system, platforms, cache, and launcher
 - [DeepDive](https://github.com/CodeEditorLand/SideCar/tree/Current/Documentation/GitHub/DeepDive.md) -
-  technical deep-dive
+  data flow, CLI surface, integration points, configuration, and limits
 
 ---
 
@@ -489,6 +667,10 @@ cargo test -p SideCar --bin Download
   tooling
 - [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) -
   complete documentation index
+- [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md) -
+  build pipeline integration
+- [RustInfrastructure](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/RustInfrastructure.md) -
+  `Rust` backend components
 - [CHANGELOG](https://github.com/CodeEditorLand/SideCar/tree/Current/CHANGELOG.md) -
   version history
 - **Mountain** ⛰️ - native desktop shell -
@@ -499,6 +681,8 @@ cargo test -p SideCar --bin Download
   [GitHub](https://github.com/CodeEditorLand/Rest)
 - **Water** 💧 - Splash repository and probe -
   [GitHub](https://github.com/CodeEditorLand/Water)
+- **Mist** - DNS isolation and local WebSocket transport (separate Element; not
+  a dependency) - [GitHub](https://github.com/CodeEditorLand/Mist)
 
 ---
 
@@ -586,8 +770,7 @@ This project is funded through
 
 ---
 
-**Project Maintainers**: Source Open
-([Source/Open@editor.land](mailto:Source/Open@editor.land)) |
+**Project Maintainers:** Source Open
+([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/SideCar) |
-[Report an Issue](https://github.com/CodeEditorLand/SideCar/issues) |
-[Security Policy](https://github.com/CodeEditorLand/SideCar/security/policy)
+[Report an Issue](https://github.com/CodeEditorLand/SideCar/issues)
