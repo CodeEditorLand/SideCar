@@ -280,7 +280,7 @@ graph LR
 | Binary Entry      | `Configuration/Source/Main.rs`     | `SideCar` binary entry: delegates to `SideCar::Download::Fn`; reports a fatal error with exit status 1.                            |
 | Server Launcher   | `Configuration/Source/Serve.rs`    | `SideCarServe`: resolves `Node.js` and tree, runs `serve.js`, propagates exit status.                                              |
 | Library           | `Configuration/Source/Library.rs`  | Declares the crate's modules (`Assembly`, `Download`); no `main`.                                                                  |
-| Assembly          | `Configuration/Source/Assembly.rs` | `Composite::Assembly`: materials, required keys (`clock`, `filesystem`) and provided key (`node-runtime`).                         |
+| Assembly          | `Configuration/Source/Assembly.rs` | `Composite::Material::Assembly::Struct`: materials, required keys (`clock`, `filesystem`) and provided key (`node-runtime`).                         |
 | Template          | `Configuration/Source/Template.rs` | Local `S!` lexeme for the crate's TOML manifest reads.                                                                             |
 | Build Script      | `Configuration/Build.rs`           | Bakes `CARGO_PKG_VERSION` from the manifest.                                                                                       |
 | Cache             | `Cache.json`                       | Download cache: `<triple>/NODE/<major>` → full version (majors 16-24).                                                             |
