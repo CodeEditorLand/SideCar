@@ -44,7 +44,7 @@ crates or `Research/` artifacts; boundary audited by `Maintain::Boundary`
 	</tr>
 </table>
 
-Prebuilt `Node.js` Sidecar for `Land` 🚃
+Prebuilt `Node.js` Sidecar for `Land` 🏞️
 
 > **`VS Code` ships one `Node.js` binary and detects the platform at runtime,
 > with fallback chains that fail in edge cases - `Alpine Linux`, custom `glibc`
