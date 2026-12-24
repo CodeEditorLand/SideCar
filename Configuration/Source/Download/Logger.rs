@@ -12,6 +12,7 @@
 //!   if the logger was already initialised elsewhere.
 
 use std::env;
+use std::io::Write;
 
 use colored::*;
 use log::LevelFilter;

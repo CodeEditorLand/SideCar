@@ -9,7 +9,7 @@
 //!
 //! - A non-success status or malformed JSON is an `anyhow` error.
 
-use anyhow::{Context, Result};
+use anyhow::{anyhow, Context, Result};
 use log::info;
 use reqwest::Client;
 
