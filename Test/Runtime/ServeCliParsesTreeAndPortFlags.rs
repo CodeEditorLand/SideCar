@@ -1,7 +1,5 @@
 //! # Runtime::ServeCliParsesTreeAndPortFlags: the SideCarServe parser reads Tree, Node and Port
 
-use clap::Parser;
-
 #[test]
 fn Fn() {
 	let Parsed = LibrarySideCar::CLI::Serve::Root::Struct::try_parse_from([
@@ -66,3 +64,5 @@ fn Fn() {
 		"a flag without its value is refused"
 	);
 }
+
+use clap::Parser;

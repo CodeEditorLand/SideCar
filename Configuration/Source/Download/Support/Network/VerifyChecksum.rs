@@ -11,14 +11,6 @@
 //!
 //! - A host with no `SHASUMS256.txt` skips verification with a warning.
 
-use std::path::Path;
-
-use anyhow::{Context, Result, anyhow};
-use log::{info, warn};
-use reqwest::Client;
-
-use super::{ParseChecksum, Sha256File};
-
 /// Verifies a downloaded file against the SHA-256 listed in the sibling
 /// `SHASUMS256.txt` published beside it.
 ///
@@ -85,3 +77,11 @@ pub(in super::super::super) async fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use anyhow::{Context, Result, anyhow};
+use log::{info, warn};
+use reqwest::Client;
+
+use super::{ParseChecksum, Sha256File};

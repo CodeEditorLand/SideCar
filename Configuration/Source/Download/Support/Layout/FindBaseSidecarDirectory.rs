@@ -11,9 +11,6 @@
 //!
 //! - Returns `None` when no marker is found above `StartDir`.
 
-use std::fs;
-use std::path::{Path, PathBuf};
-
 /// Returns the root directory where all sidecars will be stored.
 /// This is determined dynamically by walking up from the executable's
 /// location until it finds a directory holding
@@ -147,3 +144,6 @@ pub(in super::super::super) fn Fn(StartDir:&Path) -> Option<PathBuf> {
 		CurrentDir = NextDir;
 	}
 }
+
+use std::fs;
+use std::path::{Path, PathBuf};

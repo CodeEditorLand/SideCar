@@ -1,7 +1,5 @@
 //! # Download::Tests::Integrity::ParseChecksumSelectsTheNamedFileCaseInsensitively: the digest lookup is case-insensitive
 
-use super::super::super::Support::Network::ParseChecksum;
-
 #[test]
 fn Fn() {
 	let Text = "\
@@ -25,3 +23,5 @@ ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789  node-v24.0.0-l
 
 	assert_eq!(ParseChecksum::Fn(Text, "node-v24.0.0-win-x64.zip"), None);
 }
+
+use super::super::super::Support::Network::ParseChecksum;

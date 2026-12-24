@@ -11,10 +11,6 @@
 //! - Load recovers from a missing, unreadable or malformed file with an empty
 //!   cache; Save writes tab-indented JSON sorted by key.
 
-use std::collections::HashMap;
-
-use serde::{Deserialize, Serialize};
-
 mod Load;
 
 mod Save;
@@ -30,3 +26,7 @@ pub(in super::super::super) struct Struct {
 	/// Value: The full version string, like "v24.0.0".
 	pub(in super::super::super) Entries:HashMap<String, String>,
 }
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};

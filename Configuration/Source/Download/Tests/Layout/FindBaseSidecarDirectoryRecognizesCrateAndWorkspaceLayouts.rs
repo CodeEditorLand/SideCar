@@ -1,7 +1,5 @@
 //! # Download::Tests::Layout::FindBaseSidecarDirectoryRecognizesCrateAndWorkspaceLayouts: all three layouts resolve
 
-use super::super::super::Support::Layout::FindBaseSidecarDirectory;
-
 #[test]
 fn Fn() {
 	// Layout A: Configuration/Source/Library.rs directly in the crate.
@@ -74,3 +72,5 @@ fn Fn() {
 
 	assert_eq!(FindBaseSidecarDirectory::Fn(Empty.path()), None);
 }
+
+use super::super::super::Support::Layout::FindBaseSidecarDirectory;

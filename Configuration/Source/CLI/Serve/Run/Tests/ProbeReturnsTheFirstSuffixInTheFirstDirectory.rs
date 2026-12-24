@@ -1,7 +1,5 @@
 //! # Run::Tests::ProbeReturnsTheFirstSuffixInTheFirstDirectory: suffix and directory order both decide the hit
 
-use super::super::Support::Path::{Candidates, Probe};
-
 #[test]
 fn Fn() {
 	let First = tempfile::tempdir().expect("a temporary directory");
@@ -36,3 +34,5 @@ fn Fn() {
 		None
 	);
 }
+
+use super::super::Support::Path::{Candidates, Probe};

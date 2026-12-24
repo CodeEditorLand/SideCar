@@ -11,14 +11,6 @@
 //! - Must be called once at process start before any logging macros; panics
 //!   if the logger was already initialised elsewhere.
 
-use std::env;
-use std::io::Write;
-
-use colored::*;
-use log::LevelFilter;
-
-use super::LogEnvironmentVariable;
-
 /// Initialises the coloured terminal logger for the application.
 ///
 /// Reads the log level from the
@@ -62,3 +54,11 @@ pub fn Fn() {
 		.parse_default_env()
 		.init();
 }
+
+use std::env;
+use std::io::Write;
+
+use colored::*;
+use log::LevelFilter;
+
+use super::LogEnvironmentVariable;

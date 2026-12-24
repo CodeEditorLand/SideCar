@@ -1,7 +1,5 @@
 //! # Runtime::ServeBinaryRefusesNonFileNodeAndMissingServeJs: the binary refuses a bad --Node and a tree without serve.js
 
-use std::process::Command;
-
 #[test]
 fn Fn() {
 	let Tree = tempfile::tempdir().expect("a temporary directory");
@@ -47,3 +45,5 @@ fn Fn() {
 		String::from_utf8_lossy(&Output.stderr)
 	);
 }
+
+use std::process::Command;

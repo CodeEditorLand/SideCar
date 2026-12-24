@@ -1,7 +1,5 @@
 //! # Run::Tests::CandidatesProbeTheBareNameThenEverySuffixOnce: the bare name comes first and suffixes are deduped
 
-use super::super::Support::Path::Candidates;
-
 #[test]
 fn Fn() {
 	assert_eq!(
@@ -17,3 +15,5 @@ fn Fn() {
 
 	assert_eq!(Candidates::Fn("node", &Bare), vec!["node"]);
 }
+
+use super::super::Support::Path::Candidates;

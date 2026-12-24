@@ -1,7 +1,5 @@
 //! # Run::Tests::SelectVendoredPicksTheHighestVersionWithABinary: the highest version holding a binary wins
 
-use super::super::Support::Binary::SelectVendored;
-
 #[test]
 fn Fn() {
 	let Root = tempfile::tempdir().expect("a temporary directory");
@@ -29,3 +27,5 @@ fn Fn() {
 
 	assert_eq!(SelectVendored::Fn(&Root.path().join("absent"), "node"), None);
 }
+
+use super::super::Support::Binary::SelectVendored;

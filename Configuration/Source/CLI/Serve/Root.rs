@@ -18,8 +18,6 @@
 //! Because: the `SideCarServe` binary is its own program name, so it carries
 //! its own root parser beside the `SideCar` one.
 
-use clap::Parser;
-
 /// The root parser: the program name and its one optional verb.
 #[derive(Parser, Debug, Clone)]
 #[command(
@@ -32,3 +30,5 @@ pub struct Struct {
 	#[command(subcommand)]
 	pub Verb:Option<crate::CLI::Serve::Verb::Enum>,
 }
+
+use clap::Parser;

@@ -10,10 +10,6 @@
 //!
 //! - Returns `None` when the directory or binary is absent.
 
-use std::path::{Path, PathBuf};
-
-use super::{SelectVendored, Triple};
-
 /// The vendored Node binary for this platform from the highest-sorting
 /// version directory, if one exists.
 pub(in super::super::super) fn Fn() -> Option<PathBuf> {
@@ -29,3 +25,7 @@ pub(in super::super::super) fn Fn() -> Option<PathBuf> {
 		},
 	)
 }
+
+use std::path::{Path, PathBuf};
+
+use super::{SelectVendored, Triple};

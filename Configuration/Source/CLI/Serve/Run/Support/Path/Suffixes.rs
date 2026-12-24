@@ -9,8 +9,6 @@
 //!
 //! - Reads the process environment on each call.
 
-use super::ParsePathExt;
-
 /// Executable name suffixes probed for a bare command name.
 ///
 /// On Windows every `PATHEXT` entry is honoured, in the order the variable
@@ -27,3 +25,5 @@ pub(in super::super::super) fn Fn() -> Vec<String> {
 		vec![String::from(std::env::consts::EXE_SUFFIX)]
 	}
 }
+
+use super::ParsePathExt;

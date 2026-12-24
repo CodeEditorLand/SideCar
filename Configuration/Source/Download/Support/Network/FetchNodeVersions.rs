@@ -9,12 +9,6 @@
 //!
 //! - A non-success status or malformed JSON is an `anyhow` error.
 
-use anyhow::{anyhow, Context, Result};
-use log::info;
-use reqwest::Client;
-
-use super::NodeVersionInfo;
-
 /// Fetches the official Node.js versions index from nodejs.org.
 pub(in super::super::super) async fn Fn(Client:&Client) -> Result<Vec<NodeVersionInfo::Struct>> {
 	info!("Fetching Node.js version index for resolving versions...");
@@ -38,3 +32,9 @@ pub(in super::super::super) async fn Fn(Client:&Client) -> Result<Vec<NodeVersio
 		.await
 		.context("Failed to parse Node.js version index JSON.")?)
 }
+
+use anyhow::{anyhow, Context, Result};
+use log::info;
+use reqwest::Client;
+
+use super::NodeVersionInfo;

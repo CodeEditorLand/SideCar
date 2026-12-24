@@ -1,12 +1,8 @@
 //! # Runtime::ServeBinaryLaunchesNodeWithServeArgsAndPropagatesExit: the binary launches node with the documented args
 
-use std::process::Command;
-
 #[cfg(unix)]
 #[test]
 fn Fn() {
-	use std::os::unix::fs::PermissionsExt;
-
 	let Tree = tempfile::tempdir().expect("a temporary directory");
 
 	std::fs::write(Tree.path().join("serve.js"), b"")
@@ -48,4 +44,8 @@ fn Fn() {
 		),
 		"{Stdout}"
 	);
+
+	use std::os::unix::fs::PermissionsExt;
 }
+
+use std::process::Command;

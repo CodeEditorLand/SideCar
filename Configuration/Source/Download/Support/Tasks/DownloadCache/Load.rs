@@ -9,13 +9,6 @@
 //!
 //! - Never fails; a bad file starts the run with an empty cache.
 
-use std::fs;
-use std::path::Path;
-
-use log::{info, warn};
-
-use super::Struct;
-
 impl Struct {
 	/// Loads the cache from the `Cache.json` file in the base sidecar
 	/// directory. If the file is missing, unreadable, or malformed, it warns
@@ -57,3 +50,10 @@ impl Struct {
 		}
 	}
 }
+
+use std::fs;
+use std::path::Path;
+
+use log::{info, warn};
+
+use super::Struct;

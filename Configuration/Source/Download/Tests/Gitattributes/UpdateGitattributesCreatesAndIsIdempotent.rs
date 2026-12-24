@@ -1,7 +1,5 @@
 //! # Download::Tests::Gitattributes::UpdateGitattributesCreatesAndIsIdempotent: creating the file is idempotent
 
-use super::super::super::Support::Layout::UpdateGitattributes;
-
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().expect("a temporary directory");
@@ -32,3 +30,5 @@ fn Fn() {
 		"a second run adds nothing"
 	);
 }
+
+use super::super::super::Support::Layout::UpdateGitattributes;

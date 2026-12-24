@@ -10,8 +10,6 @@
 //! - The dot after the major keeps `2` from matching `v22.x`; no entry yields
 //!   `None`.
 
-use super::NodeVersionInfo;
-
 /// Resolves a major version string (e.g., "22") to the first matching full
 /// version in the fetched index (e.g., "v22.3.0"); the index is ordered
 /// newest first, so this is the latest patch for that major.
@@ -27,3 +25,5 @@ pub(in super::super::super) fn Fn(
 		.find(|v| v.version.starts_with(&VersionPrefix))
 		.map(|v| v.version.clone())
 }
+
+use super::NodeVersionInfo;

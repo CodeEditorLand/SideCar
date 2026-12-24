@@ -1,9 +1,5 @@
 //! # Run::Tests::ResolveTreePrefersExplicitThenEnvThenCwdWithServeJs: tree resolution follows the documented precedence
 
-use std::path::PathBuf;
-
-use super::super::Support::Directory::ResolveTree;
-
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().expect("a temporary directory");
@@ -45,3 +41,7 @@ fn Fn() {
 
 	let _ = Dir;
 }
+
+use std::path::PathBuf;
+
+use super::super::Support::Directory::ResolveTree;

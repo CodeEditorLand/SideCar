@@ -1,7 +1,5 @@
 //! # Download::Tests::Gitattributes::UpdateGitattributesAppendsOnlyTheMissingRules: only missing rules are appended
 
-use super::super::super::Support::Layout::UpdateGitattributes;
-
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().expect("a temporary directory");
@@ -31,3 +29,5 @@ fn Fn() {
 		"**/NODE/**/bin/node filter=lfs diff=lfs merge=lfs -text"
 	));
 }
+
+use super::super::super::Support::Layout::UpdateGitattributes;

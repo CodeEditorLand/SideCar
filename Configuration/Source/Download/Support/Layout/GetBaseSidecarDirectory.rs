@@ -9,13 +9,6 @@
 //!
 //! - Refuses a missing executable directory or a missing crate marker.
 
-use std::env;
-use std::path::PathBuf;
-
-use anyhow::{Context, Result, anyhow};
-
-use super::FindBaseSidecarDirectory;
-
 /// Returns the root directory where all sidecars will be stored.
 /// This is determined dynamically by walking up from the executable's
 /// location until it finds a directory holding
@@ -41,3 +34,10 @@ pub(in super::super::super) fn Fn() -> Result<PathBuf> {
 		)
 	})
 }
+
+use std::env;
+use std::path::PathBuf;
+
+use anyhow::{Context, Result, anyhow};
+
+use super::FindBaseSidecarDirectory;

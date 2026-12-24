@@ -1,7 +1,5 @@
 //! # Download::Tests::Catalog::TheSidecarListNamesNodeMajors: the sidecar list names the Node majors
 
-use super::super::super::Support::Layout::GetSidecarsToFetch;
-
 #[test]
 fn Fn() {
 	let Sidecars = GetSidecarsToFetch::Fn();
@@ -14,3 +12,5 @@ fn Fn() {
 
 	assert!(Majors.contains(&String::from("16")));
 }
+
+use super::super::super::Support::Layout::GetSidecarsToFetch;

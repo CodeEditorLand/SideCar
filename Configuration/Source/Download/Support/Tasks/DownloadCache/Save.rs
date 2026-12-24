@@ -10,15 +10,6 @@
 //! - A write failure propagates as an `anyhow` error; the file is rewritten
 //!   whole.
 
-use std::fs;
-use std::path::Path;
-
-use anyhow::{Context, Result};
-use bbtree::unsync::BBTreeMap;
-use serde::Serialize;
-
-use super::Struct;
-
 impl Struct {
 	/// Saves the current state of the cache to the `Cache.json` file.
 	/// The JSON is pretty-printed with tabs for indentation.
@@ -54,3 +45,12 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use std::fs;
+use std::path::Path;
+
+use anyhow::{Context, Result};
+use bbtree::unsync::BBTreeMap;
+use serde::Serialize;
+
+use super::Struct;

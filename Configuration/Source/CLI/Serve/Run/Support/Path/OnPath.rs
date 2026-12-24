@@ -10,10 +10,6 @@
 //!
 //! - Returns `None` when `PATH` is unset or no candidate exists.
 
-use std::path::PathBuf;
-
-use super::{Candidates, Probe, Suffixes};
-
 /// Finds an executable named `Name` on `PATH`.
 ///
 /// Probes `Name` and `Name` plus each suffix from `Suffixes::Fn` in each
@@ -25,3 +21,7 @@ pub(in super::super::super) fn Fn(Name:&str) -> Option<PathBuf> {
 
 	Probe::Fn(&Directories, &Candidates::Fn(Name, &Suffixes::Fn()))
 }
+
+use std::path::PathBuf;
+
+use super::{Candidates, Probe, Suffixes};

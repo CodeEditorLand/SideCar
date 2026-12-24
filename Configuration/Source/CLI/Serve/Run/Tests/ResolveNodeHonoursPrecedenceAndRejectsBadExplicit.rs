@@ -1,7 +1,5 @@
 //! # Run::Tests::ResolveNodeHonoursPrecedenceAndRejectsBadExplicit: Node resolution follows the documented precedence
 
-use super::super::Support::Binary::ResolveNode;
-
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().expect("a temporary directory");
@@ -66,3 +64,5 @@ fn Fn() {
 
 	assert!(Error.contains("no node"), "{Error}");
 }
+
+use super::super::Support::Binary::ResolveNode;

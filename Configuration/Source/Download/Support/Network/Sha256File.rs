@@ -9,15 +9,8 @@
 //!
 //! - An unreadable file propagates as an `anyhow` error.
 
-use std::fs::File;
-use std::path::Path;
-
-use anyhow::{Context, Result};
-
 /// Lower-case hex SHA-256 of the file at `Path`.
 pub(in super::super::super) fn Fn(Path:&Path) -> Result<String> {
-	use sha2::{Digest, Sha256};
-
 	let mut File = File::open(Path).with_context(|| {
 		format!("Failed to open {} for checksum verification", Path.display())
 	})?;
@@ -39,5 +32,12 @@ pub(in super::super::super) fn Fn(Path:&Path) -> Result<String> {
 
 	let Digest = Hasher.finalize();
 
+	use sha2::{Digest, Sha256};
+
 	Ok(Digest.iter().map(|Byte| format!("{:02x}", Byte)).collect::<String>())
 }
+
+use std::fs::File;
+use std::path::Path;
+
+use anyhow::{Context, Result};

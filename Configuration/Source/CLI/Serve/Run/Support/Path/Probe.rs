@@ -9,8 +9,6 @@
 //!
 //! - No executable-bit check; a regular file wins.
 
-use std::path::PathBuf;
-
 /// First regular file among `Names`, searched directory by directory in the
 /// order `Directories` gives them.
 pub(in super::super::super) fn Fn(Directories:&[PathBuf], Names:&[String]) -> Option<PathBuf> {
@@ -26,3 +24,5 @@ pub(in super::super::super) fn Fn(Directories:&[PathBuf], Names:&[String]) -> Op
 
 	None
 }
+
+use std::path::PathBuf;

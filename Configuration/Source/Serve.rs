@@ -36,9 +36,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use clap::Parser;
-use LibrarySideCar::CLI;
-
 fn main() {
 	match CLI::Serve::Run::Fn(CLI::Serve::Root::Struct::parse().Verb) {
 		Ok(()) => {},
@@ -50,3 +47,6 @@ fn main() {
 		},
 	}
 }
+
+use clap::Parser;
+use LibrarySideCar::CLI;

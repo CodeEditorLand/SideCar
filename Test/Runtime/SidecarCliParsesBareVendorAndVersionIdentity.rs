@@ -1,7 +1,5 @@
 //! # Runtime::SidecarCliParsesBareVendorAndVersionIdentity: the SideCar parser and version identity
 
-use clap::Parser;
-
 #[test]
 fn Fn() {
 	assert!(
@@ -37,3 +35,5 @@ fn Fn() {
 
 	assert!(!LibrarySideCar::CLI::Version::Identity.is_empty());
 }
+
+use clap::Parser;

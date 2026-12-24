@@ -10,8 +10,6 @@
 //!
 //! - Fixed matrix; adding a platform is a code edit here.
 
-use super::PlatformTarget;
-
 /// Defines the matrix of platforms to target. Each entry specifies how to
 /// download and identify binaries for a specific architecture.
 pub(in super::super::super) fn Fn() -> Vec<PlatformTarget::Struct> {
@@ -53,3 +51,5 @@ pub(in super::super::super) fn Fn() -> Vec<PlatformTarget::Struct> {
 		},
 	]
 }
+
+use super::PlatformTarget;

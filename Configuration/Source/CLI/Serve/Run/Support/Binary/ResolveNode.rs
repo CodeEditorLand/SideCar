@@ -10,8 +10,6 @@
 //!
 //! - A non-file `Node` env value falls through to the vendored build.
 
-use std::path::PathBuf;
-
 /// Resolves the Node binary from the explicit path, the `Node` environment
 /// value, the vendored path, then `node` on `PATH`.
 pub(in super::super::super) fn Fn(
@@ -51,3 +49,5 @@ pub(in super::super::super) fn Fn(
 	     install node on PATH"
 		.to_string())
 }
+
+use std::path::PathBuf;

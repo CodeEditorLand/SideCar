@@ -1,7 +1,5 @@
 //! # Download::Tests::Integrity::Sha256FileHashesKnownBytes: the file hash matches the known digest
 
-use super::super::super::Support::Network::Sha256File;
-
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().expect("a temporary directory");
@@ -17,3 +15,5 @@ fn Fn() {
 
 	assert!(Sha256File::Fn(&Dir.path().join("missing")).is_err());
 }
+
+use super::super::super::Support::Network::Sha256File;

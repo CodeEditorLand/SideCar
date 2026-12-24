@@ -9,8 +9,6 @@
 //!
 //! - Fixed at ten minutes; a zero value is refused before any download.
 
-use std::time::Duration;
-
 /// Total per-request timeout for the shared vendoring HTTP client.
 ///
 /// Node.js distribution archives are large and a slow mirror can take a
@@ -20,3 +18,5 @@ use std::time::Duration;
 /// `DownloadFile::Fn`) while leaving ample room for a legitimate large
 /// download.
 pub const Const:Duration = Duration::from_secs(600);
+
+use std::time::Duration;

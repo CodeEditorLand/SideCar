@@ -9,10 +9,6 @@
 //!
 //! - Declaration only; `Fn` builds one task per missing or outdated binary.
 
-use std::path::PathBuf;
-
-use super::ArchiveType;
-
 /// Parameters for a single download-and-install operation.
 ///
 /// Created for each binary that needs downloading. Provides all paths,
@@ -46,3 +42,7 @@ pub(in super::super::super) struct Struct {
 	/// The Tauri target triple for this download task.
 	pub(in super::super::super) TauriTargetTriple:String,
 }
+
+use std::path::PathBuf;
+
+use super::ArchiveType;

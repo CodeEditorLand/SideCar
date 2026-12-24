@@ -1,7 +1,5 @@
 //! # Download::Tests::Catalog::ThePlatformMatrixNamesEveryTarget: the matrix names all five targets
 
-use super::super::super::Support::Layout::GetPlatformMatrix;
-
 #[test]
 fn Fn() {
 	let Matrix = GetPlatformMatrix::Fn();
@@ -26,3 +24,5 @@ fn Fn() {
 
 	assert_eq!(Windows.TauriTargetTriple, "x86_64-pc-windows-msvc");
 }
+
+use super::super::super::Support::Layout::GetPlatformMatrix;

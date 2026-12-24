@@ -1,7 +1,5 @@
 //! # Download::Tests::Cache::CacheRoundTripsSortedAndRecoversFromMalformedFiles: the cache round-trips and recovers
 
-use super::super::super::Support::Tasks::DownloadCache;
-
 #[test]
 fn Fn() {
 	let Dir = tempfile::tempdir().expect("a temporary directory");
@@ -63,3 +61,5 @@ fn Fn() {
 
 	assert!(DownloadCache::Struct::Load(&CachePath).Entries.is_empty());
 }
+
+use super::super::super::Support::Tasks::DownloadCache;

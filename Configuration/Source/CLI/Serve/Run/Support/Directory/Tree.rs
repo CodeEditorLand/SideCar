@@ -10,10 +10,6 @@
 //! - A failing current-directory read is reported as `current directory:
 //!   <cause>`.
 
-use std::path::PathBuf;
-
-use super::ResolveTree;
-
 /// The tree directory: `--Tree`, `LandTree`, or the current directory when it
 /// holds `serve.js`.
 pub(in super::super::super) fn Fn(Explicit:Option<PathBuf>) -> Result<PathBuf, String> {
@@ -22,3 +18,7 @@ pub(in super::super::super) fn Fn(Explicit:Option<PathBuf>) -> Result<PathBuf, S
 
 	ResolveTree::Fn(Explicit, std::env::var("LandTree").ok(), Current)
 }
+
+use std::path::PathBuf;
+
+use super::ResolveTree;

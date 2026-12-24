@@ -73,16 +73,6 @@ pub mod RequestTimeout;
 #[cfg(test)]
 mod Tests;
 
-use std::{
-	fs,
-	sync::{Arc, Mutex},
-};
-
-use anyhow::{Context, Result, anyhow};
-use futures::stream::{self, StreamExt};
-use log::{error, info, warn};
-use reqwest::Client;
-
 /// Main entry point for the sidecar vendoring pipeline.
 ///
 /// Initialises telemetry via [`Common::Telemetry`], sets up the logger,
@@ -438,3 +428,13 @@ pub async fn Fn() -> Result<()> {
 
 	Ok(())
 }
+
+use std::{
+	fs,
+	sync::{Arc, Mutex},
+};
+
+use anyhow::{Context, Result, anyhow};
+use futures::stream::{self, StreamExt};
+use log::{error, info, warn};
+use reqwest::Client;

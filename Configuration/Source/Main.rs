@@ -42,6 +42,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use LibrarySideCar::CLI;
-
 Hosted::CLI_Main!(CLI);
+
+use LibrarySideCar::CLI;

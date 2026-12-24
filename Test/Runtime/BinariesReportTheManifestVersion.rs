@@ -1,7 +1,5 @@
 //! # Runtime::BinariesReportTheManifestVersion: every binary's --version names it and prints the manifest version
 
-use std::process::Command;
-
 #[test]
 fn Fn() {
 	for (Binary, Name) in [
@@ -33,3 +31,5 @@ fn Fn() {
 		);
 	}
 }
+
+use std::process::Command;

@@ -9,8 +9,6 @@
 //!
 //! - Fixed at thirty seconds; a zero value is refused before any download.
 
-use std::time::Duration;
-
 /// TCP/TLS connect timeout for the shared vendoring HTTP client.
 ///
 /// Reaching the Node.js distribution host should complete quickly. Thirty
@@ -18,3 +16,5 @@ use std::time::Duration;
 /// slow-but-live network, and is applied to every request made with the
 /// client (the version index fetch and each archive download).
 pub const Const:Duration = Duration::from_secs(30);
+
+use std::time::Duration;

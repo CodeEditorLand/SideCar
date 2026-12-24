@@ -20,8 +20,6 @@
 //! Because: `toml::Value` exposes `as_str` on the value rather than on an
 //! `Option<&Value>` the way `serde_json::Value` does.
 
-use Lexeme::L;
-
 L! {
 	local S
 
@@ -29,3 +27,5 @@ L! {
 		(#Value).get(#Key).and_then(|Each| Each.as_str())
 	};
 }
+
+use Lexeme::L;

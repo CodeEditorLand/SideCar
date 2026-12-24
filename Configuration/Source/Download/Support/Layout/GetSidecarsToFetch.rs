@@ -9,8 +9,6 @@
 //!
 //! - Only `NODE` is listed; adding Deno is a code edit here.
 
-use std::collections::HashMap;
-
 /// Defines which sidecars and versions to fetch. This structure makes it
 /// easy to add more sidecars like Deno in the future.
 pub(in super::super::super) fn Fn() -> HashMap<String, Vec<String>> {
@@ -26,3 +24,5 @@ pub(in super::super::super) fn Fn() -> HashMap<String, Vec<String>> {
 
 	Sidecars
 }
+
+use std::collections::HashMap;

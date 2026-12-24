@@ -1,7 +1,5 @@
 //! # Runtime::DownloadCliParsesBareAndVendorVerb: the Download parser accepts bare and Vendor only
 
-use clap::Parser;
-
 #[test]
 fn Fn() {
 	assert!(
@@ -30,3 +28,5 @@ fn Fn() {
 		.is_err()
 	);
 }
+
+use clap::Parser;

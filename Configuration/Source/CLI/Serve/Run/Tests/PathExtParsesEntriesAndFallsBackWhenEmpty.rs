@@ -1,7 +1,5 @@
 //! # Run::Tests::PathExtParsesEntriesAndFallsBackWhenEmpty: `PATHEXT` entries are normalised and defaulted
 
-use super::super::Support::Path::ParsePathExt;
-
 #[test]
 fn Fn() {
 	assert_eq!(
@@ -34,3 +32,5 @@ fn Fn() {
 		]
 	);
 }
+
+use super::super::Support::Path::ParsePathExt;

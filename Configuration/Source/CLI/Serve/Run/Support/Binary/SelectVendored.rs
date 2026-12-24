@@ -9,10 +9,6 @@
 //!
 //! - A directory without the binary is ignored even when its name sorts high.
 
-use std::path::{Path, PathBuf};
-
-use super::VersionKey;
-
 /// Selects the vendored Node binary under `Root` from the highest version
 /// directory that holds `<version>/bin/<Binary>`, if one exists.
 pub(in super::super::super) fn Fn(Root:&Path, Binary:&str) -> Option<PathBuf> {
@@ -37,3 +33,7 @@ pub(in super::super::super) fn Fn(Root:&Path, Binary:&str) -> Option<PathBuf> {
 
 	Versions.into_iter().next().map(|(_, Path)| Path)
 }
+
+use std::path::{Path, PathBuf};
+
+use super::VersionKey;

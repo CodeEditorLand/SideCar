@@ -9,8 +9,6 @@
 //!
 //! - The explicit path is not checked for `serve.js` here; `Fn` checks it.
 
-use std::path::PathBuf;
-
 /// Resolves the tree directory from the explicit path, the `LandTree`
 /// environment value, then `Current` when it holds `serve.js`.
 pub(in super::super::super) fn Fn(
@@ -36,3 +34,5 @@ pub(in super::super::super) fn Fn(
 	     that holds serve.js"
 		.to_string())
 }
+
+use std::path::PathBuf;

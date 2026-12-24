@@ -11,18 +11,6 @@
 //! - A poisoned cache mutex is recovered with a warning rather than a panic;
 //!   a missing extracted folder is an error.
 
-use std::fs;
-use std::sync::{Arc, Mutex};
-
-use anyhow::{Context, Result, anyhow};
-use log::{error, info, warn};
-use reqwest::Client;
-use tempfile::Builder;
-
-use super::{DownloadCache, DownloadTask, ExtractArchive};
-
-use super::super::Network::DownloadFile;
-
 /// Processes a single download task: downloads, extracts, installs, and caches.
 ///
 /// Designed to run concurrently for multiple tasks via Tokio tasks.
@@ -150,3 +138,15 @@ pub(in super::super::super) async fn Fn(
 
 	Ok(())
 }
+
+use std::fs;
+use std::sync::{Arc, Mutex};
+
+use anyhow::{Context, Result, anyhow};
+use log::{error, info, warn};
+use reqwest::Client;
+use tempfile::Builder;
+
+use super::{DownloadCache, DownloadTask, ExtractArchive};
+
+use super::super::Network::DownloadFile;

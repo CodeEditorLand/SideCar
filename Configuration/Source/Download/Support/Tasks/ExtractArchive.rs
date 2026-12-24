@@ -10,14 +10,6 @@
 //! - No partial-extraction recovery; a corrupt archive propagates the archive
 //!   error.
 
-use std::fs::File;
-use std::path::Path;
-
-use anyhow::Result;
-use log::info;
-
-use super::ArchiveType;
-
 /// Extracts a downloaded archive into a target directory.
 ///
 /// Performs a full extraction of zip or tar.gz archives to ensure a complete
@@ -49,3 +41,11 @@ pub(in super::super::super) fn Fn(
 
 	Ok(())
 }
+
+use std::fs::File;
+use std::path::Path;
+
+use anyhow::Result;
+use log::info;
+
+use super::ArchiveType;

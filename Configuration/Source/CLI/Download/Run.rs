@@ -16,8 +16,6 @@
 //! Because: an exhaustive `match` over `CLI::Download::Verb::Enum` means a new
 //! verb cannot be parsed and then silently ignored.
 
-use crate::CLI::Download::Verb::Enum;
-
 /// Dispatch one parsed verb to the module that owns it.
 ///
 /// # Errors
@@ -28,3 +26,5 @@ pub fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
 		None | Some(Enum::Vendor) => crate::Download::Fn(),
 	}
 }
+
+use crate::CLI::Download::Verb::Enum;

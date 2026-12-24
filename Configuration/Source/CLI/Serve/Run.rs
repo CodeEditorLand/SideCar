@@ -31,10 +31,6 @@
 //! Implementation detail: `Triple`, `Vendored`, `Node` and `Tree` are private
 //! helpers used by `Fn` alone and live in child leaves of `Run`.
 
-use std::process::Command;
-
-use crate::CLI::Serve::Verb::Enum;
-
 mod Support;
 
 #[cfg(test)]
@@ -89,3 +85,7 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 		Err(Why) => Err(format!("could not start {}: {Why}", Node.display())),
 	}
 }
+
+use std::process::Command;
+
+use crate::CLI::Serve::Verb::Enum;

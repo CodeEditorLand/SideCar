@@ -1,9 +1,5 @@
 //! # Download::Tests::Catalog::ResolveLatestPatchVersionPicksTheMajor: the resolver picks the latest patch of a major
 
-use super::super::super::Support::Network::{
-	NodeVersionInfo, ResolveLatestPatchVersion,
-};
-
 #[test]
 fn Fn() {
 	let Versions = vec![
@@ -22,3 +18,7 @@ fn Fn() {
 	// The dot after the major keeps `2` from matching `v22.3.1`.
 	assert_eq!(ResolveLatestPatchVersion::Fn("2", &Versions), None);
 }
+
+use super::super::super::Support::Network::{
+	NodeVersionInfo, ResolveLatestPatchVersion,
+};

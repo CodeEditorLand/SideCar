@@ -10,16 +10,6 @@
 //!
 //! - A timeout or read error propagates as an `anyhow` error; no retry.
 
-use std::fs::File;
-use std::io::Write;
-use std::path::Path;
-
-use anyhow::{Context, Result, anyhow};
-use log::warn;
-use reqwest::Client;
-
-use super::VerifyChecksum;
-
 /// Downloads a file from a URL to a specified path.
 ///
 /// The supplied client carries explicit total-request and connect timeouts,
@@ -120,3 +110,13 @@ pub(in super::super::super) async fn Fn(
 
 	Ok(())
 }
+
+use std::fs::File;
+use std::io::Write;
+use std::path::Path;
+
+use anyhow::{Context, Result, anyhow};
+use log::warn;
+use reqwest::Client;
+
+use super::VerifyChecksum;
