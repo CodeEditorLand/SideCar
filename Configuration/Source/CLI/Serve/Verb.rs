@@ -31,15 +31,15 @@ pub enum Enum {
 	#[command(name = "Serve")]
 	Serve {
 		/// The derived tree holding `serve.js`
-		#[arg(long = "Tree")]
+		#[arg(long = "Tree", alias = "tree")]
 		Tree:Option<PathBuf>,
 
 		/// The Node binary to run
-		#[arg(long = "Node")]
+		#[arg(long = "Node", alias = "node")]
 		Node:Option<PathBuf>,
 
 		/// The port the server listens on
-		#[arg(long = "Port")]
+		#[arg(long = "Port", alias = "port")]
 		Port:Option<String>,
 	},
 }
