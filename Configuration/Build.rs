@@ -12,8 +12,8 @@
 //! ## Limits
 //!
 //! - The manifest read is delegated to
-//!   `Compositional::Environment::Package_Boilerplate`; this file owns only the
-//!   emit.
+//!   `Compositional::Environment::Manifest::Package_Boilerplate::Fn`; this
+//!   file owns only the emit.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -34,12 +34,12 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Compositional::Build::Build;
-
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-	let mut Directives = Build::New();
+	let mut Directives = Compositional::Build::Build::Struct::New();
 
-	Compositional::Environment::Package_Boilerplate(&mut Directives)?;
+	Compositional::Environment::Manifest::Package_Boilerplate::Fn(
+		&mut Directives,
+	)?;
 
 	Identity::Emit::Fn(&mut Directives, &std::env::current_dir()?)?;
 
