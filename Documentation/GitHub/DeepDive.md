@@ -1,11 +1,13 @@
 # [SideCar][SideCar] 🚃 - Deep Dive
 
-[SideCar][SideCar] 🚃 provides the binary distribution layer within the Land ecosystem.
-[**SideCar**][SideCar] 🚃 vendors the official `Node.js` distributions for each target triple
-and major version, keeps the download cache and Git LFS rules, and launches
-[`Rest`][Rest] ⛱️'s server tree with the resolved runtime. [`SideCar`][SideCar] 🚃 is a separate Element
-from the sidecar processes [`Mountain`][Mountain] ⛰️ orchestrates ([`Cocoon`][Cocoon] 🦋, [`Air`][Air] 🪁): [`SideCar`][SideCar] 🚃
-supplies the `Node.js` runtime those processes run on.
+[SideCar][SideCar] 🚃 provides the binary distribution layer within the Land
+ecosystem. [**SideCar**][SideCar] 🚃 vendors the official `Node.js`
+distributions for each target triple and major version, keeps the download cache
+and Git LFS rules, and launches [`Rest`][Rest] ⛱️'s server tree with the
+resolved runtime. [`SideCar`][SideCar] 🚃 is a separate Element from the sidecar
+processes [`Mountain`][Mountain] ⛰️ orchestrates ([`Cocoon`][Cocoon] 🦋,
+[`Air`][Air] 🪁): [`SideCar`][SideCar] 🚃 supplies the `Node.js` runtime those
+processes run on.
 
 ---
 
@@ -23,11 +25,11 @@ supplies the `Node.js` runtime those processes run on.
 
 ## Architecture 🏗️
 
-[SideCar][SideCar] 🚃 is a Rust library with three binary entry points over one shared
-pipeline. `Download` and [`SideCar`][SideCar] 🚃 run the same vendoring pipeline;
-`SideCarServe` resolves a `Node.js` binary and a tree holding `serve.js` and
-spawns the server. The library declares `Assembly`, `Boundary`, `CLI`, and
-`Download`.
+[SideCar][SideCar] 🚃 is a Rust library with three binary entry points over one
+shared pipeline. `Download` and [`SideCar`][SideCar] 🚃 run the same vendoring
+pipeline; `SideCarServe` resolves a `Node.js` binary and a tree holding
+`serve.js` and spawns the server. The library declares `Assembly`, `Boundary`,
+`CLI`, and `Download`.
 
 ```mermaid
 graph TB
@@ -87,11 +89,11 @@ graph TB
 | Path                                                                         | Description                                                                                                                    |
 | :--------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
 | `Configuration/Source/Library.rs`                                            | Crate root; declares `Assembly`, `Boundary`, `CLI`, `Download`                                                                 |
-| `Configuration/Source/Main.rs`                                               | [`SideCar`][SideCar] 🚃 binary entry: parses and dispatches the [`SideCar`][SideCar] CLI                                                                |
+| `Configuration/Source/Main.rs`                                               | [`SideCar`][SideCar] 🚃 binary entry: parses and dispatches the [`SideCar`][SideCar] CLI                                       |
 | `Configuration/Source/Bin/Download.rs`                                       | `Download` binary entry: `CLI::Download::Root` to `CLI::Download::Run`                                                         |
 | `Configuration/Source/Serve.rs`                                              | `SideCarServe` binary entry: `CLI::Serve::Root` to `CLI::Serve::Run`                                                           |
 | `Configuration/Source/CLI.rs`                                                | Parser trees and dispatch declarations                                                                                         |
-| `Configuration/Source/CLI/Root.rs`                                           | [`SideCar`][SideCar] 🚃 clap root with one optional `Verb`                                                                                   |
+| `Configuration/Source/CLI/Root.rs`                                           | [`SideCar`][SideCar] 🚃 clap root with one optional `Verb`                                                                     |
 | `Configuration/Source/CLI/Verb.rs`                                           | `Vendor` verb                                                                                                                  |
 | `Configuration/Source/CLI/Run.rs`                                            | Dispatches `None` or `Vendor` to `Download::Fn`                                                                                |
 | `Configuration/Source/CLI/Version.rs`                                        | Build identity printed by `--version`                                                                                          |
@@ -177,9 +179,10 @@ sequenceDiagram
 3. It copies the host binary from this Element's `<triple>/NODE/<version>/`
    tree: `<triple>/NODE/<version>/node.exe` on Windows or
    `<triple>/NODE/<version>/bin/node` on Unix.
-4. The staged file is `node-<triple><EXE_SUFFIX>` under [Mountain][Mountain] ⛰️'s Binary
-   staging directory, and [Mountain][Mountain] ⛰️'s Tauri configuration points
-   `bundle.externalBin` at the staged `node` binary.
+4. The staged file is `node-<triple><EXE_SUFFIX>` under
+   [Mountain][Mountain] ⛰️'s Binary staging directory, and
+   [Mountain][Mountain] ⛰️'s Tauri configuration points `bundle.externalBin` at
+   the staged `node` binary.
 5. A missing source refuses the build with a message naming the missing
    `<triple>/NODE/<version>` path.
 
@@ -198,35 +201,36 @@ sequenceDiagram
 
 ## CLI Surface 🧭
 
-| Binary         | Verb                         | Flags                                                   | Behavior                                                 |
-| :------------- | :--------------------------- | :------------------------------------------------------ | :------------------------------------------------------- |
-| [`SideCar`][SideCar] 🚃      | `Vendor` (default when bare) | None                                                    | Runs `Download::Fn`                                      |
-| `Download`     | `Vendor` (default when bare) | None                                                    | Runs `Download::Fn`                                      |
-| `SideCarServe` | `Serve` (default when bare)  | `--Tree`/`--tree`, `--Node`/`--node`, `--Port`/`--port` | Resolves Node and tree, runs `serve.js`, propagates exit |
-| All three      | `--version`                  | None                                                    | Prints the build identity                                |
+| Binary                  | Verb                         | Flags                                                   | Behavior                                                 |
+| :---------------------- | :--------------------------- | :------------------------------------------------------ | :------------------------------------------------------- |
+| [`SideCar`][SideCar] 🚃 | `Vendor` (default when bare) | None                                                    | Runs `Download::Fn`                                      |
+| `Download`              | `Vendor` (default when bare) | None                                                    | Runs `Download::Fn`                                      |
+| `SideCarServe`          | `Serve` (default when bare)  | `--Tree`/`--tree`, `--Node`/`--node`, `--Port`/`--port` | Resolves Node and tree, runs `serve.js`, propagates exit |
+| All three               | `--version`                  | None                                                    | Prints the build identity                                |
 
 Verbs are PascalCase and written explicitly in the parser; a lowercase verb
 spelling is refused. `--version` prints `LAND_BUILD_IDENTITY` when the build
 script emitted it, otherwise `CARGO_PKG_VERSION`. A missing verb dispatches the
-declared default verb (`Vendor` for [`SideCar`][SideCar] 🚃 and `Download`, `Serve` for
-`SideCarServe`). `Download` and `SideCarServe` print `Error: <cause>` to
-standard error and exit `1` on a dispatch failure.
+declared default verb (`Vendor` for [`SideCar`][SideCar] 🚃 and `Download`,
+`Serve` for `SideCarServe`). `Download` and `SideCarServe` print
+`Error: <cause>` to standard error and exit `1` on a dispatch failure.
 
 ---
 
 ## Integration Points 🔌
 
-| Connecting Element          | Direction             | Mechanism                               | Description                                                                                                                                                                                                                                   |
-| :-------------------------- | :-------------------- | :-------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Connecting Element                                        | Direction             | Mechanism                               | Description                                                                                                                                                                                                                                               |
+| :-------------------------------------------------------- | :-------------------- | :-------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [**Mountain**][Mountain] ⛰️ / [**Maintain**][Maintain] 💪🏻 | Consumer (build time) | `NODE_VERSION`, `node-runtime` provider | `Maintain Build` stages the host `Node.js` binary from this Element's `<triple>/NODE/<version>/` tree into [Mountain][Mountain]'s Binary staging directory; the `Assembly` provides `node-runtime` to the Land graph. A missing binary refuses the build. |
-| [**Rest**][Rest] ⛱️                    | Consumer              | `SideCarServe --Tree`                   | `SideCarServe` launches the `serve.js` tree that [`Rest`][Rest] produced with `--port <Port> --without-connection-token`.                                                                                                                             |
-| [**Cocoon**][Cocoon] 🦋                  | Runtime dependency    | Vendored `Node.js` binary               | [`Mountain`][Mountain] ⛰️ spawns [`Cocoon`][Cocoon] on the vendored `Node.js` binary selected for the target triple.                                                                                                                                                   |
-| [**Water**][Water] 💧                   | Related               | Patched `Node.js` flow                  | [`Water`][Water] provisions a patched `Node.js` for a live harness; [`SideCar`][SideCar] 🚃 holds the unpatched vendored set. They are complementary, not dependent.                                                                                                 |
-| [**Mist**][Mist] 🌫️                    | Separate Element      | None                                    | [`Mist`][Mist] provides DNS isolation and the local WebSocket transport; [`SideCar`][SideCar] 🚃 does not depend on [`Mist`][Mist].                                                                                                                                         |
+| [**Rest**][Rest] ⛱️                                       | Consumer              | `SideCarServe --Tree`                   | `SideCarServe` launches the `serve.js` tree that [`Rest`][Rest] produced with `--port <Port> --without-connection-token`.                                                                                                                                 |
+| [**Cocoon**][Cocoon] 🦋                                   | Runtime dependency    | Vendored `Node.js` binary               | [`Mountain`][Mountain] ⛰️ spawns [`Cocoon`][Cocoon] on the vendored `Node.js` binary selected for the target triple.                                                                                                                                      |
+| [**Water**][Water] 💧                                     | Related               | Patched `Node.js` flow                  | [`Water`][Water] provisions a patched `Node.js` for a live harness; [`SideCar`][SideCar] 🚃 holds the unpatched vendored set. They are complementary, not dependent.                                                                                      |
+| [**Mist**][Mist] 🌫️                                       | Separate Element      | None                                    | [`Mist`][Mist] provides DNS isolation and the local WebSocket transport; [`SideCar`][SideCar] 🚃 does not depend on [`Mist`][Mist].                                                                                                                       |
 
-[`SideCar`][SideCar] 🚃 is not an extension host or a daemon process. [`Cocoon`][Cocoon] 🦋 and [`Air`][Air] 🪁 are
-the sidecar processes [`Mountain`][Mountain] ⛰️ orchestrates; [`SideCar`][SideCar] 🚃 supplies the `Node.js`
-runtime they run on.
+[`SideCar`][SideCar] 🚃 is not an extension host or a daemon process.
+[`Cocoon`][Cocoon] 🦋 and [`Air`][Air] 🪁 are the sidecar processes
+[`Mountain`][Mountain] ⛰️ orchestrates; [`SideCar`][SideCar] 🚃 supplies the
+`Node.js` runtime they run on.
 
 ---
 
@@ -275,8 +279,9 @@ OTLP-only and dev-opt-in; capture is a no-op in release or when capture is off.
   start failure prints `Error: ...` and exits `1`.
 - The `SideCarServe` launch test uses a POSIX shell script as the fake Node
   child, so it runs on Unix only; the refusal tests run everywhere.
-- [`SideCar`][SideCar] 🚃 is a separate Element from the [`Cocoon`][Cocoon] 🦋 and [`Air`][Air] 🪁 sidecar processes;
-  it supplies their `Node.js` runtime and does not orchestrate them.
+- [`SideCar`][SideCar] 🚃 is a separate Element from the [`Cocoon`][Cocoon] 🦋
+  and [`Air`][Air] 🪁 sidecar processes; it supplies their `Node.js` runtime and
+  does not orchestrate them.
 - Telemetry capture is a no-op in release builds or when capture is off.
 
 ---
