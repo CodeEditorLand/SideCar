@@ -106,9 +106,11 @@ pub(in super::super::super) fn Fn(BaseDirectory:&Path) -> Result<()> {
 	Ok(())
 }
 
-use std::fs::{self, File};
-use std::io::Write;
-use std::path::Path;
+use std::{
+	fs::{self, File},
+	io::Write,
+	path::Path,
+};
 
 use anyhow::{Context, Result};
 use log::info;

@@ -7,16 +7,14 @@ fn Fn() {
 	for Version in ["9", "23", "24"] {
 		let Bin = Root.path().join(Version).join("bin");
 
-		std::fs::create_dir_all(&Bin)
-			.expect("the version directory exists");
+		std::fs::create_dir_all(&Bin).expect("the version directory exists");
 
 		std::fs::write(Bin.join("node"), b"").expect("the binary exists");
 	}
 
 	// A directory without a binary is ignored even when its name sorts
 	// high.
-	std::fs::create_dir_all(Root.path().join("99"))
-		.expect("an empty version");
+	std::fs::create_dir_all(Root.path().join("99")).expect("an empty version");
 
 	assert_eq!(
 		SelectVendored::Fn(Root.path(), "node"),

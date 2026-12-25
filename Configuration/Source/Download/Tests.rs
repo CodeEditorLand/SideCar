@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Catalog`: `ThePlatformMatrixNamesEveryTarget`,
-//!   `TheSidecarListNamesNodeMajors` and `ResolveLatestPatchVersionPicksTheMajor`.
+//!   `TheSidecarListNamesNodeMajors` and
+//!   `ResolveLatestPatchVersionPicksTheMajor`.
 //! - `Cache`: `CacheRoundTripsSortedAndRecoversFromMalformedFiles`.
 //! - `Integrity`: `ParseChecksumSelectsTheNamedFileCaseInsensitively` and
 //!   `Sha256FileHashesKnownBytes`.

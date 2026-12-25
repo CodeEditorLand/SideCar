@@ -10,13 +10,17 @@ fn Fn() {
 
 	let First = std::fs::read_to_string(&Path).expect("the file is read");
 
-	assert!(First.contains(
-		"Target/debug/SideCar filter=lfs diff=lfs merge=lfs -text"
-	));
+	assert!(
+		First.contains(
+			"Target/debug/SideCar filter=lfs diff=lfs merge=lfs -text"
+		)
+	);
 
-	assert!(First.contains(
-		"**/NODE/**/bin/node filter=lfs diff=lfs merge=lfs -text"
-	));
+	assert!(
+		First.contains(
+			"**/NODE/**/bin/node filter=lfs diff=lfs merge=lfs -text"
+		)
+	);
 
 	assert!(First.contains(
 		"Target/debug/SideCarServe filter=lfs diff=lfs merge=lfs -text"

@@ -12,8 +12,8 @@
 //! ## Limits
 //!
 //! - The manifest read is delegated to
-//!   `Compositional::Environment::Manifest::Package_Boilerplate::Fn`; this
-//!   file owns only the emit.
+//!   `Compositional::Environment::Manifest::Package_Boilerplate::Fn`; this file
+//!   owns only the emit.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

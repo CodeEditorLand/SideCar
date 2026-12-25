@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - A poisoned cache mutex is recovered with a warning rather than a panic;
-//!   a missing extracted folder is an error.
+//! - A poisoned cache mutex is recovered with a warning rather than a panic; a
+//!   missing extracted folder is an error.
 
 /// Processes a single download task: downloads, extracts, installs, and caches.
 ///
@@ -139,14 +139,19 @@ pub(in super::super::super) async fn Fn(
 	Ok(())
 }
 
-use std::fs;
-use std::sync::{Arc, Mutex};
+use std::{
+	fs,
+	sync::{Arc, Mutex},
+};
 
 use anyhow::{Context, Result, anyhow};
 use log::{error, info, warn};
 use reqwest::Client;
 use tempfile::Builder;
 
-use super::{DownloadCache, DownloadTask, ExtractArchive};
-
-use super::super::Network::DownloadFile;
+use super::{
+	super::Network::DownloadFile,
+	DownloadCache,
+	DownloadTask,
+	ExtractArchive,
+};

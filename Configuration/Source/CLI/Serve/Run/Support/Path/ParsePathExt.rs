@@ -3,8 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Raw>) -> Vec<String>`: ordered executable suffixes, prefixing `.`
-//!   when absent and falling back to `.COM;.EXE;.BAT;.CMD` when unset or
-//!   empty.
+//!   when absent and falling back to `.COM;.EXE;.BAT;.CMD` when unset or empty.
 //!
 //! ## Limits
 //!

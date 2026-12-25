@@ -11,7 +11,9 @@
 
 /// The Node binary to run: explicit path, `Node` env var, vendored, or `node`
 /// on `PATH`.
-pub(in super::super::super) fn Fn(Explicit:Option<PathBuf>) -> Result<PathBuf, String> {
+pub(in super::super::super) fn Fn(
+	Explicit:Option<PathBuf>,
+) -> Result<PathBuf, String> {
 	ResolveNode::Fn(
 		Explicit,
 		std::env::var("Node").ok(),
@@ -22,6 +24,4 @@ pub(in super::super::super) fn Fn(Explicit:Option<PathBuf>) -> Result<PathBuf, S
 
 use std::path::PathBuf;
 
-use super::{ResolveNode, Vendored};
-
-use super::super::Path::OnPath;
+use super::{super::Path::OnPath, ResolveNode, Vendored};

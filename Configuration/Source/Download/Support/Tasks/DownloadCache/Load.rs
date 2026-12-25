@@ -51,8 +51,7 @@ impl Struct {
 	}
 }
 
-use std::fs;
-use std::path::Path;
+use std::{fs, path::Path};
 
 use log::{info, warn};
 

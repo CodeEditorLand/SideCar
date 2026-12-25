@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: reads the log level from `LogEnvironmentVariable::Const`
-//!   (defaults to `"info"`) and configures `env_logger` with a coloured
-//!   `[Download]` tag and level.
+//! - `Fn()`: reads the log level from `LogEnvironmentVariable::Const` (defaults
+//!   to `"info"`) and configures `env_logger` with a coloured `[Download]` tag
+//!   and level.
 //!
 //! ## Limits
 //!
-//! - Must be called once at process start before any logging macros; panics
-//!   if the logger was already initialised elsewhere.
+//! - Must be called once at process start before any logging macros; panics if
+//!   the logger was already initialised elsewhere.
 
 /// Initialises the coloured terminal logger for the application.
 ///
@@ -55,8 +55,7 @@ pub fn Fn() {
 		.init();
 }
 
-use std::env;
-use std::io::Write;
+use std::{env, io::Write};
 
 use colored::*;
 use log::LevelFilter;

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> String`: `{ARCH}-{OS}` with macOS mapped to `apple-darwin`,
-//!   Linux to `unknown-linux-gnu` and Windows to `pc-windows-msvc`.
+//! - `Fn() -> String`: `{ARCH}-{OS}` with macOS mapped to `apple-darwin`, Linux
+//!   to `unknown-linux-gnu` and Windows to `pc-windows-msvc`.
 //!
 //! ## Limits
 //!

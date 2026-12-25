@@ -20,5 +20,6 @@ fn Fn() {
 }
 
 use super::super::super::Support::Network::{
-	NodeVersionInfo, ResolveLatestPatchVersion,
+	NodeVersionInfo,
+	ResolveLatestPatchVersion,
 };

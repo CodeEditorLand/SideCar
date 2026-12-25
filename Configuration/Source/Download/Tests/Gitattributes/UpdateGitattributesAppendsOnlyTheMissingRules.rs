@@ -25,9 +25,11 @@ fn Fn() {
 		"an existing rule is not duplicated"
 	);
 
-	assert!(Text.contains(
-		"**/NODE/**/bin/node filter=lfs diff=lfs merge=lfs -text"
-	));
+	assert!(
+		Text.contains(
+			"**/NODE/**/bin/node filter=lfs diff=lfs merge=lfs -text"
+		)
+	);
 }
 
 use super::super::super::Support::Layout::UpdateGitattributes;

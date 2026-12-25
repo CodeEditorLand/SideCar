@@ -2,15 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Client>) -> Result<Vec<NodeVersionInfo::Struct>>`: GETs
-//!   `https://nodejs.org/dist/index.json` and deserializes the entries.
+//! - `Fn(<Client>) -> Result<Vec<NodeVersionInfo::Struct>>`: GETs `https://nodejs.org/dist/index.json`
+//!   and deserializes the entries.
 //!
 //! ## Limits
 //!
 //! - A non-success status or malformed JSON is an `anyhow` error.
 
 /// Fetches the official Node.js versions index from nodejs.org.
-pub(in super::super::super) async fn Fn(Client:&Client) -> Result<Vec<NodeVersionInfo::Struct>> {
+pub(in super::super::super) async fn Fn(
+	Client:&Client,
+) -> Result<Vec<NodeVersionInfo::Struct>> {
 	info!("Fetching Node.js version index for resolving versions...");
 
 	let Response = Client
@@ -33,7 +35,7 @@ pub(in super::super::super) async fn Fn(Client:&Client) -> Result<Vec<NodeVersio
 		.context("Failed to parse Node.js version index JSON.")?)
 }
 
-use anyhow::{anyhow, Context, Result};
+use anyhow::{Context, Result, anyhow};
 use log::info;
 use reqwest::Client;
 

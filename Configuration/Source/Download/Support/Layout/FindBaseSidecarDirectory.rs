@@ -145,5 +145,7 @@ pub(in super::super::super) fn Fn(StartDir:&Path) -> Option<PathBuf> {
 	}
 }
 
-use std::fs;
-use std::path::{Path, PathBuf};
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};

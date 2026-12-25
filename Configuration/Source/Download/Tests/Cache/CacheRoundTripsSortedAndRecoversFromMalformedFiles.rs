@@ -22,8 +22,7 @@ fn Fn() {
 
 	Cache.Save(&CachePath).expect("the cache is saved");
 
-	let Text =
-		std::fs::read_to_string(&CachePath).expect("the cache is read");
+	let Text = std::fs::read_to_string(&CachePath).expect("the cache is read");
 
 	assert!(
 		Text.find("aarch64-apple-darwin/NODE/24").expect("first key")
@@ -41,10 +40,7 @@ fn Fn() {
 	let Loaded = DownloadCache::Struct::Load(&CachePath);
 
 	assert_eq!(
-		Loaded
-			.Entries
-			.get("aarch64-apple-darwin/NODE/24")
-			.map(String::as_str),
+		Loaded.Entries.get("aarch64-apple-darwin/NODE/24").map(String::as_str),
 		Some("v24.1.0")
 	);
 
@@ -56,8 +52,7 @@ fn Fn() {
 		Some("v22.3.1")
 	);
 
-	std::fs::write(&CachePath, b"{ not json")
-		.expect("bad cache is written");
+	std::fs::write(&CachePath, b"{ not json").expect("bad cache is written");
 
 	assert!(DownloadCache::Struct::Load(&CachePath).Entries.is_empty());
 }

@@ -11,7 +11,11 @@
 
 /// Candidate file names for `Name`: the bare name first, then each suffix,
 /// with no candidate repeated.
-pub(in super::super::super) fn Fn(Name:&str, Suffixes:&[String]) -> Vec<String> {
+pub(in super::super::super) fn Fn(
+	Name:&str,
+
+	Suffixes:&[String],
+) -> Vec<String> {
 	let mut Out:Vec<String> = vec![Name.to_string()];
 
 	for Each in Suffixes {

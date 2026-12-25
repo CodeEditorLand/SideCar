@@ -18,8 +18,7 @@
 //! - `MUST` verify each download against the sibling `SHASUMS256.txt` when that
 //!   file is published beside it (Node.js dist): a missing entry or a digest
 //!   mismatch is an error, and a mismatched file is removed; a host without a
-//!   `SHASUMS256.txt` skips verification with a warning
-//!   (`VerifyChecksum::Fn`).
+//!   `SHASUMS256.txt` skips verification with a warning (`VerifyChecksum::Fn`).
 //! - Refuses any failed, cancelled or panicked task with one aggregate `anyhow`
 //!   error naming the failing count (mechanism: `Result` from `Fn`).
 //! - Refuses a missing extracted folder and an unresolvable major version (the
@@ -119,8 +118,7 @@ pub async fn Fn() -> Result<()> {
 	info!("Starting Universal Sidecar vendoring process...");
 
 	// --- Setup ---
-	let BaseSidecarDirectory =
-		Support::Layout::GetBaseSidecarDirectory::Fn()?;
+	let BaseSidecarDirectory = Support::Layout::GetBaseSidecarDirectory::Fn()?;
 
 	// Manage the .gitattributes file for Git LFS.
 	Support::Layout::UpdateGitattributes::Fn(&BaseSidecarDirectory)?;
@@ -174,7 +172,8 @@ pub async fn Fn() -> Result<()> {
 	let SidecarsToFetch = Support::Layout::GetSidecarsToFetch::Fn();
 
 	// Fetch Node versions once to be used by all tasks.
-	let NodeVersions = Support::Network::FetchNodeVersions::Fn(&HTTPClient).await?;
+	let NodeVersions =
+		Support::Network::FetchNodeVersions::Fn(&HTTPClient).await?;
 
 	let mut TasksToRun = Vec::new();
 
@@ -197,22 +196,23 @@ pub async fn Fn() -> Result<()> {
 
 				// --- Sidecar-Specific Download Logic ---
 				if SidecarName == "NODE" {
-					let FullVersion = match Support::Network::ResolveLatestPatchVersion::Fn(
-						MajorVersion,
-						&NodeVersions,
-					) {
-						Some(Version) => Version,
+					let FullVersion =
+						match Support::Network::ResolveLatestPatchVersion::Fn(
+							MajorVersion,
+							&NodeVersions,
+						) {
+							Some(Version) => Version,
 
-						None => {
-							warn!(
-								"      Could not resolve a specific version \
+							None => {
+								warn!(
+									"      Could not resolve a specific version \
 								 for Node.js v{}. Skipping.",
-								MajorVersion
-							);
+									MajorVersion
+								);
 
-							continue;
-						},
-					};
+								continue;
+							},
+						};
 
 					// Check cache to see if we need to download/update.
 					let CacheKey = format!(
@@ -334,7 +334,8 @@ pub async fn Fn() -> Result<()> {
 				let Cache = Arc::clone(&Cache);
 
 				tokio::spawn(async move {
-					Support::Tasks::ProcessDownloadTask::Fn(Task, Client, Cache).await
+					Support::Tasks::ProcessDownloadTask::Fn(Task, Client, Cache)
+						.await
 				})
 			})
 			.buffer_unordered(NumberOfConcurrentJobs)

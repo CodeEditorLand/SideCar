@@ -8,11 +8,8 @@ fn Fn() {
 	std::fs::create_dir_all(Crate.path().join("Configuration/Source"))
 		.expect("the source directory exists");
 
-	std::fs::write(
-		Crate.path().join("Configuration/Source/Library.rs"),
-		b"",
-	)
-	.expect("Library.rs is written");
+	std::fs::write(Crate.path().join("Configuration/Source/Library.rs"), b"")
+		.expect("Library.rs is written");
 
 	let Deep = Crate.path().join("Target/debug");
 
@@ -26,10 +23,8 @@ fn Fn() {
 	// Layout B: Cargo.toml names SideCar beside Configuration/Source.
 	let ManifestCrate = tempfile::tempdir().expect("a temporary directory");
 
-	std::fs::create_dir_all(
-		ManifestCrate.path().join("Configuration/Source"),
-	)
-	.expect("the source directory exists");
+	std::fs::create_dir_all(ManifestCrate.path().join("Configuration/Source"))
+		.expect("the source directory exists");
 
 	std::fs::write(
 		ManifestCrate.path().join("Cargo.toml"),

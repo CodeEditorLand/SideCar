@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `ArchiveType`, `DownloadCache`, `DownloadTask`,
-//!   `ExtractArchive` and `ProcessDownloadTask`; each child owns one task
-//!   concern.
+//! - Declares `ArchiveType`, `DownloadCache`, `DownloadTask`, `ExtractArchive`
+//!   and `ProcessDownloadTask`; each child owns one task concern.
 //!
 //! ## Limits
 //!

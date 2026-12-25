@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Client>, <URL>, <DestinationPath>) -> Result<()>`: fetches the
-//!   sibling `SHASUMS256.txt`, parses the entry for the archive and compares
-//!   it with `Sha256File::Fn`; a missing entry or mismatch is an error and a
+//!   sibling `SHASUMS256.txt`, parses the entry for the archive and compares it
+//!   with `Sha256File::Fn`; a missing entry or mismatch is an error and a
 //!   mismatched file is removed.
 //!
 //! ## Limits

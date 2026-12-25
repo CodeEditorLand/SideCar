@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Node`, `ResolveNode`, `SelectVendored`, `Triple`, `Vendored`
-//!   and `VersionKey`; each child owns one binary concern.
+//! - Declares `Node`, `ResolveNode`, `SelectVendored`, `Triple`, `Vendored` and
+//!   `VersionKey`; each child owns one binary concern.
 //!
 //! ## Limits
 //!

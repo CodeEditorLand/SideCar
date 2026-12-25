@@ -37,7 +37,6 @@ pub(in super::super::super) fn Fn(Path:&Path) -> Result<String> {
 	Ok(Digest.iter().map(|Byte| format!("{:02x}", Byte)).collect::<String>())
 }
 
-use std::fs::File;
-use std::path::Path;
+use std::{fs::File, path::Path};
 
 use anyhow::{Context, Result};

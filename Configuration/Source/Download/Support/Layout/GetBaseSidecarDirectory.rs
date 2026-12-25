@@ -35,8 +35,7 @@ pub(in super::super::super) fn Fn() -> Result<PathBuf> {
 	})
 }
 
-use std::env;
-use std::path::PathBuf;
+use std::{env, path::PathBuf};
 
 use anyhow::{Context, Result, anyhow};
 

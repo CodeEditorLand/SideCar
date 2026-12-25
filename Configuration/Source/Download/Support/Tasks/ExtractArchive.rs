@@ -42,8 +42,7 @@ pub(in super::super::super) fn Fn(
 	Ok(())
 }
 
-use std::fs::File;
-use std::path::Path;
+use std::{fs::File, path::Path};
 
 use anyhow::Result;
 use log::info;
