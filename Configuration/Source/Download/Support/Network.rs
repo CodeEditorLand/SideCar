@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares `DownloadFile`, `FetchNodeVersions`, `NodeVersionInfo`,
-//!   `ParseChecksum`, `ResolveLatestPatchVersion`, `Sha256File` and
+//!   `ParseChecksum`, `ResolveLatestPatchVersion`, `SHA256File` and
 //!   `VerifyChecksum`; each child owns one network concern.
 //!
 //! ## Limits
@@ -20,6 +20,6 @@ pub(in super::super) mod ParseChecksum;
 
 pub(in super::super) mod ResolveLatestPatchVersion;
 
-pub(in super::super) mod Sha256File;
+pub(in super::super) mod SHA256File;
 
 pub(in super::super) mod VerifyChecksum;

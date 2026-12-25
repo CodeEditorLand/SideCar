@@ -1,4 +1,4 @@
-//! # Runtime::ServeCliParsesTreeAndPortFlags: the SideCarServe parser reads Tree, Node and Port
+//! # Runtime::ServeCLIParsesTreeAndPortFlags: the SideCarServe parser reads Tree, Node and Port
 
 #[test]
 fn Fn() {

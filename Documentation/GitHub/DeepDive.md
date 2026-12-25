@@ -119,7 +119,7 @@ graph TB
 | `Configuration/Source/Download/Support/Network/ResolveLatestPatchVersion.rs` | First index entry starting `v<Major>.`                                                                                         |
 | `Configuration/Source/Download/Support/Network/DownloadFile.rs`              | Stream to disk, check `Content-Length`, verify the checksum                                                                    |
 | `Configuration/Source/Download/Support/Network/VerifyChecksum.rs`            | Compare against the sibling `SHASUMS256.txt`; remove a mismatched file                                                         |
-| `Configuration/Source/Download/Support/Network/Sha256File.rs`                | Lower-case hex SHA-256 in `64 KiB` chunks                                                                                      |
+| `Configuration/Source/Download/Support/Network/SHA256File.rs`                | Lower-case hex SHA-256 in `64 KiB` chunks                                                                                      |
 | `Configuration/Source/Download/Support/Network/ParseChecksum.rs`             | Find the digest for one archive name                                                                                           |
 | `Configuration/Source/Download/Support/Tasks/ProcessDownloadTask.rs`         | Download, extract, install, and record the cache                                                                               |
 | `Configuration/Source/Download/Support/Tasks/ExtractArchive.rs`              | Full ZIP or tar.gz extraction                                                                                                  |

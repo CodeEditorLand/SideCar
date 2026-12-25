@@ -1,4 +1,4 @@
-//! # Download::Support::Network::Sha256File: hash a file with SHA-256
+//! # Download::Support::Network::SHA256File: hash a file with SHA-256
 //!
 //! ## Contract
 //!

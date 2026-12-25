@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<Client>, <URL>, <DestinationPath>) -> Result<()>`: fetches the
 //!   sibling `SHASUMS256.txt`, parses the entry for the archive and compares it
-//!   with `Sha256File::Fn`; a missing entry or mismatch is an error and a
+//!   with `SHA256File::Fn`; a missing entry or mismatch is an error and a
 //!   mismatched file is removed.
 //!
 //! ## Limits
@@ -60,7 +60,7 @@ pub(in super::super::super) async fn Fn(
 		anyhow!("No checksum entry for {} in {}", FileName, ShasumsURL)
 	})?;
 
-	let Actual = Sha256File::Fn(DestinationPath)?;
+	let Actual = SHA256File::Fn(DestinationPath)?;
 
 	if Actual != Expected {
 		let _ = std::fs::remove_file(DestinationPath);
@@ -84,4 +84,4 @@ use anyhow::{Context, Result, anyhow};
 use log::{info, warn};
 use reqwest::Client;
 
-use super::{ParseChecksum, Sha256File};
+use super::{ParseChecksum, SHA256File};

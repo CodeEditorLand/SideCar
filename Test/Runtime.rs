@@ -29,8 +29,8 @@
 #[path = "Runtime/BinariesReportTheManifestVersion.rs"]
 mod BinariesReportTheManifestVersion;
 
-#[path = "Runtime/DownloadCliParsesBareAndVendorVerb.rs"]
-mod DownloadCliParsesBareAndVendorVerb;
+#[path = "Runtime/DownloadCLIParsesBareAndVendorVerb.rs"]
+mod DownloadCLIParsesBareAndVendorVerb;
 
 #[path = "Runtime/ServeBinaryLaunchesNodeWithServeArgsAndPropagatesExit.rs"]
 mod ServeBinaryLaunchesNodeWithServeArgsAndPropagatesExit;
@@ -38,11 +38,11 @@ mod ServeBinaryLaunchesNodeWithServeArgsAndPropagatesExit;
 #[path = "Runtime/ServeBinaryRefusesNonFileNodeAndMissingServeJs.rs"]
 mod ServeBinaryRefusesNonFileNodeAndMissingServeJs;
 
-#[path = "Runtime/ServeCliParsesTreeAndPortFlags.rs"]
-mod ServeCliParsesTreeAndPortFlags;
+#[path = "Runtime/ServeCLIParsesTreeAndPortFlags.rs"]
+mod ServeCLIParsesTreeAndPortFlags;
 
 #[path = "Runtime/ServeRunRefusesATreeWithoutServeJs.rs"]
 mod ServeRunRefusesATreeWithoutServeJs;
 
-#[path = "Runtime/SidecarCliParsesBareVendorAndVersionIdentity.rs"]
-mod SidecarCliParsesBareVendorAndVersionIdentity;
+#[path = "Runtime/SidecarCLIParsesBareVendorAndVersionIdentity.rs"]
+mod SidecarCLIParsesBareVendorAndVersionIdentity;

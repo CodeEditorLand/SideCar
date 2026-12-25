@@ -7,7 +7,7 @@
 //!   `ResolveLatestPatchVersionPicksTheMajor`.
 //! - `Cache`: `CacheRoundTripsSortedAndRecoversFromMalformedFiles`.
 //! - `Integrity`: `ParseChecksumSelectsTheNamedFileCaseInsensitively` and
-//!   `Sha256FileHashesKnownBytes`.
+//!   `SHA256FileHashesKnownBytes`.
 //! - `Layout`: `FindBaseSidecarDirectoryRecognizesCrateAndWorkspaceLayouts`.
 //! - `Gitattributes`: `UpdateGitattributesCreatesAndIsIdempotent` and
 //!   `UpdateGitattributesAppendsOnlyTheMissingRules`.

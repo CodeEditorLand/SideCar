@@ -1,4 +1,4 @@
-//! # Runtime::SidecarCliParsesBareVendorAndVersionIdentity: the SideCar parser and version identity
+//! # Runtime::SidecarCLIParsesBareVendorAndVersionIdentity: the SideCar parser and version identity
 
 #[test]
 fn Fn() {

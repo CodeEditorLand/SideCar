@@ -1,4 +1,4 @@
-//! # Runtime::DownloadCliParsesBareAndVendorVerb: the Download parser accepts bare and Vendor only
+//! # Runtime::DownloadCLIParsesBareAndVendorVerb: the Download parser accepts bare and Vendor only
 
 #[test]
 fn Fn() {

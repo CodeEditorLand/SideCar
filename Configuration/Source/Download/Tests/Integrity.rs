@@ -4,4 +4,4 @@
 mod ParseChecksumSelectsTheNamedFileCaseInsensitively;
 
 /// The file hash matches the known digest.
-mod Sha256FileHashesKnownBytes;
+mod SHA256FileHashesKnownBytes;

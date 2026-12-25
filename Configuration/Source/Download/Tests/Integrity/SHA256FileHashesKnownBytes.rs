@@ -1,4 +1,4 @@
-//! # Download::Tests::Integrity::Sha256FileHashesKnownBytes: the file hash matches the known digest
+//! # Download::Tests::Integrity::SHA256FileHashesKnownBytes: the file hash matches the known digest
 
 #[test]
 fn Fn() {
@@ -9,11 +9,11 @@ fn Fn() {
 	std::fs::write(&Path, b"abc").expect("the file is written");
 
 	assert_eq!(
-		Sha256File::Fn(&Path).expect("the file is hashed"),
+		SHA256File::Fn(&Path).expect("the file is hashed"),
 		"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 	);
 
-	assert!(Sha256File::Fn(&Dir.path().join("missing")).is_err());
+	assert!(SHA256File::Fn(&Dir.path().join("missing")).is_err());
 }
 
-use super::super::super::Support::Network::Sha256File;
+use super::super::super::Support::Network::SHA256File;
