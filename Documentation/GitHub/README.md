@@ -1,9 +1,9 @@
-# SideCar - Vendored Node.js Runtime Element
+# [SideCar][SideCar] 🚃 - Vendored Node.js Runtime Element
 
-`SideCar` vendors the official `Node.js` distributions for each target triple
+[`SideCar`][SideCar] 🚃 vendors the official `Node.js` distributions for each target triple
 and major version, keeps the download cache and Git LFS rules, and launches
-`Rest`'s server tree with the resolved runtime. It ships the `Download`,
-`SideCar`, and `SideCarServe` binaries over one shared `Rust` pipeline.
+[`Rest`][Rest] ⛱️'s server tree with the resolved runtime. It ships the `Download`,
+[`SideCar`][SideCar] 🚃, and `SideCarServe` binaries over one shared `Rust` pipeline.
 
 ---
 
@@ -24,10 +24,10 @@ and major version, keeps the download cache and Git LFS rules, and launches
 - **Deterministic layout.** Every runtime lives at `<triple>/NODE/<major>/` as
   the full official distribution. A consumer looks up a path; it does not detect
   the platform at runtime.
-- **Platform and major matrices.** `SideCar` covers five target triples
+- **Platform and major matrices.** [`SideCar`][SideCar] 🚃 covers five target triples
   (`x86_64` and `aarch64` across `macOS`, `Linux`, and `Windows`) and `Node.js`
   majors `16` through `24`.
-- **One vendoring pipeline.** `Download` and the default `SideCar` binary run
+- **One vendoring pipeline.** `Download` and the default [`SideCar`][SideCar] 🚃 binary run
   `Download::Fn`: resolve the latest patch per major from the `nodejs.org`
   index, skip entries already at the resolved version in `Cache.json`, download
   concurrently, verify against `SHASUMS256.txt`, extract, install, and update
@@ -40,8 +40,8 @@ and major version, keeps the download cache and Git LFS rules, and launches
   and `SideCarProcess`, requires `clock` and `filesystem`, and provides
   `node-runtime` to the Land graph.
 
-`SideCar` is a separate Element from the sidecar processes `Mountain`
-orchestrates (`Cocoon`, `Air`). `SideCar` supplies the `Node.js` runtime those
+[`SideCar`][SideCar] 🚃 is a separate Element from the sidecar processes [`Mountain`][Mountain] ⛰️
+orchestrates ([`Cocoon`][Cocoon] 🦋, [`Air`][Air] 🪁). [`SideCar`][SideCar] 🚃 supplies the `Node.js` runtime those
 processes run on; it is not itself an extension-host or daemon process.
 
 ---
@@ -51,11 +51,11 @@ processes run on; it is not itself an extension-host or daemon process.
 | Attribute        | Value                                                                                                                                                                            |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Language         | `Rust` (edition 2024)                                                                                                                                                            |
-| Crate type       | Library + three binaries (`Download`, `SideCar`, `SideCarServe`)                                                                                                                 |
-| Default binary   | `SideCar` (`Vendor` verb; bare invocation runs `Vendor`)                                                                                                                         |
-| Workspace crates | `Common`, `Composite`, `Compositional`, `Hosted`, `Lexeme`                                                                                                                       |
+| Crate type       | Library + three binaries (`Download`, [`SideCar`][SideCar] 🚃, `SideCarServe`)                                                                                                                 |
+| Default binary   | [`SideCar`][SideCar] 🚃 (`Vendor` verb; bare invocation runs `Vendor`)                                                                                                                         |
+| Workspace crates | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Hosted`, `Lexeme`                                                                                                                       |
 | External crates  | `anyhow`, `bbtree`, `clap`, `colored`, `env_logger`, `flate2`, `futures`, `log`, `num_cpus`, `reqwest`, `serde`, `serde_json`, `sha2`, `tar`, `tempfile`, `tokio`, `toml`, `zip` |
-| Consumers        | `Mountain` / `Maintain` build pipeline, `Rest` server tree via `SideCarServe`, `Cocoon` runtime                                                                                  |
+| Consumers        | [`Mountain`][Mountain] ⛰️ / [`Maintain`][Maintain] 💪🏻 build pipeline, [`Rest`][Rest] ⛱️ server tree via `SideCarServe`, [`Cocoon`][Cocoon] 🦋 runtime                                                                                  |
 | Storage          | `Cache.json`, `.gitattributes`, `Temporary/`, `<triple>/NODE/<major>/`                                                                                                           |
 | Build            | Land build pipeline (`Maintain Build --Variant <name>`); the crate also builds with `cargo build --release`                                                                      |
 
@@ -64,7 +64,7 @@ processes run on; it is not itself an extension-host or daemon process.
 | Entry Point                           | Purpose                                                                                      |
 | ------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `Download` binary                     | `Vendor` (default when bare) runs `Download::Fn`                                             |
-| `SideCar` binary                      | `Vendor` (default when bare) runs `Download::Fn`                                             |
+| [`SideCar`][SideCar] 🚃 binary                      | `Vendor` (default when bare) runs `Download::Fn`                                             |
 | `SideCarServe` binary                 | `Serve --Tree --Node --Port` resolves the runtime and tree, runs `serve.js`, propagates exit |
 | `LibrarySideCar::Download::Fn`        | The vendoring pipeline: index, cache, downloads, verification, extraction, install           |
 | `LibrarySideCar::CLI::Serve::Run::Fn` | The launcher dispatcher                                                                      |
@@ -77,13 +77,13 @@ processes run on; it is not itself an extension-host or daemon process.
 | Path                                                      | Role                                                                  |
 | --------------------------------------------------------- | --------------------------------------------------------------------- |
 | `Configuration/Source/Library.rs`                         | Crate root; declares `Assembly`, `Boundary`, `CLI`, `Download`        |
-| `Configuration/Source/Main.rs`                            | `SideCar` binary entry                                                |
+| `Configuration/Source/Main.rs`                            | [`SideCar`][SideCar] 🚃 binary entry                                                |
 | `Configuration/Source/Bin/Download.rs`                    | `Download` binary entry                                               |
 | `Configuration/Source/Serve.rs`                           | `SideCarServe` binary entry                                           |
 | `Configuration/Source/CLI.rs`                             | Parser trees and dispatch declarations                                |
-| `Configuration/Source/CLI/Root.rs`                        | `SideCar` clap root                                                   |
+| `Configuration/Source/CLI/Root.rs`                        | [`SideCar`][SideCar] 🚃 clap root                                                   |
 | `Configuration/Source/CLI/Verb.rs`                        | `Vendor` verb                                                         |
-| `Configuration/Source/CLI/Run.rs`                         | `SideCar` dispatcher                                                  |
+| `Configuration/Source/CLI/Run.rs`                         | [`SideCar`][SideCar] 🚃 dispatcher                                                  |
 | `Configuration/Source/CLI/Version.rs`                     | Build identity                                                        |
 | `Configuration/Source/CLI/Download/`                      | `Download` parser tree (`Root`, `Verb`, `Run`)                        |
 | `Configuration/Source/CLI/Serve/`                         | `SideCarServe` parser tree (`Root`, `Verb`, `Run`)                    |
@@ -114,10 +114,10 @@ processes run on; it is not itself an extension-host or daemon process.
 
 ## Boundaries 🚧
 
-- **Not a sidecar process.** `SideCar` is not `Cocoon` or `Air`; it supplies the
+- **Not a sidecar process.** [`SideCar`][SideCar] 🚃 is not [`Cocoon`][Cocoon] 🦋 or [`Air`][Air] 🪁; it supplies the
   `Node.js` runtime those processes run on and does not orchestrate them.
-- **Not a runtime service.** `Download` and `SideCar` vendor; `SideCarServe`
-  launches `serve.js` and exits with the child's status. `SideCar` has no
+- **Not a runtime service.** `Download` and [`SideCar`][SideCar] 🚃 vendor; `SideCarServe`
+  launches `serve.js` and exits with the child's status. [`SideCar`][SideCar] 🚃 has no
   long-running process of its own.
 - **Checksum verification.** Downloads are verified against the sibling
   `SHASUMS256.txt` when the host publishes it. A missing entry or a digest
@@ -129,16 +129,16 @@ processes run on; it is not itself an extension-host or daemon process.
 - **Filesystem writes.** The vendoring pipeline writes `Cache.json`,
   `.gitattributes`, `Temporary/`, and `<triple>/NODE/<major>/`. It makes no
   other filesystem writes.
-- **No DNS.** `Mist` is a separate Element; `SideCar` does not depend on `Mist`
+- **No DNS.** [`Mist`][Mist] 🌫️ is a separate Element; [`SideCar`][SideCar] 🚃 does not depend on [`Mist`][Mist] 🌫️
   and does not configure DNS.
 - **Build-time staging.** `Maintain Build` reads `NODE_VERSION`, detects the
   host target triple, and copies the host binary from this Element's
-  `<triple>/NODE/<version>/` tree into Mountain's Binary staging directory. A
+  `<triple>/NODE/<version>/` tree into [Mountain][Mountain] ⛰️'s Binary staging directory. A
   missing binary refuses the build.
 - **Telemetry.** `Download::Fn` initializes telemetry once with `Tier::SideCar`.
   Telemetry is OTLP-only and dev-opt-in; capture is a no-op in release or when
   capture is off.
-- **No generated trees.** `SideCar` has no generated source tree. `Target/` is
+- **No generated trees.** [`SideCar`][SideCar] 🚃 has no generated source tree. `Target/` is
   Cargo build output and `Documentation/Rust/doc` is generated Cargo
   documentation.
 
@@ -164,12 +164,12 @@ processes run on; it is not itself an extension-host or daemon process.
 
 | Element      | Relationship                                                                                                |
 | ------------ | ----------------------------------------------------------------------------------------------------------- |
-| **Mountain** | `Maintain Build` stages the selected `Node.js` binary into Mountain's Binary staging directory for bundling |
-| **Maintain** | Build driver that reads `NODE_VERSION`, detects the target triple, and stages the sidecar binary            |
-| **Rest**     | `SideCarServe` launches the `serve.js` tree that `Rest` produced                                            |
-| **Cocoon**   | `Mountain` spawns `Cocoon` on the vendored `Node.js` binary                                                 |
-| **Water**    | Provisions a patched `Node.js` for a live harness; `SideCar` holds the unpatched vendored set               |
-| **Mist**     | Separate Element; DNS isolation and local WebSocket transport; not a dependency of `SideCar`                |
+| [**Mountain**][Mountain] ⛰️ | `Maintain Build` stages the selected `Node.js` binary into [Mountain][Mountain]'s Binary staging directory for bundling |
+| [**Maintain**][Maintain] 💪🏻 | Build driver that reads `NODE_VERSION`, detects the target triple, and stages the sidecar binary            |
+| [**Rest**][Rest] ⛱️     | `SideCarServe` launches the `serve.js` tree that [`Rest`][Rest] produced                                            |
+| [**Cocoon**][Cocoon] 🦋   | [`Mountain`][Mountain] ⛰️ spawns [`Cocoon`][Cocoon] on the vendored `Node.js` binary                                                 |
+| [**Water**][Water] 💧    | Provisions a patched `Node.js` for a live harness; [`SideCar`][SideCar] 🚃 holds the unpatched vendored set               |
+| [**Mist**][Mist] 🌫️     | Separate Element; DNS isolation and local WebSocket transport; not a dependency of [`SideCar`][SideCar] 🚃                |
 
 ---
 
@@ -186,7 +186,7 @@ processes run on; it is not itself an extension-host or daemon process.
 > [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
 
 **Shim Modules:** No shim-specific modules - events routed through
-`Wind`/`Mountain`/`Cocoon`.
+[`Wind`][Wind] 🍃/[`Mountain`][Mountain] ⛰️/[`Cocoon`][Cocoon] 🦋.
 
 ---
 
@@ -194,3 +194,27 @@ processes run on; it is not itself an extension-host or daemon process.
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/SideCar) |
 [Report an Issue](https://github.com/CodeEditorLand/SideCar/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

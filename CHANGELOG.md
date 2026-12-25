@@ -1,14 +1,14 @@
-# Changelog - SideCar
+# Changelog - [SideCar][SideCar] 🚃
 
-SideCar is our Node.js sidecar runtime - the Rust crate that downloads the right
+[SideCar][SideCar] 🚃 is our Node.js sidecar runtime - the Rust crate that downloads the right
 Node binary for the host platform and spawns it with the DNS-isolation knobs
-Mist needs. This file records what we built in our voice, version by version.
+[Mist][Mist] 🌫️ needs. This file records what we built in our voice, version by version.
 Format adapted from [Keep a Changelog](https://keepachangelog.com/).
 
 ## [v2.1] - Full Workbench Lift (April 2026)
 
-We brought SideCar up alongside the rest of the v2.1 release - DNS knob
-integration with Mist, README/CHANGELOG expansion, and PascalCase/import-path
+We brought [SideCar][SideCar] 🚃 up alongside the rest of the v2.1 release - DNS knob
+integration with [Mist][Mist] 🌫️, README/CHANGELOG expansion, and PascalCase/import-path
 cleanups.
 
 ### Added
@@ -32,36 +32,60 @@ cleanups.
 
 ### Fixed
 
-- **Mist crate import-path casing** corrected (`ee84a1a`, 2026-04-18). Followed
-  Mist's `mist` → `Mist` rename.
+- **[Mist][Mist] 🌫️ crate import-path casing** corrected (`ee84a1a`, 2026-04-18). Followed
+  [Mist][Mist] 🌫️'s `mist` → [`Mist`][Mist] 🌫️ rename.
 
-## [v2.0] - Editor Launch (Q1 2026: SideCar Born)
+## [v2.0] - Editor Launch (Q1 2026: [SideCar][SideCar] 🚃 Born)
 
-The pivotal cycle. SideCar was created as a brand-new element on **2026-03-24**
+The pivotal cycle. [SideCar][SideCar] 🚃 was created as a brand-new element on **2026-03-24**
 to centralise the Node.js download/spawn logic that previously lived inline in
-Mountain.
+[Mountain][Mountain] ⛰️.
 
 ### Added
 
 - **Initial scaffold** with two binaries (`48f7bdb`, 2026-03-24):
     - **`Download.rs`** - downloads the platform-specific Node binary on first
       run.
-    - **`SideCar` binary** (`main.rs` + `Spawn.rs` + `Library.rs`) - spawns Node
-      child processes with the DNS override that Mist's isolation depends on.
+    - **[`SideCar`][SideCar] 🚃 binary** (`main.rs` + `Spawn.rs` + `Library.rs`) - spawns Node
+      child processes with the DNS override that [Mist][Mist] 🌫️'s isolation depends on.
 - **Cargo manifest** with the dependency set the sidecar surface needs: `tokio`,
   `reqwest`, `tauri-build`, `tar`, `flate2`, `zip` for the platform binary
   unpacking, plus `serde`, `colored`, `anyhow` for the tooling layer.
 
 ### Changed
 
-- **Reset SideCar** to remove git LFS tracking and the NODE binaries from
+- **Reset [SideCar][SideCar] 🚃** to remove git LFS tracking and the NODE binaries from
   version control (`48f7bdb`, 2026-03-24). Node binaries are now downloaded
   locally by developers; `.gitignore` excludes the NODE content and
   `.gitattributes` is gone.
 
 ## [v0.0] - Project Inception (March 2026)
 
-SideCar didn't exist before March 2026 - the Node.js download/spawn work used to
-live inline in Mountain. We extracted it into its own element so the
-DNS-isolation handshake with Mist could be a clean, testable concern instead of
-a buried branch in Mountain's spawn path.
+[SideCar][SideCar] 🚃 didn't exist before March 2026 - the Node.js download/spawn work used to
+live inline in [Mountain][Mountain] ⛰️. We extracted it into its own element so the
+DNS-isolation handshake with [Mist][Mist] 🌫️ could be a clean, testable concern instead of
+a buried branch in [Mountain][Mountain] ⛰️'s spawn path.
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker
