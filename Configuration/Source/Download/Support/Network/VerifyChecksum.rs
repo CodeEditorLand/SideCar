@@ -9,14 +9,18 @@
 //!
 //! ## Limits
 //!
-//! - A host with no `SHASUMS256.txt` skips verification with a warning.
+//! - Only a `404 Not Found` response for the sibling `SHASUMS256.txt` is
+//!   treated as "this host publishes no checksums" and skips verification with
+//!   a warning. A network failure or any other non-success status refuses the
+//!   download instead of silently accepting an unverified file.
 
 /// Verifies a downloaded file against the SHA-256 listed in the sibling
 /// `SHASUMS256.txt` published beside it.
 ///
-/// Returns `Ok(())` without verifying when the sibling file is not available
-/// (a host that publishes no checksums); refuses a missing entry or a digest
-/// mismatch, removing the mismatched file first.
+/// Returns `Ok(())` without verifying only when the sibling file is absent
+/// with `404 Not Found` (a host that publishes no checksums); refuses a
+/// checksum-list fetch failure, any other non-success status, a missing entry
+/// or a digest mismatch, removing the mismatched file first.
 pub(in super::super::super) async fn Fn(
 	Client:&Client,
 
@@ -34,24 +38,36 @@ pub(in super::super::super) async fn Fn(
 		Ok(Response) => Response,
 
 		Err(Error) => {
-			warn!(
-				"      Checksum list {} unavailable ({}); skipping \
-				 verification.",
-				ShasumsURL, Error
-			);
-
-			return Ok(());
+			return Err(Error).with_context(|| {
+				format!(
+					"Failed to fetch checksum list {}; refusing to install \
+					 an unverified download of {}",
+					ShasumsURL, FileName
+				)
+			});
 		},
 	};
 
 	if !Response.status().is_success() {
-		warn!(
-			"      Checksum list {} returned {}; skipping verification.",
-			ShasumsURL,
-			Response.status()
-		);
+		let Status = Response.status();
 
-		return Ok(());
+		if ShouldSkipVerification(Status) {
+			warn!(
+				"      Checksum list {} is not published (404); skipping \
+				 verification.",
+				ShasumsURL
+			);
+
+			return Ok(());
+		}
+
+		return Err(anyhow!(
+			"Checksum list {} returned {}; refusing to install an \
+			 unverified download of {}",
+			ShasumsURL,
+			Status,
+			FileName
+		));
 	}
 
 	let Text = Response.text().await.context("Failed to read checksum list")?;
@@ -85,3 +101,33 @@ use log::{info, warn};
 use reqwest::Client;
 
 use super::{ParseChecksum, SHA256File};
+
+/// Only an absent checksum list (`404 Not Found`) means the host publishes no
+/// checksums; every other non-success status must refuse the download.
+fn ShouldSkipVerification(Status:reqwest::StatusCode) -> bool {
+	Status == reqwest::StatusCode::NOT_FOUND
+}
+
+#[cfg(test)]
+mod Test {
+	use super::ShouldSkipVerification;
+
+	#[test]
+	fn only_not_found_skips_verification() {
+		assert!(ShouldSkipVerification(reqwest::StatusCode::NOT_FOUND));
+
+		for Status in [
+			reqwest::StatusCode::INTERNAL_SERVER_ERROR,
+			reqwest::StatusCode::BAD_GATEWAY,
+			reqwest::StatusCode::SERVICE_UNAVAILABLE,
+			reqwest::StatusCode::FORBIDDEN,
+			reqwest::StatusCode::UNAUTHORIZED,
+		] {
+			assert!(
+				!ShouldSkipVerification(Status),
+				"{} must refuse the download",
+				Status
+			);
+		}
+	}
+}

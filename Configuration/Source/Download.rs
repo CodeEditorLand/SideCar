@@ -17,8 +17,10 @@
 //!   (mechanism: byte-count check in `DownloadFile::Fn`).
 //! - `MUST` verify each download against the sibling `SHASUMS256.txt` when that
 //!   file is published beside it (Node.js dist): a missing entry or a digest
-//!   mismatch is an error, and a mismatched file is removed; a host without a
-//!   `SHASUMS256.txt` skips verification with a warning (`VerifyChecksum::Fn`).
+//!   mismatch is an error, and a mismatched file is removed; only a `404` for a
+//!   host without a `SHASUMS256.txt` skips verification with a warning, and any
+//!   other checksum-list fetch or status failure refuses the download
+//!   (`VerifyChecksum::Fn`).
 //! - Refuses any failed, cancelled or panicked task with one aggregate `anyhow`
 //!   error naming the failing count (mechanism: `Result` from `Fn`).
 //! - Refuses a missing extracted folder and an unresolvable major version (the
