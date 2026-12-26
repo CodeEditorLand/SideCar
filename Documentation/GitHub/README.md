@@ -53,11 +53,11 @@ it is not itself an extension-host or daemon process.
 | Attribute        | Value                                                                                                                                                                            |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Language         | `Rust` (edition 2024)                                                                                                                                                            |
-| Crate type       | Library + three binaries (`Download`, [`SideCar`][SideCar] 🚃, `SideCarServe`)                                                                                                   |
-| Default binary   | [`SideCar`][SideCar] 🚃 (`Vendor` verb; bare invocation runs `Vendor`)                                                                                                           |
-| Workspace crates | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Hosted`, `Lexeme`                                                                                                          |
+| Crate type       | Library + three binaries (`Download`, [`SideCar`][SideCar] 🚃, `SideCarServe`)                                                                                                    |
+| Default binary   | [`SideCar`][SideCar] 🚃 (`Vendor` verb; bare invocation runs `Vendor`)                                                                                                            |
+| Workspace crates | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Hosted`, `Lexeme`                                                                                                        |
 | External crates  | `anyhow`, `bbtree`, `clap`, `colored`, `env_logger`, `flate2`, `futures`, `log`, `num_cpus`, `reqwest`, `serde`, `serde_json`, `sha2`, `tar`, `tempfile`, `tokio`, `toml`, `zip` |
-| Consumers        | [`Mountain`][Mountain] ⛰️ / [`Maintain`][Maintain] 💪🏻 build pipeline, [`Rest`][Rest] ⛱️ server tree via `SideCarServe`, [`Cocoon`][Cocoon] 🦋 runtime                            |
+| Consumers        | [`Mountain`][Mountain] ⛰️ / [`Maintain`][Maintain] 💪🏻 build pipeline, [`Rest`][Rest] ⛱️ server tree via `SideCarServe`, [`Cocoon`][Cocoon] 🦋 runtime                             |
 | Storage          | `Cache.json`, `.gitattributes`, `Temporary/`, `<triple>/NODE/<major>/`                                                                                                           |
 | Build            | Land build pipeline (`Maintain Build --Variant <name>`); the crate also builds with `cargo build --release`                                                                      |
 
@@ -66,7 +66,7 @@ it is not itself an extension-host or daemon process.
 | Entry Point                           | Purpose                                                                                      |
 | ------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `Download` binary                     | `Vendor` (default when bare) runs `Download::Fn`                                             |
-| [`SideCar`][SideCar] 🚃 binary        | `Vendor` (default when bare) runs `Download::Fn`                                             |
+| [`SideCar`][SideCar] 🚃 binary         | `Vendor` (default when bare) runs `Download::Fn`                                             |
 | `SideCarServe` binary                 | `Serve --Tree --Node --Port` resolves the runtime and tree, runs `serve.js`, propagates exit |
 | `LibrarySideCar::Download::Fn`        | The vendoring pipeline: index, cache, downloads, verification, extraction, install           |
 | `LibrarySideCar::CLI::Serve::Run::Fn` | The launcher dispatcher                                                                      |
@@ -79,13 +79,13 @@ it is not itself an extension-host or daemon process.
 | Path                                                      | Role                                                                  |
 | --------------------------------------------------------- | --------------------------------------------------------------------- |
 | `Configuration/Source/Library.rs`                         | Crate root; declares `Assembly`, `Boundary`, `CLI`, `Download`        |
-| `Configuration/Source/Main.rs`                            | [`SideCar`][SideCar] 🚃 binary entry                                  |
+| `Configuration/Source/Main.rs`                            | [`SideCar`][SideCar] 🚃 binary entry                                   |
 | `Configuration/Source/Bin/Download.rs`                    | `Download` binary entry                                               |
 | `Configuration/Source/Serve.rs`                           | `SideCarServe` binary entry                                           |
 | `Configuration/Source/CLI.rs`                             | Parser trees and dispatch declarations                                |
-| `Configuration/Source/CLI/Root.rs`                        | [`SideCar`][SideCar] 🚃 clap root                                     |
+| `Configuration/Source/CLI/Root.rs`                        | [`SideCar`][SideCar] 🚃 clap root                                      |
 | `Configuration/Source/CLI/Verb.rs`                        | `Vendor` verb                                                         |
-| `Configuration/Source/CLI/Run.rs`                         | [`SideCar`][SideCar] 🚃 dispatcher                                    |
+| `Configuration/Source/CLI/Run.rs`                         | [`SideCar`][SideCar] 🚃 dispatcher                                     |
 | `Configuration/Source/CLI/Version.rs`                     | Build identity                                                        |
 | `Configuration/Source/CLI/Download/`                      | `Download` parser tree (`Root`, `Verb`, `Run`)                        |
 | `Configuration/Source/CLI/Serve/`                         | `SideCarServe` parser tree (`Root`, `Verb`, `Run`)                    |
@@ -170,15 +170,15 @@ it is not itself an extension-host or daemon process.
 | [**Mountain**][Mountain] ⛰️ | `Maintain Build` stages the selected `Node.js` binary into [Mountain][Mountain]'s Binary staging directory for bundling |
 | [**Maintain**][Maintain] 💪🏻 | Build driver that reads `NODE_VERSION`, detects the target triple, and stages the sidecar binary                        |
 | [**Rest**][Rest] ⛱️         | `SideCarServe` launches the `serve.js` tree that [`Rest`][Rest] produced                                                |
-| [**Cocoon**][Cocoon] 🦋     | [`Mountain`][Mountain] ⛰️ spawns [`Cocoon`][Cocoon] on the vendored `Node.js` binary                                    |
-| [**Water**][Water] 💧       | Provisions a patched `Node.js` for a live harness; [`SideCar`][SideCar] 🚃 holds the unpatched vendored set             |
-| [**Mist**][Mist] 🌫️         | Separate Element; DNS isolation and local WebSocket transport; not a dependency of [`SideCar`][SideCar] 🚃              |
+| [**Cocoon**][Cocoon] 🦋      | [`Mountain`][Mountain] ⛰️ spawns [`Cocoon`][Cocoon] on the vendored `Node.js` binary                                    |
+| [**Water**][Water] 💧        | Provisions a patched `Node.js` for a live harness; [`SideCar`][SideCar] 🚃 holds the unpatched vendored set              |
+| [**Mist**][Mist] 🌫️         | Separate Element; DNS isolation and local WebSocket transport; not a dependency of [`SideCar`][SideCar] 🚃               |
 
 ---
 
 ## Shim Compatibility 🛡️
 
-| 🟠 Low-Level Shim                              | 🔵 Coverage Shim                   |
+| 🟠 Low-Level Shim                               | 🔵 Coverage Shim                    |
 | ---------------------------------------------- | ---------------------------------- |
 | Tier: `TierShim=Own\|Preempt`                  | Tier: `TierShim=Proxy\|Replace`    |
 | Engine prototype hooks                         | Service routing + audit            |

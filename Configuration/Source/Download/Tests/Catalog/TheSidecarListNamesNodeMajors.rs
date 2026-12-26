@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Sidecars = GetSidecarsToFetch::Fn();
 
 	let Majors = Sidecars.get("NODE").expect("the NODE sidecar");

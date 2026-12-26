@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().expect("a temporary directory");
 
 	let Explicit = Dir.path().join("explicit-node");
@@ -19,10 +20,14 @@ fn Fn() {
 	assert_eq!(
 		ResolveNode::Fn(
 			Some(Explicit.clone()),
+
 			Some(Env.display().to_string()),
+
 			Some(Vendored.clone()),
+
 			Some(PathNode.clone())
 		),
+
 		Ok(Explicit.clone())
 	);
 
@@ -37,25 +42,34 @@ fn Fn() {
 	assert_eq!(
 		ResolveNode::Fn(
 			None,
+
 			Some(Missing.display().to_string()),
+
 			Some(Vendored.clone()),
+
 			Some(PathNode.clone())
 		),
+
 		Ok(Vendored.clone())
 	);
 
 	assert_eq!(
 		ResolveNode::Fn(
 			None,
+
 			None,
+
 			Some(Vendored.clone()),
+
 			Some(PathNode.clone())
 		),
+
 		Ok(Vendored)
 	);
 
 	assert_eq!(
 		ResolveNode::Fn(None, None, None, Some(PathNode.clone())),
+
 		Ok(PathNode)
 	);
 

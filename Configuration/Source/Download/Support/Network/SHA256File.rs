@@ -11,6 +11,7 @@
 
 /// Lower-case hex SHA-256 of the file at `Path`.
 pub(in super::super::super) fn Fn(Path:&Path) -> Result<String> {
+
 	let mut File = File::open(Path).with_context(|| {
 		format!("Failed to open {} for checksum verification", Path.display())
 	})?;

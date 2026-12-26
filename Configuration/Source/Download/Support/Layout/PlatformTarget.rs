@@ -15,6 +15,7 @@
 /// for a given platform.
 #[derive(Clone, Debug)]
 pub(in super::super::super) struct Struct {
+
 	/// The identifier used in the download URL (e.g., "win-x64",
 	/// "linux-arm64").
 	pub(in super::super::super) DownloadIdentifier:String,

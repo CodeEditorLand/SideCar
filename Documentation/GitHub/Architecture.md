@@ -92,12 +92,12 @@ graph TB
 | Attribute        | Value                                                                                                                                                                            |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Language         | `Rust` (edition 2024)                                                                                                                                                            |
-| Crate type       | Library + three binaries (`Download`, [`SideCar`][SideCar] 🚃, `SideCarServe`)                                                                                                   |
-| Workspace crates | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Hosted`, `Lexeme`                                                                                                          |
+| Crate type       | Library + three binaries (`Download`, [`SideCar`][SideCar] 🚃, `SideCarServe`)                                                                                                    |
+| Workspace crates | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Hosted`, `Lexeme`                                                                                                        |
 | External crates  | `anyhow`, `bbtree`, `clap`, `colored`, `env_logger`, `flate2`, `futures`, `log`, `num_cpus`, `reqwest`, `serde`, `serde_json`, `sha2`, `tar`, `tempfile`, `tokio`, `toml`, `zip` |
-| Consumers        | [`Mountain`][Mountain] ⛰️ / [`Maintain`][Maintain] 💪🏻 build pipeline (`node-runtime` provider), [`Rest`][Rest] ⛱️ server tree via `SideCarServe`, [`Cocoon`][Cocoon] 🦋 runtime  |
+| Consumers        | [`Mountain`][Mountain] ⛰️ / [`Maintain`][Maintain] 💪🏻 build pipeline (`node-runtime` provider), [`Rest`][Rest] ⛱️ server tree via `SideCarServe`, [`Cocoon`][Cocoon] 🦋 runtime   |
 | Storage          | `Cache.json`, `.gitattributes`, `Temporary/`, `<triple>/NODE/<major>/`                                                                                                           |
-| Runtime          | Not a long-running process; `Download` and [`SideCar`][SideCar] 🚃 vendor, `SideCarServe` launches                                                                               |
+| Runtime          | Not a long-running process; `Download` and [`SideCar`][SideCar] 🚃 vendor, `SideCarServe` launches                                                                                |
 
 ---
 
@@ -125,11 +125,11 @@ graph TB
 | Path                                                                         | Purpose                                                                                                                        |
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `Configuration/Source/Library.rs`                                            | Crate root; declares `Assembly`, `Boundary`, `CLI`, `Download`                                                                 |
-| `Configuration/Source/Main.rs`                                               | [`SideCar`][SideCar] 🚃 binary: parses and dispatches the [`SideCar`][SideCar] CLI                                             |
+| `Configuration/Source/Main.rs`                                               | [`SideCar`][SideCar] 🚃 binary: parses and dispatches the [`SideCar`][SideCar] CLI                                              |
 | `Configuration/Source/Bin/Download.rs`                                       | `Download` binary: `CLI::Download::Root` to `CLI::Download::Run`                                                               |
 | `Configuration/Source/Serve.rs`                                              | `SideCarServe` binary: `CLI::Serve::Root` to `CLI::Serve::Run`                                                                 |
 | `Configuration/Source/CLI.rs`                                                | Parser trees and dispatch declarations                                                                                         |
-| `Configuration/Source/CLI/Root.rs`                                           | [`SideCar`][SideCar] 🚃 clap root with one optional `Verb`                                                                     |
+| `Configuration/Source/CLI/Root.rs`                                           | [`SideCar`][SideCar] 🚃 clap root with one optional `Verb`                                                                      |
 | `Configuration/Source/CLI/Verb.rs`                                           | `Vendor` verb                                                                                                                  |
 | `Configuration/Source/CLI/Run.rs`                                            | Dispatches `None` or `Vendor` to `Download::Fn`                                                                                |
 | `Configuration/Source/CLI/Version.rs`                                        | Build identity printed by `--version`                                                                                          |

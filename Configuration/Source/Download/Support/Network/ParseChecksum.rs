@@ -12,6 +12,7 @@
 /// Parses the lower-case SHA-256 digest for `FileName` from a
 /// `SHASUMS256.txt` body, if an entry names it.
 pub(in super::super::super) fn Fn(Text:&str, FileName:&str) -> Option<String> {
+
 	Text.lines()
 		.filter_map(|Line| {
 			let mut Parts = Line.split_whitespace();

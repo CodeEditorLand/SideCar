@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	assert!(
 		LibrarySideCar::CLI::Download::Root::Struct::try_parse_from([
 			"Download"
@@ -18,6 +19,7 @@ fn Fn() {
 
 	assert!(matches!(
 		Vendor.Verb,
+
 		Some(LibrarySideCar::CLI::Download::Verb::Enum::Vendor)
 	));
 

@@ -15,6 +15,7 @@
 /// lists them, falling back to `.COM;.EXE;.BAT;.CMD` when `PATHEXT` is unset
 /// or empty. Elsewhere the platform executable suffix is the only one.
 pub(in super::super::super) fn Fn() -> Vec<String> {
+
 	#[cfg(windows)]
 	{
 		return ParsePathExt::Fn(&std::env::var("PATHEXT").unwrap_or_default());

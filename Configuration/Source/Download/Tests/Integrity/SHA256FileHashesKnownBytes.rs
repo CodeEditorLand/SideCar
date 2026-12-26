@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().expect("a temporary directory");
 
 	let Path = Dir.path().join("abc.bin");
@@ -10,6 +11,7 @@ fn Fn() {
 
 	assert_eq!(
 		SHA256File::Fn(&Path).expect("the file is hashed"),
+
 		"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 	);
 

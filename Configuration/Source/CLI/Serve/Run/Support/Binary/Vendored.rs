@@ -13,11 +13,13 @@
 /// The vendored Node binary for this platform from the highest-sorting
 /// version directory, if one exists.
 pub(in super::super::super) fn Fn() -> Option<PathBuf> {
+
 	let Root =
 		Path::new(env!("CARGO_MANIFEST_DIR")).join(Triple::Fn()).join("NODE");
 
 	SelectVendored::Fn(
 		&Root,
+
 		match std::env::consts::OS {
 			"windows" => "node.exe",
 

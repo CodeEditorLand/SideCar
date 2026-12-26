@@ -24,6 +24,7 @@ pub(in super::super::super) async fn Fn(
 
 	DestinationPath:&Path,
 ) -> Result<()> {
+
 	let Some((Base, FileName)) = URL.rsplit_once('/') else {
 		return Ok(());
 	};
@@ -47,7 +48,9 @@ pub(in super::super::super) async fn Fn(
 	if !Response.status().is_success() {
 		warn!(
 			"      Checksum list {} returned {}; skipping verification.",
+
 			ShasumsURL,
+
 			Response.status()
 		);
 
@@ -67,8 +70,11 @@ pub(in super::super::super) async fn Fn(
 
 		return Err(anyhow!(
 			"Checksum mismatch for {}: expected {}, got {}",
+
 			FileName,
+
 			Expected,
+
 			Actual
 		));
 	}
@@ -81,7 +87,9 @@ pub(in super::super::super) async fn Fn(
 use std::path::Path;
 
 use anyhow::{Context, Result, anyhow};
+
 use log::{info, warn};
+
 use reqwest::Client;
 
 use super::{ParseChecksum, SHA256File};

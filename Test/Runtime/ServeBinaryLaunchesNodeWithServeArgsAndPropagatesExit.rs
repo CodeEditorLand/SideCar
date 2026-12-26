@@ -3,6 +3,7 @@
 #[cfg(unix)]
 #[test]
 fn Fn() {
+
 	let Tree = tempfile::tempdir().expect("a temporary directory");
 
 	std::fs::write(Tree.path().join("serve.js"), b"")
@@ -12,6 +13,7 @@ fn Fn() {
 
 	std::fs::write(
 		&Node,
+
 		"#!/bin/sh\nprintf 'node-args:%s\\n' \"$*\"\nexit 7\n",
 	)
 	.expect("the fake node script is written");
@@ -32,7 +34,9 @@ fn Fn() {
 
 	assert_eq!(
 		Output.status.code(),
+
 		Some(7),
+
 		"the child's exit status is propagated"
 	);
 
@@ -42,6 +46,7 @@ fn Fn() {
 		Stdout.contains(
 			"node-args:serve.js --port 9123 --without-connection-token"
 		),
+
 		"{Stdout}"
 	);
 

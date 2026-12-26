@@ -2,11 +2,13 @@
 
 #[test]
 fn Fn() {
+
 	assert!(
 		LibrarySideCar::CLI::Root::Struct::try_parse_from(["SideCar"])
 			.expect("the bare SideCar parser succeeds")
 			.Verb
 			.is_none(),
+
 		"a bare invocation has no verb"
 	);
 
@@ -17,6 +19,7 @@ fn Fn() {
 
 	assert!(matches!(
 		Vendor.Verb,
+
 		Some(LibrarySideCar::CLI::Verb::Enum::Vendor)
 	));
 
@@ -25,11 +28,13 @@ fn Fn() {
 			"SideCar", "vendor"
 		])
 		.is_err(),
+
 		"a lowercase verb spelling is refused"
 	);
 
 	assert_eq!(
 		LibrarySideCar::CLI::Version::Identity,
+
 		env!("CARGO_PKG_VERSION")
 	);
 

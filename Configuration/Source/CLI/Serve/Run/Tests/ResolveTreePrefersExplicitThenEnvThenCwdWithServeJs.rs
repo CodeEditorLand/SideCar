@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().expect("a temporary directory");
 
 	let Empty = tempfile::tempdir().expect("a temporary directory");
@@ -14,23 +15,30 @@ fn Fn() {
 	assert_eq!(
 		ResolveTree::Fn(
 			Some(PathBuf::from("/explicit")),
+
 			Some(String::from("/env")),
+
 			WithEntry.path().to_path_buf()
 		),
+
 		Ok(PathBuf::from("/explicit"))
 	);
 
 	assert_eq!(
 		ResolveTree::Fn(
 			None,
+
 			Some(String::from("/env")),
+
 			WithEntry.path().to_path_buf()
 		),
+
 		Ok(PathBuf::from("/env"))
 	);
 
 	assert_eq!(
 		ResolveTree::Fn(None, None, WithEntry.path().to_path_buf()),
+
 		Ok(WithEntry.path().to_path_buf())
 	);
 

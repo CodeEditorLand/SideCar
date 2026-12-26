@@ -11,6 +11,7 @@
 //!   whole.
 
 impl Struct {
+
 	/// Saves the current state of the cache to the `Cache.json` file.
 	/// The JSON is pretty-printed with tabs for indentation.
 	/// Entries are sorted alphabetically by key for consistency.
@@ -49,7 +50,9 @@ impl Struct {
 use std::{fs, path::Path};
 
 use anyhow::{Context, Result};
+
 use bbtree::unsync::BBTreeMap;
+
 use serde::Serialize;
 
 use super::Struct;

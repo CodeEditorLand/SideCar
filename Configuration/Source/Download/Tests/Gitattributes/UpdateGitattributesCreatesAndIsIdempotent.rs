@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Dir = tempfile::tempdir().expect("a temporary directory");
 
 	UpdateGitattributes::Fn(Dir.path()).expect("the file is created");
@@ -30,7 +31,9 @@ fn Fn() {
 
 	assert_eq!(
 		First,
+
 		std::fs::read_to_string(&Path).expect("the file is read again"),
+
 		"a second run adds nothing"
 	);
 }

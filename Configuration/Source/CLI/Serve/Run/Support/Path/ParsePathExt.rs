@@ -12,6 +12,7 @@
 /// Parses a `PATHEXT` value into ordered executable suffixes, falling back
 /// to `.COM;.EXE;.BAT;.CMD` when unset or empty.
 pub(in super::super::super) fn Fn(Raw:&str) -> Vec<String> {
+
 	let Parsed:Vec<String> = Raw
 		.split(';')
 		.map(|Each| Each.trim())

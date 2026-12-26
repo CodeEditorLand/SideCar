@@ -2,11 +2,14 @@
 
 #[test]
 fn Fn() {
+
 	assert_eq!(
 		Candidates::Fn(
 			"node",
+
 			&vec![String::from(".EXE"), String::from(".CMD")]
 		),
+
 		vec!["node", "node.EXE", "node.CMD"]
 	);
 
