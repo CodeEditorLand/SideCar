@@ -2,14 +2,12 @@
 
 #[test]
 fn Fn() {
-
 	let Dir = tempfile::tempdir().expect("a temporary directory");
 
 	let Path = Dir.path().join(".gitattributes");
 
 	std::fs::write(
 		&Path,
-
 		"Target/debug/SideCar filter=lfs diff=lfs merge=lfs -text\n",
 	)
 	.expect("the partial file is written");
@@ -23,9 +21,7 @@ fn Fn() {
 			"Target/debug/SideCar filter=lfs diff=lfs merge=lfs -text"
 		)
 		.count(),
-
 		1,
-
 		"an existing rule is not duplicated"
 	);
 

@@ -20,7 +20,6 @@
 /// `Element/SideCar` subdirectory.
 /// Walks up from `StartDir` looking for the SideCar crate root.
 pub(in super::super::super) fn Fn(StartDir:&Path) -> Option<PathBuf> {
-
 	// Start from the directory containing the executable and walk up the tree.
 	let mut CurrentDir = StartDir;
 

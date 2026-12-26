@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// Layout A: Configuration/Source/Library.rs directly in the crate.
 	let Crate = tempfile::tempdir().expect("a temporary directory");
 
@@ -18,7 +17,6 @@ fn Fn() {
 
 	assert_eq!(
 		FindBaseSidecarDirectory::Fn(&Deep),
-
 		Some(Crate.path().to_path_buf())
 	);
 
@@ -30,7 +28,6 @@ fn Fn() {
 
 	std::fs::write(
 		ManifestCrate.path().join("Cargo.toml"),
-
 		"[package]\nname = \"SideCar\"\n",
 	)
 	.expect("Cargo.toml is written");
@@ -41,7 +38,6 @@ fn Fn() {
 
 	assert_eq!(
 		FindBaseSidecarDirectory::Fn(&Nested),
-
 		Some(ManifestCrate.path().to_path_buf())
 	);
 
@@ -55,7 +51,6 @@ fn Fn() {
 
 	std::fs::write(
 		Element.join("Cargo.toml"),
-
 		"[package]\nname = \"SideCar\"\n",
 	)
 	.expect("the element manifest is written");

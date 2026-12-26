@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Dir = tempfile::tempdir().expect("a temporary directory");
 
 	let CachePath = Dir.path().join("Cache.json");
@@ -13,13 +12,11 @@ fn Fn() {
 
 	Cache.Entries.insert(
 		"aarch64-apple-darwin/NODE/24".to_string(),
-
 		"v24.1.0".to_string(),
 	);
 
 	Cache.Entries.insert(
 		"x86_64-unknown-linux-gnu/NODE/22".to_string(),
-
 		"v22.3.1".to_string(),
 	);
 
@@ -32,13 +29,11 @@ fn Fn() {
 			< Text
 				.find("x86_64-unknown-linux-gnu/NODE/22")
 				.expect("second key"),
-
 		"entries are sorted by key: {Text}"
 	);
 
 	assert!(
 		Text.bytes().any(|Byte| Byte == 9),
-
 		"the cache is tab-indented: {Text}"
 	);
 
@@ -46,7 +41,6 @@ fn Fn() {
 
 	assert_eq!(
 		Loaded.Entries.get("aarch64-apple-darwin/NODE/24").map(String::as_str),
-
 		Some("v24.1.0")
 	);
 
@@ -55,7 +49,6 @@ fn Fn() {
 			.Entries
 			.get("x86_64-unknown-linux-gnu/NODE/22")
 			.map(String::as_str),
-
 		Some("v22.3.1")
 	);
 

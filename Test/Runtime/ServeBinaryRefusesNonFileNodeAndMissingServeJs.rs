@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Tree = tempfile::tempdir().expect("a temporary directory");
 
 	std::fs::write(Tree.path().join("serve.js"), b"")
@@ -23,9 +22,7 @@ fn Fn() {
 
 	assert!(
 		String::from_utf8_lossy(&Output.stderr).contains("is not a file"),
-
 		"{}",
-
 		String::from_utf8_lossy(&Output.stderr)
 	);
 
@@ -44,9 +41,7 @@ fn Fn() {
 
 	assert!(
 		String::from_utf8_lossy(&Output.stderr).contains("has no serve.js"),
-
 		"{}",
-
 		String::from_utf8_lossy(&Output.stderr)
 	);
 }

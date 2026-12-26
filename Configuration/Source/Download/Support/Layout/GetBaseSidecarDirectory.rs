@@ -17,7 +17,6 @@
 /// with the same name and layout; it returns that directory or the
 /// `Element/SideCar` subdirectory.
 pub(in super::super::super) fn Fn() -> Result<PathBuf> {
-
 	let CurrentExePath = env::current_exe()
 		.context("Failed to get the path of the current executable.")?;
 

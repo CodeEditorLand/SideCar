@@ -11,7 +11,6 @@
 
 /// The target triple directory SideCar vendors Node under.
 pub(in super::super::super) fn Fn() -> String {
-
 	let Arch = match std::env::consts::ARCH {
 		"aarch64" => "aarch64",
 

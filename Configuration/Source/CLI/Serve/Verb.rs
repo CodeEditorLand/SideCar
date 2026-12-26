@@ -23,7 +23,6 @@
 /// The SideCarServe verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum Enum {
-
 	/// Launch the node server for a derived tree
 	#[command(name = "Serve")]
 	Serve {

@@ -23,7 +23,6 @@ pub(in super::super::super) async fn Fn(
 
 	DestinationPath:&Path,
 ) -> Result<()> {
-
 	let mut Response = Client
 		.get(URL)
 		.send()
@@ -76,7 +75,6 @@ pub(in super::super::super) async fn Fn(
 				return Err(RequestError).with_context(|| {
 					format!(
 						"Failed to read download body from {} after {} byte(s)",
-
 						URL, BytesWritten
 					)
 				});
@@ -98,11 +96,8 @@ pub(in super::super::super) async fn Fn(
 
 				return Err(anyhow!(
 					"Partial download from {}: received {} of {} byte(s)",
-
 					URL,
-
 					BytesWritten,
-
 					Expected
 				));
 			}
@@ -119,9 +114,7 @@ pub(in super::super::super) async fn Fn(
 use std::{fs::File, io::Write, path::Path};
 
 use anyhow::{Context, Result, anyhow};
-
 use log::warn;
-
 use reqwest::Client;
 
 use super::VerifyChecksum;

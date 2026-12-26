@@ -14,14 +14,10 @@
 pub(in super::super::super) fn Fn(
 	Explicit:Option<PathBuf>,
 ) -> Result<PathBuf, String> {
-
 	ResolveNode::Fn(
 		Explicit,
-
 		std::env::var("Node").ok(),
-
 		Vendored::Fn(),
-
 		OnPath::Fn("node"),
 	)
 }

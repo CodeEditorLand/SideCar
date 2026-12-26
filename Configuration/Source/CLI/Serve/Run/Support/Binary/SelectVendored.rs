@@ -12,7 +12,6 @@
 /// Selects the vendored Node binary under `Root` from the highest version
 /// directory that holds `<version>/bin/<Binary>`, if one exists.
 pub(in super::super::super) fn Fn(Root:&Path, Binary:&str) -> Option<PathBuf> {
-
 	let Entries = std::fs::read_dir(Root).ok()?;
 
 	let mut Versions:Vec<(String, PathBuf)> = Entries

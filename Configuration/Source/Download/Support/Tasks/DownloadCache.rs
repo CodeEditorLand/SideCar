@@ -21,7 +21,6 @@ mod Save;
 /// that was last downloaded successfully.
 #[derive(Serialize, Deserialize, Debug, Default)]
 pub(in super::super::super) struct Struct {
-
 	/// The core data structure for the cache.
 	/// Key: A unique string like "x86_64-pc-windows-msvc/NODE/24".
 	/// Value: The full version string, like "v24.0.0".

@@ -16,7 +16,6 @@ pub(in super::super::super) fn Fn(
 
 	Names:&[String],
 ) -> Option<PathBuf> {
-
 	for Directory in Directories {
 		for CandidateName in Names {
 			let Candidate = Directory.join(CandidateName);

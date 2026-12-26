@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let First = tempfile::tempdir().expect("a temporary directory");
 
 	let Second = tempfile::tempdir().expect("a temporary directory");
@@ -19,24 +18,19 @@ fn Fn() {
 	assert_eq!(
 		Probe::Fn(
 			&[First.path().to_path_buf(), Second.path().to_path_buf()],
-
 			&Names
 		),
-
 		Some(First.path().join("node.CMD")),
-
 		"the suffix order and directory order both decide the hit"
 	);
 
 	assert_eq!(
 		Probe::Fn(&[Second.path().to_path_buf()], &Names),
-
 		Some(Second.path().join("node.EXE"))
 	);
 
 	assert_eq!(
 		Probe::Fn(&[First.path().to_path_buf()], &[String::from("missing")]),
-
 		None
 	);
 }

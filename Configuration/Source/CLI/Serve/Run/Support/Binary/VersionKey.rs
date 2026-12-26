@@ -15,7 +15,6 @@
 /// A leading numeric component is compared as a number so `24` sorts above
 /// `9`; names without a numeric prefix fall back to lexical order.
 pub(in super::super::super) fn Fn(Name:&str) -> (Option<u64>, String) {
-
 	let Digits = Name
 		.trim_start_matches('v')
 		.split(|Each:char| !Each.is_ascii_digit())
@@ -28,7 +27,6 @@ pub(in super::super::super) fn Fn(Name:&str) -> (Option<u64>, String) {
 
 			false => Digits.parse::<u64>().ok(),
 		},
-
 		Name.to_string(),
 	)
 }
