@@ -89,11 +89,11 @@ graph TB
 | Path                                                                         | Description                                                                                                                    |
 | :--------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
 | `Configuration/Source/Library.rs`                                            | Crate root; declares `Assembly`, `Boundary`, `CLI`, `Download`                                                                 |
-| `Configuration/Source/Main.rs`                                               | [`SideCar`][SideCar] 🚃 binary entry: parses and dispatches the [`SideCar`][SideCar] CLI                                        |
+| `Configuration/Source/Main.rs`                                               | [`SideCar`][SideCar] 🚃 binary entry: parses and dispatches the [`SideCar`][SideCar] CLI                                       |
 | `Configuration/Source/Bin/Download.rs`                                       | `Download` binary entry: `CLI::Download::Root` to `CLI::Download::Run`                                                         |
 | `Configuration/Source/Serve.rs`                                              | `SideCarServe` binary entry: `CLI::Serve::Root` to `CLI::Serve::Run`                                                           |
 | `Configuration/Source/CLI.rs`                                                | Parser trees and dispatch declarations                                                                                         |
-| `Configuration/Source/CLI/Root.rs`                                           | [`SideCar`][SideCar] 🚃 clap root with one optional `Verb`                                                                      |
+| `Configuration/Source/CLI/Root.rs`                                           | [`SideCar`][SideCar] 🚃 clap root with one optional `Verb`                                                                     |
 | `Configuration/Source/CLI/Verb.rs`                                           | `Vendor` verb                                                                                                                  |
 | `Configuration/Source/CLI/Run.rs`                                            | Dispatches `None` or `Vendor` to `Download::Fn`                                                                                |
 | `Configuration/Source/CLI/Version.rs`                                        | Build identity printed by `--version`                                                                                          |
@@ -201,12 +201,12 @@ sequenceDiagram
 
 ## CLI Surface 🧭
 
-| Binary                 | Verb                         | Flags                                                   | Behavior                                                 |
-| :--------------------- | :--------------------------- | :------------------------------------------------------ | :------------------------------------------------------- |
+| Binary                  | Verb                         | Flags                                                   | Behavior                                                 |
+| :---------------------- | :--------------------------- | :------------------------------------------------------ | :------------------------------------------------------- |
 | [`SideCar`][SideCar] 🚃 | `Vendor` (default when bare) | None                                                    | Runs `Download::Fn`                                      |
-| `Download`             | `Vendor` (default when bare) | None                                                    | Runs `Download::Fn`                                      |
-| `SideCarServe`         | `Serve` (default when bare)  | `--Tree`/`--tree`, `--Node`/`--node`, `--Port`/`--port` | Resolves Node and tree, runs `serve.js`, propagates exit |
-| All three              | `--version`                  | None                                                    | Prints the build identity                                |
+| `Download`              | `Vendor` (default when bare) | None                                                    | Runs `Download::Fn`                                      |
+| `SideCarServe`          | `Serve` (default when bare)  | `--Tree`/`--tree`, `--Node`/`--node`, `--Port`/`--port` | Resolves Node and tree, runs `serve.js`, propagates exit |
+| All three               | `--version`                  | None                                                    | Prints the build identity                                |
 
 Verbs are PascalCase and written explicitly in the parser; a lowercase verb
 spelling is refused. `--version` prints `LAND_BUILD_IDENTITY` when the build
@@ -223,9 +223,9 @@ declared default verb (`Vendor` for [`SideCar`][SideCar] 🚃 and `Download`,
 | :-------------------------------------------------------- | :-------------------- | :-------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [**Mountain**][Mountain] ⛰️ / [**Maintain**][Maintain] 💪🏻 | Consumer (build time) | `NODE_VERSION`, `node-runtime` provider | `Maintain Build` stages the host `Node.js` binary from this Element's `<triple>/NODE/<version>/` tree into [Mountain][Mountain]'s Binary staging directory; the `Assembly` provides `node-runtime` to the Land graph. A missing binary refuses the build. |
 | [**Rest**][Rest] ⛱️                                       | Consumer              | `SideCarServe --Tree`                   | `SideCarServe` launches the `serve.js` tree that [`Rest`][Rest] produced with `--port <Port> --without-connection-token`.                                                                                                                                 |
-| [**Cocoon**][Cocoon] 🦋                                    | Runtime dependency    | Vendored `Node.js` binary               | [`Mountain`][Mountain] ⛰️ spawns [`Cocoon`][Cocoon] on the vendored `Node.js` binary selected for the target triple.                                                                                                                                      |
-| [**Water**][Water] 💧                                      | Related               | Patched `Node.js` flow                  | [`Water`][Water] provisions a patched `Node.js` for a live harness; [`SideCar`][SideCar] 🚃 holds the unpatched vendored set. They are complementary, not dependent.                                                                                       |
-| [**Mist**][Mist] 🌫️                                       | Separate Element      | None                                    | [`Mist`][Mist] provides DNS isolation and the local WebSocket transport; [`SideCar`][SideCar] 🚃 does not depend on [`Mist`][Mist].                                                                                                                        |
+| [**Cocoon**][Cocoon] 🦋                                   | Runtime dependency    | Vendored `Node.js` binary               | [`Mountain`][Mountain] ⛰️ spawns [`Cocoon`][Cocoon] on the vendored `Node.js` binary selected for the target triple.                                                                                                                                      |
+| [**Water**][Water] 💧                                     | Related               | Patched `Node.js` flow                  | [`Water`][Water] provisions a patched `Node.js` for a live harness; [`SideCar`][SideCar] 🚃 holds the unpatched vendored set. They are complementary, not dependent.                                                                                      |
+| [**Mist**][Mist] 🌫️                                       | Separate Element      | None                                    | [`Mist`][Mist] provides DNS isolation and the local WebSocket transport; [`SideCar`][SideCar] 🚃 does not depend on [`Mist`][Mist].                                                                                                                       |
 
 [`SideCar`][SideCar] 🚃 is not an extension host or a daemon process.
 [`Cocoon`][Cocoon] 🦋 and [`Air`][Air] 🪁 are the sidecar processes
