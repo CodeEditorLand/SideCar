@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `S!`: the local `Lexeme::L` lexicon for SideCar's TOML manifest reads; it
-//!   has only the `TOML_Text` arm.
+//! - `S!`: the local `Lexeme::L` lexicon for SideCar; it inherits the shared
+//!   Factory shapes and adds one crate-specific shape, `TOML_Text`, for TOML
+//!   manifest reads.
 //! - `TOML_Text(<Value>, <Key>) -> Option<&str>`: evaluates to
 //!   `(<Value>).get(<Key>).and_then(|Each| Each.as_str())` - the string at
 //!   `<Key>`, when present and a string.
-//! - `MUST NOT` name a shape outside the declared arms (mechanism: `L!` macro
-//!   expansion).
+//! - `MUST NOT` name a shape outside the shared Factory lexicon and `TOML_Text`
+//!   (mechanism: `L!` macro expansion).
 //! - Refuses a shape whose fold fails at the shape's name span (mechanism:
 //!   macro expansion).
 //!
