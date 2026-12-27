@@ -19,7 +19,7 @@ pub(in super::super::super) fn Fn() -> String {
 		Other => Other,
 	};
 
-	let OS = match Hosted::Platform::Os::Const {
+	let OS = match Hosted::Platform::OS::Const {
 		"macos" => "apple-darwin",
 
 		"linux" => "unknown-linux-gnu",
