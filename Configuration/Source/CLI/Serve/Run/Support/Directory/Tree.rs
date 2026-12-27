@@ -15,7 +15,8 @@
 pub(in super::super::super) fn Fn(
 	Explicit:Option<PathBuf>,
 ) -> Result<PathBuf, String> {
-	let Current = S!((std::env::current_dir()) |> Context("current directory"))?;
+	let Current =
+		S!((std::env::current_dir()) |> Context("current directory"))?;
 
 	ResolveTree::Fn(Explicit, std::env::var("LandTree").ok(), Current)
 }
