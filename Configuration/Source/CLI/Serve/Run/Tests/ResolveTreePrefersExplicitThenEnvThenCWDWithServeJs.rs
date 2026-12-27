@@ -1,4 +1,4 @@
-//! # Run::Tests::ResolveTreePrefersExplicitThenEnvThenCwdWithServeJs: tree resolution follows the documented precedence
+//! # Run::Tests::ResolveTreePrefersExplicitThenEnvThenCWDWithServeJs: tree resolution follows the documented precedence
 
 #[test]
 fn Fn() {

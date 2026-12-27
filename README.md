@@ -199,7 +199,7 @@ The crate ships three binaries over one shared pipeline:
 - **SHA-256 Verification.**
 
     After the body completes, `DownloadFile` fetches the sibling
-    `SHASUMS256.txt` and compares the archive's SHA-256 digest (`Sha256File`,
+    `SHASUMS256.txt` and compares the archive's SHA-256 digest (`SHA256File`,
     lower-case hex in 64 KiB chunks). A missing entry or a digest mismatch is an
     error and a mismatched file is removed; a host without `SHASUMS256.txt`
     skips verification with a warning.
@@ -264,7 +264,7 @@ The crate ships three binaries over one shared pipeline:
 | **Offline-First Vendoring** | `Download` populates the layout once; `Cache.json` skips majors already at the resolved latest patch.                                                                   | `Download::Fn`, `DownloadCache`, `ResolveLatestPatchVersion`    |
 | **Platform Completeness**   | Cover every target triple [`Land`][Land] 🏞️ ships on - five triples across macOS, Linux and Windows on `x86_64` and `aarch64`.                                          | `GetPlatformMatrix`                                             |
 | **Version Resolution**      | A major version resolves to the latest patch from the official index; nothing is hand-pinned.                                                                           | `FetchNodeVersions`, `ResolveLatestPatchVersion`                |
-| **Integrity Verified**      | Every archive is checked against its advertised `Content-Length` and the sibling `SHASUMS256.txt`; a missing entry or mismatch fails the task and removes the file.     | `DownloadFile`, `VerifyChecksum`, `Sha256File`, `ParseChecksum` |
+| **Integrity Verified**      | Every archive is checked against its advertised `Content-Length` and the sibling `SHASUMS256.txt`; a missing entry or mismatch fails the task and removes the file.     | `DownloadFile`, `VerifyChecksum`, `SHA256File`, `ParseChecksum` |
 | **Launcher Owns Selection** | `SideCarServe` is the one place that resolves which `Node.js` runs a server tree, in a documented order.                                                                | `CLI::Serve::Run::Support` (`Node`, `Tree`, `Vendored`)         |
 | **Refusal Over Guess**      | A missing tree, missing binary or failing child is reported by name and exit status; a host without `SHASUMS256.txt` skips verification with a warning, never silently. | `ResolveNode`, `ResolveTree`, `Download`                        |
 
@@ -357,7 +357,7 @@ graph LR
 | ------------------------------------ | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Vendoring Pipeline                   | `Configuration/Source/Download.rs`                                                               | `Download::Fn`: telemetry, logger, layout, cache, index, task generation, concurrent download/extract/install, cache save.                                                                            |
 | Layout and Platform Matrix           | `Configuration/Source/Download/Support/Layout/`                                                  | `GetPlatformMatrix` (five triples), `GetSidecarsToFetch` (majors 24 down to 16), `GetBaseSidecarDirectory` / `FindBaseSidecarDirectory` (crate root from the executable), `UpdateGitattributes`.      |
-| Network and Integrity                | `Configuration/Source/Download/Support/Network/`                                                 | `FetchNodeVersions` (`nodejs.org/dist/index.json`), `ResolveLatestPatchVersion`, `DownloadFile` (stream, `Content-Length` check), `VerifyChecksum` (`SHASUMS256.txt`), `Sha256File`, `ParseChecksum`. |
+| Network and Integrity                | `Configuration/Source/Download/Support/Network/`                                                 | `FetchNodeVersions` (`nodejs.org/dist/index.json`), `ResolveLatestPatchVersion`, `DownloadFile` (stream, `Content-Length` check), `VerifyChecksum` (`SHASUMS256.txt`), `SHA256File`, `ParseChecksum`. |
 | Tasks and Cache                      | `Configuration/Source/Download/Support/Tasks/`                                                   | `DownloadTask`, `ProcessDownloadTask` (download, verify, extract, install, cache), `ExtractArchive`, `DownloadCache` (`Load`, `Save`), `ArchiveType`.                                                 |
 | Timeouts and Logging                 | `Configuration/Source/Download/{RequestTimeout,ConnectTimeout,Logger,LogEnvironmentVariable}.rs` | `600 s` total request timeout, `30 s` connect timeout, and a `RUST_LOG`-driven coloured logger (default `info`).                                                                                      |
 | `Download` Binary Entry              | `Configuration/Source/Bin/Download.rs`                                                           | Parses `CLI::Download::Root` and dispatches through `CLI::Download::Run`.                                                                                                                             |

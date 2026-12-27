@@ -9,7 +9,7 @@
 //!   `SelectVendoredPicksTheHighestVersionWithABinary`,
 //!   `SelectVendoredAcceptsTheWindowsRootLayout`,
 //!   `ResolveNodeHonoursPrecedenceAndRejectsBadExplicit` and
-//!   `ResolveTreePrefersExplicitThenEnvThenCwdWithServeJs`.
+//!   `ResolveTreePrefersExplicitThenEnvThenCWDWithServeJs`.
 //!
 //! ## Limits
 //!
@@ -23,7 +23,7 @@ mod ProbeReturnsTheFirstSuffixInTheFirstDirectory;
 
 mod ResolveNodeHonoursPrecedenceAndRejectsBadExplicit;
 
-mod ResolveTreePrefersExplicitThenEnvThenCwdWithServeJs;
+mod ResolveTreePrefersExplicitThenEnvThenCWDWithServeJs;
 
 mod SelectVendoredPicksTheHighestVersionWithABinary;
 
