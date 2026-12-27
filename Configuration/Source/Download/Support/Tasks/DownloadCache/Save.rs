@@ -15,7 +15,8 @@ impl Struct {
 	/// The JSON is pretty-printed with tabs for indentation.
 	/// Entries are sorted alphabetically by key for consistency.
 	pub(in crate::Download) fn Save(&self, CachePath:&Path) -> Result<()> {
-		// `Entries` is an ordered map, so serialization is already sorted by key.
+		// `Entries` is an ordered map, so serialization is already sorted by
+		// key.
 		let CacheToSerialize = serde_json::json!({
 
 			"Entries": &self.Entries

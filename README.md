@@ -181,11 +181,11 @@ The crate ships three binaries over one shared pipeline:
 
     Maps `<triple>/NODE/<major>` (for example `x86_64-pc-windows-msvc/NODE/24`)
     to the full version last downloaded. A task whose resolved latest version
-    equals the cached version is skipped only while its
-    `<triple>/NODE/<major>/` directory exists; a missing install or a newer
-    patch is scheduled. Load recovers from a missing, unreadable, or malformed
-    file with an empty cache and a warning; save writes tab-indented JSON with
-    entries sorted alphabetically by key.
+    equals the cached version is skipped only while its `<triple>/NODE/<major>/`
+    directory exists; a missing install or a newer patch is scheduled. Load
+    recovers from a missing, unreadable, or malformed file with an empty cache
+    and a warning; save writes tab-indented JSON with entries sorted
+    alphabetically by key.
 
 - **Concurrent Downloads.**
 
@@ -223,8 +223,8 @@ The crate ships three binaries over one shared pipeline:
     `SideCarServe` starts the node-served workbench. It takes
     `Serve --Tree <dir>` (or `LandTree`, or the current directory when it holds
     `serve.js`), `--Node <path>` (or the `Node` environment variable, or the
-    vendored highest-sorting `NODE/<version>/bin/node` for the current triple
-    on Unix, `NODE/<version>/node.exe` on Windows, or `node` on `PATH`), and
+    vendored highest-sorting `NODE/<version>/bin/node` for the current triple on
+    Unix, `NODE/<version>/node.exe` on Windows, or `node` on `PATH`), and
     `--Port <port>` (or `Port`, default `8145`). It runs
     `serve.js --port <port> --without-connection-token` in the tree and
     propagates the child's exit status. Flags accept lowercase aliases
@@ -572,10 +572,9 @@ binary), then `node` on `PATH`. On Windows, `PATH` probing honors every
 `PATHEXT` entry in order and falls back to `.COM;.EXE;.BAT;.CMD` when `PATHEXT`
 is unset or empty. The tree resolves from `--Tree`, `LandTree`, or the current
 directory when it holds `serve.js`; the port resolves from `--Port`, `Port`, or
-`8145`.
-Flags accept lowercase aliases (`--tree`, `--node`, `--port`). A tree without
-`serve.js` is refused with a message saying to run `Rest Server` first; an
-explicit `--Node` that is not a file, a missing Node source, and a child that
+`8145`. Flags accept lowercase aliases (`--tree`, `--node`, `--port`). A tree
+without `serve.js` is refused with a message saying to run `Rest Server` first;
+an explicit `--Node` that is not a file, a missing Node source, and a child that
 cannot start are each reported by name and exit status `1`. A running child's
 exit status is propagated.
 

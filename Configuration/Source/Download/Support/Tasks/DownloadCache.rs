@@ -28,5 +28,4 @@ pub(in super::super::super) struct Struct {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
