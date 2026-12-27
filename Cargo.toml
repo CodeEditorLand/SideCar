@@ -51,6 +51,7 @@ path = "Configuration/Source/Serve.rs"
 [dependencies]
 # --- Workspace crates ---
 Common = { workspace = true }
+Composite = { workspace = true }
 Compositional = { workspace = true }
 Hosted = { workspace = true }
 Lexeme = { workspace = true }
