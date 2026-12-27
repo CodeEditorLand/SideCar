@@ -51,7 +51,6 @@ path = "Configuration/Source/Serve.rs"
 [dependencies]
 # --- Workspace crates ---
 Common = { workspace = true }
-Composite = { workspace = true }
 Compositional = { workspace = true }
 Hosted = { workspace = true }
 Lexeme = { workspace = true }
@@ -78,12 +77,7 @@ zip = { workspace = true }
 [build-dependencies]
 # --- Workspace crates ---
 Compositional = { workspace = true }
-Connective = { workspace = true }
 Identity = { workspace = true }
-
-# --- External crates ---
-serde = { workspace = true, features = ["derive"] }
-toml = { workspace = true }
 
 # Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
