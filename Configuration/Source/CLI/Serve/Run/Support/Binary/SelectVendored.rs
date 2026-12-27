@@ -3,14 +3,16 @@
 //! ## Contract
 //!
 //! - `Fn(<Root>, <Binary>) -> Option<PathBuf>`: the highest-sorting version
-//!   directory under `Root` holding `<version>/bin/<Binary>`.
+//!   directory under `Root` holding `<version>/bin/<Binary>`, or
+//!   `<version>/<Binary>` directly for the Windows distribution layout.
 //!
 //! ## Limits
 //!
 //! - A directory without the binary is ignored even when its name sorts high.
 
 /// Selects the vendored Node binary under `Root` from the highest version
-/// directory that holds `<version>/bin/<Binary>`, if one exists.
+/// directory that holds `<version>/bin/<Binary>` (Unix distributions) or
+/// `<version>/<Binary>` (Windows distributions), if one exists.
 pub(in super::super::super) fn Fn(Root:&Path, Binary:&str) -> Option<PathBuf> {
 	let Entries = std::fs::read_dir(Root).ok()?;
 
@@ -19,13 +21,14 @@ pub(in super::super::super) fn Fn(Root:&Path, Binary:&str) -> Option<PathBuf> {
 		.filter_map(|Each| {
 			let Version = Each.file_name().to_string_lossy().to_string();
 
-			let Candidate = Each.path().join("bin").join(Binary);
+			let Candidate = [
+				Each.path().join("bin").join(Binary),
+				Each.path().join(Binary),
+			]
+			.into_iter()
+			.find(|Candidate| Candidate.is_file())?;
 
-			match Candidate.is_file() {
-				true => Some((Version, Candidate)),
-
-				false => None,
-			}
+			Some((Version, Candidate))
 		})
 		.collect();
 

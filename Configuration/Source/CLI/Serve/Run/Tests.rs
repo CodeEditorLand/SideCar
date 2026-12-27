@@ -7,6 +7,7 @@
 //!   `PathExtParsesEntriesAndFallsBackWhenEmpty`,
 //!   `VersionKeyOrdersMajorsNumerically`,
 //!   `SelectVendoredPicksTheHighestVersionWithABinary`,
+//!   `SelectVendoredAcceptsTheWindowsRootLayout`,
 //!   `ResolveNodeHonoursPrecedenceAndRejectsBadExplicit` and
 //!   `ResolveTreePrefersExplicitThenEnvThenCwdWithServeJs`.
 //!
@@ -25,5 +26,7 @@ mod ResolveNodeHonoursPrecedenceAndRejectsBadExplicit;
 mod ResolveTreePrefersExplicitThenEnvThenCwdWithServeJs;
 
 mod SelectVendoredPicksTheHighestVersionWithABinary;
+
+mod SelectVendoredAcceptsTheWindowsRootLayout;
 
 mod VersionKeyOrdersMajorsNumerically;

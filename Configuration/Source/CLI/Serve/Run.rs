@@ -4,7 +4,8 @@
 //!
 //! - `Fn(Verb: Option<Enum>) -> Result<(), String>`: resolve the Node binary
 //!   (`--Node`, the `Node` env var, the vendored `NODE/<version>/bin/node` for
-//!   the current target triple, then `node` found on `PATH`) and the tree
+//!   the current target triple or `NODE/<version>/node.exe` on Windows, then
+//!   `node` found on `PATH`) and the tree
 //!   (`--Tree`, `LandTree`, or the current directory when it holds `serve.js`),
 //!   then run `serve.js --port <Port> --without-connection-token` in the tree.
 //! - `MUST` default `Port` to the `Port` env var, then `8145` (mechanism:

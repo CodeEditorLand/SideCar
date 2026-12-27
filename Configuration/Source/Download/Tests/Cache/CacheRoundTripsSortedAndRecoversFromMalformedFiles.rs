@@ -11,13 +11,15 @@ fn Fn() {
 	let mut Cache = DownloadCache::Struct::default();
 
 	Cache.Entries.insert(
-		"aarch64-apple-darwin/NODE/24".to_string(),
-		"v24.1.0".to_string(),
-	);
-
-	Cache.Entries.insert(
 		"x86_64-unknown-linux-gnu/NODE/22".to_string(),
 		"v22.3.1".to_string(),
+	);
+
+	// Inserted after the later-sorting key: the ordered cache still saves
+	// alphabetically.
+	Cache.Entries.insert(
+		"aarch64-apple-darwin/NODE/24".to_string(),
+		"v24.1.0".to_string(),
 	);
 
 	Cache.Save(&CachePath).expect("the cache is saved");

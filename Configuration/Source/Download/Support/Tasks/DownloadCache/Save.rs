@@ -15,13 +15,10 @@ impl Struct {
 	/// The JSON is pretty-printed with tabs for indentation.
 	/// Entries are sorted alphabetically by key for consistency.
 	pub(in crate::Download) fn Save(&self, CachePath:&Path) -> Result<()> {
-		// Create a BBTreeMap to sort entries alphabetically by key
-		let SortedEntries:BBTreeMap<_, _> = self.Entries.iter().collect();
-
-		// Wrap the sorted entries for serialization.
+		// `Entries` is an ordered map, so serialization is already sorted by key.
 		let CacheToSerialize = serde_json::json!({
 
-			"Entries": SortedEntries
+			"Entries": &self.Entries
 		});
 
 		// Create an in-memory buffer to write the serialized JSON to.
@@ -49,7 +46,6 @@ impl Struct {
 use std::{fs, path::Path};
 
 use anyhow::{Context, Result};
-use bbtree::unsync::BBTreeMap;
 use serde::Serialize;
 
 use super::Struct;

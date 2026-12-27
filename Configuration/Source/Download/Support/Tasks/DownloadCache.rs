@@ -24,9 +24,9 @@ pub(in super::super::super) struct Struct {
 	/// The core data structure for the cache.
 	/// Key: A unique string like "x86_64-pc-windows-msvc/NODE/24".
 	/// Value: The full version string, like "v24.0.0".
-	pub(in super::super::super) Entries:HashMap<String, String>,
+	pub(in super::super::super) Entries:BBTreeMap<String, String>,
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use serde::{Deserialize, Serialize};

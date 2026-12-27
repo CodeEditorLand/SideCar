@@ -10,6 +10,9 @@
 //!   downloads, extracts and installs every missing or outdated `NODE` major
 //!   (16 through 24) for the five platform triples into
 //!   `<Triple>/<SidecarName>/<MajorVersion>`, then saves the cache.
+//! - A cache entry whose version equals the resolved latest patch skips its
+//!   task only while the destination directory exists; a cached-but-missing
+//!   install is scheduled again.
 //! - `MUST` use the shared HTTP client with `RequestTimeout::Const` (600 s) and
 //!   `ConnectTimeout::Const` (30 s); a zero duration is refused before any
 //!   download.
@@ -241,7 +244,9 @@ pub async fn Fn() -> Result<()> {
 						},
 					};
 
-					if Some(FullVersion.clone()) == CachedVersion {
+					let CacheHit = Some(FullVersion.clone()) == CachedVersion;
+
+					if CacheHit && DestinationDirectory.is_dir() {
 						info!(
 							"    v{} ({}) is already up to date, skipping.",
 							MajorVersion, FullVersion
@@ -250,19 +255,31 @@ pub async fn Fn() -> Result<()> {
 						continue;
 					}
 
-					if CachedVersion.is_some() {
-						info!(
-							"    Found newer patch for v{}: {} -> {}. \
-							 Scheduling update.",
-							MajorVersion,
-							CachedVersion.unwrap(),
-							FullVersion
-						);
-					} else {
-						info!(
-							"    Processing v{} (resolved to {})...",
-							MajorVersion, FullVersion
-						);
+					match &CachedVersion {
+						Some(Cached) if *Cached != FullVersion => {
+							info!(
+								"    Found newer patch for v{}: {} -> {}. \
+								 Scheduling update.",
+								MajorVersion, Cached, FullVersion
+							);
+						},
+
+						Some(_) => {
+							warn!(
+								"    Cache lists v{} ({}) as installed, but \
+								 {} is missing; scheduling a fresh download.",
+								MajorVersion,
+								FullVersion,
+								DestinationDirectory.display()
+							);
+						},
+
+						None => {
+							info!(
+								"    Processing v{} (resolved to {})...",
+								MajorVersion, FullVersion
+							);
+						},
 					}
 
 					let ArchiveExtension = &Platform.ArchiveExtension;

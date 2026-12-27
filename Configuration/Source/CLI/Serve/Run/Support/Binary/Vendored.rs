@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn() -> Option<PathBuf>`: selects the highest-sorting version directory
-//!   under `<CARGO_MANIFEST_DIR>/<Triple>/NODE` holding `bin/node` (or
-//!   `bin/node.exe` on Windows).
+//!   under `<CARGO_MANIFEST_DIR>/<Triple>/NODE` holding `bin/node` on Unix or
+//!   `node.exe` at the version root on Windows, matching each official
+//!   distribution's archive layout.
 //!
 //! ## Limits
 //!
