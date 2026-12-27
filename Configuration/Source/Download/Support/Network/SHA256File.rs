@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Path>) -> Result<String>`: lower-case hex SHA-256 of the file at
-//!   `Path`, streamed in 64 KiB chunks.
+//!   `Path`, delegated to `Hosted::Digest::File::Fn`.
 //!
 //! ## Limits
 //!
@@ -11,32 +11,9 @@
 
 /// Lower-case hex SHA-256 of the file at `Path`.
 pub(in super::super::super) fn Fn(Path:&Path) -> Result<String> {
-	let mut File = File::open(Path).with_context(|| {
-		format!("Failed to open {} for checksum verification", Path.display())
-	})?;
-
-	let mut Hasher = Sha256::new();
-
-	let mut Buffer = [0u8; 64 * 1024];
-
-	loop {
-		let Read = std::io::Read::read(&mut File, &mut Buffer)
-			.with_context(|| format!("Failed to hash {}", Path.display()))?;
-
-		if Read == 0 {
-			break;
-		}
-
-		Hasher.update(&Buffer[..Read]);
-	}
-
-	let Digest = Hasher.finalize();
-
-	use sha2::{Digest, Sha256};
-
-	Ok(Digest.iter().map(|Byte| format!("{:02x}", Byte)).collect::<String>())
+	Hosted::Digest::File::Fn(Path).map_err(anyhow::Error::msg)
 }
 
-use std::{fs::File, path::Path};
+use std::path::Path;
 
-use anyhow::{Context, Result};
+use anyhow::Result;
