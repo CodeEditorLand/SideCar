@@ -11,7 +11,7 @@
 
 /// The target triple directory SideCar vendors Node under.
 pub(in super::super::super) fn Fn() -> String {
-	let Arch = match std::env::consts::ARCH {
+	let Arch = match Hosted::Platform::Arch::Const {
 		"aarch64" => "aarch64",
 
 		"x86_64" => "x86_64",
@@ -19,7 +19,7 @@ pub(in super::super::super) fn Fn() -> String {
 		Other => Other,
 	};
 
-	let OS = match std::env::consts::OS {
+	let OS = match Hosted::Platform::Os::Const {
 		"macos" => "apple-darwin",
 
 		"linux" => "unknown-linux-gnu",

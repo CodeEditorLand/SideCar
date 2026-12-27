@@ -19,11 +19,7 @@ pub(in super::super::super) fn Fn() -> Option<PathBuf> {
 
 	SelectVendored::Fn(
 		&Root,
-		match std::env::consts::OS {
-			"windows" => "node.exe",
-
-			_ => "node",
-		},
+		if Hosted::Platform::Is_Windows::Const { "node.exe" } else { "node" },
 	)
 }
 
