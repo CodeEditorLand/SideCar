@@ -71,3 +71,14 @@ Temporary/**
 /x86_64-unknown-linux-gnu/NODE/**
 !/x86_64-unknown-linux-gnu/.gitkeep
 !/x86_64-unknown-linux-gnu/NODE/.gitkeep
+
+# Machine-local runtime state, databases, debug symbols and notes.
+*.redb
+*.sqlite
+*.sqlite3
+*.db
+*.pdb
+*.dmp
+*.node
+.notes/
+.inspections/
