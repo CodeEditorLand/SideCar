@@ -65,10 +65,13 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 	let Node = Support::Binary::Node::Fn(NodeArg)?;
 
-	println!(
-		"SideCarServe: {} serve.js --port {Port} (in {})",
-		Node.display(),
-		Tree.display()
+	let _ = ::std::io::Write::write_fmt(
+		&mut ::std::io::stdout(),
+		::std::format_args!(
+			"SideCarServe: {} serve.js --port {Port} (in {})\n",
+			Node.display(),
+			Tree.display()
+		),
 	);
 
 	match Command::new(&Node)
