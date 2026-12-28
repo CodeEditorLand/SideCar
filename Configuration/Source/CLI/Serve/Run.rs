@@ -51,7 +51,7 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 	};
 
 	let Port = PortArg
-		.or_else(|| std::env::var("Port").ok())
+		.or_else(|| Hosted::Environment::Read::String("Port"))
 		.unwrap_or_else(|| String::from("8145"));
 
 	let Tree = Support::Directory::Tree::Fn(TreeArg)?;

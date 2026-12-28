@@ -24,8 +24,8 @@
 ///
 /// Panics if the logger has already been initialised elsewhere in the process.
 pub fn Fn() {
-	let LevelText = env::var(LogEnvironmentVariable::Const)
-		.unwrap_or_else(|_| "info".to_string());
+	let LevelText = Hosted::Environment::Read::String(LogEnvironmentVariable::Const)
+		.unwrap_or_else(|| "info".to_string());
 
 	let LogLevel =
 		LevelText.parse::<LevelFilter>().unwrap_or(LevelFilter::Info);
@@ -55,7 +55,7 @@ pub fn Fn() {
 		.init();
 }
 
-use std::{env, io::Write};
+use std::io::Write;
 
 use colored::*;
 use log::LevelFilter;

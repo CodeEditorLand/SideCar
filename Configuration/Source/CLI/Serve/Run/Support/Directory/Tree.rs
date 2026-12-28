@@ -18,7 +18,7 @@ pub(in super::super::super) fn Fn(
 	let Current = std::env::current_dir()
 		.map_err(|Cause| format!("current directory: {Cause}"))?;
 
-	ResolveTree::Fn(Explicit, std::env::var("LandTree").ok(), Current)
+	ResolveTree::Fn(Explicit, Hosted::Environment::Typed::ReadLandTree(), Current)
 }
 
 use std::path::PathBuf;

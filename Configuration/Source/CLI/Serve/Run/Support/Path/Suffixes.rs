@@ -17,7 +17,9 @@
 pub(in super::super::super) fn Fn() -> Vec<String> {
 	#[cfg(windows)]
 	{
-		return ParsePathExt::Fn(&std::env::var("PATHEXT").unwrap_or_default());
+		return ParsePathExt::Fn(
+			&Hosted::Environment::Typed::ReadPathExt().unwrap_or_default(),
+		);
 	}
 
 	#[cfg(not(windows))]
