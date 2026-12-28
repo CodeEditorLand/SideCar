@@ -21,7 +21,6 @@ pub(in super::super::super) async fn Fn(
 
 	Cache:Arc<Mutex<DownloadCache::Struct>>,
 ) -> Result<()> {
-
 	// Create the temporary directory inside the designated "Temporary"
 	// subfolder.
 	let TempDirectory = Builder::new()
@@ -36,7 +35,6 @@ pub(in super::super::super) async fn Fn(
 
 	info!(
 		"      [{}/{}] Downloading from: {}",
-
 		Task.TauriTargetTriple, Task.SidecarName, Task.DownloadURL
 	);
 
@@ -44,7 +42,6 @@ pub(in super::super::super) async fn Fn(
 		Err(Error) => {
 			error!(
 				"      [{}/{}] Failed to download {}: {}",
-
 				Task.TauriTargetTriple, Task.SidecarName, ArchiveName, Error
 			);
 
@@ -56,21 +53,17 @@ pub(in super::super::super) async fn Fn(
 
 	info!(
 		"      [{}/{}] Extracting archive...",
-
 		Task.TauriTargetTriple, Task.SidecarName
 	);
 
 	match ExtractArchive::Fn(
 		&Task.ArchiveType,
-
 		&ArchivePath,
-
 		TempDirectory.path(),
 	) {
 		Err(Error) => {
 			error!(
 				"      [{}/{}] Failed to extract {}: {}",
-
 				Task.TauriTargetTriple, Task.SidecarName, ArchiveName, Error
 			);
 
@@ -85,7 +78,6 @@ pub(in super::super::super) async fn Fn(
 	if !ExtractedPath.exists() {
 		let ErrorMessage = format!(
 			"      Could not find extracted folder: {:?}",
-
 			ExtractedPath
 		);
 
@@ -116,7 +108,6 @@ pub(in super::super::super) async fn Fn(
 		|| {
 			format!(
 				"Failed to rename/move extracted directory from {:?} to {:?}",
-
 				ExtractedPath, Task.DestinationDirectory
 			)
 		},
@@ -125,7 +116,6 @@ pub(in super::super::super) async fn Fn(
 	// Update the cache with the new version.
 	let CacheKey = format!(
 		"{}/{}/{}",
-
 		Task.TauriTargetTriple, Task.SidecarName, Task.MajorVersion
 	);
 
@@ -143,7 +133,6 @@ pub(in super::super::super) async fn Fn(
 
 	info!(
 		"    v{} ({}) for '{}' is now up to date.",
-
 		Task.MajorVersion, Task.FullVersion, Task.TauriTargetTriple
 	);
 
@@ -156,11 +145,8 @@ use std::{
 };
 
 use anyhow::{Context, Result, anyhow};
-
 use log::{error, info, warn};
-
 use reqwest::Client;
-
 use tempfile::Builder;
 
 use super::{

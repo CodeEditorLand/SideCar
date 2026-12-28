@@ -21,7 +21,6 @@ pub(in super::super::super) fn Fn(
 
 	ExtractionDirectory:&Path,
 ) -> Result<()> {
-
 	info!("Performing a full extraction of the archive...");
 
 	match ArchiveType {
@@ -46,7 +45,6 @@ pub(in super::super::super) fn Fn(
 use std::{fs::File, path::Path};
 
 use anyhow::Result;
-
 use log::info;
 
 use super::ArchiveType;

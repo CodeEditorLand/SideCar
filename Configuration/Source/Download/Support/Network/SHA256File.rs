@@ -11,7 +11,6 @@
 
 /// Lower-case hex SHA-256 of the file at `Path`.
 pub(in super::super::super) fn Fn(Path:&Path) -> Result<String> {
-
 	Hosted::Digest::File::Fn(Path).map_err(anyhow::Error::msg)
 }
 
