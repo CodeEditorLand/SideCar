@@ -13,6 +13,7 @@
 /// Defines the matrix of platforms to target. Each entry specifies how to
 /// download and identify binaries for a specific architecture.
 pub(in super::super::super) fn Fn() -> Vec<PlatformTarget::Struct> {
+
 	vec![
 		PlatformTarget::Struct {
 			DownloadIdentifier:"win-x64".to_string(),
@@ -21,6 +22,7 @@ pub(in super::super::super) fn Fn() -> Vec<PlatformTarget::Struct> {
 
 			TauriTargetTriple:"x86_64-pc-windows-msvc".to_string(),
 		},
+
 		PlatformTarget::Struct {
 			DownloadIdentifier:"linux-x64".to_string(),
 
@@ -28,6 +30,7 @@ pub(in super::super::super) fn Fn() -> Vec<PlatformTarget::Struct> {
 
 			TauriTargetTriple:"x86_64-unknown-linux-gnu".to_string(),
 		},
+
 		PlatformTarget::Struct {
 			DownloadIdentifier:"linux-arm64".to_string(),
 
@@ -35,6 +38,7 @@ pub(in super::super::super) fn Fn() -> Vec<PlatformTarget::Struct> {
 
 			TauriTargetTriple:"aarch64-unknown-linux-gnu".to_string(),
 		},
+
 		PlatformTarget::Struct {
 			DownloadIdentifier:"darwin-x64".to_string(),
 
@@ -42,6 +46,7 @@ pub(in super::super::super) fn Fn() -> Vec<PlatformTarget::Struct> {
 
 			TauriTargetTriple:"x86_64-apple-darwin".to_string(),
 		},
+
 		PlatformTarget::Struct {
 			DownloadIdentifier:"darwin-arm64".to_string(),
 

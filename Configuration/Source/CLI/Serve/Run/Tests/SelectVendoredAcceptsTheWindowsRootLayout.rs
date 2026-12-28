@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let Root = tempfile::tempdir().expect("a temporary directory");
 
 	for Version in ["22", "24"] {
@@ -16,6 +17,7 @@ fn Fn() {
 
 	assert_eq!(
 		SelectVendored::Fn(Root.path(), "node.exe"),
+
 		Some(Root.path().join("24").join("node.exe"))
 	);
 

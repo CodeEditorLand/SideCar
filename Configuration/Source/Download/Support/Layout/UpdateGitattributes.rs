@@ -14,33 +14,58 @@
 /// If the file does not exist, it is created. If it exists, missing rules are
 /// appended.
 pub(in super::super::super) fn Fn(BaseDirectory:&Path) -> Result<()> {
+
 	const AttributesHeader:&str = include_str!("../../GitAttributes");
 
 	const AttributesRules:&[&str] = &[
 		"**/NODE/**/bin/node filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/node.exe filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/bin/npm filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/bin/npx filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/bin/corepack filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/npm filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/npm.cmd filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/npx filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/npx.cmd filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/corepack filter=lfs diff=lfs merge=lfs -text",
+
 		"**/NODE/**/corepack.cmd filter=lfs diff=lfs merge=lfs -text",
+
 		"",
+
 		"# --- Rules for the SideCar build artifacts ---",
+
 		"",
+
 		"Target/debug/*.exe filter=lfs diff=lfs merge=lfs -text",
+
 		"Target/release/*.exe filter=lfs diff=lfs merge=lfs -text",
+
 		"",
+
 		"Target/debug/SideCar filter=lfs diff=lfs merge=lfs -text",
+
 		"Target/release/SideCar filter=lfs diff=lfs merge=lfs -text",
+
 		"",
+
 		"Target/debug/Download filter=lfs diff=lfs merge=lfs -text",
+
 		"Target/release/Download filter=lfs diff=lfs merge=lfs -text",
+
 		"",
+
 		"Target/debug/SideCarServe filter=lfs diff=lfs merge=lfs -text",
+
 		"Target/release/SideCarServe filter=lfs diff=lfs merge=lfs -text",
 	];
 
@@ -52,6 +77,7 @@ pub(in super::super::super) fn Fn(BaseDirectory:&Path) -> Result<()> {
 		let mut File = File::create(&GitattributesPath).with_context(|| {
 			format!(
 				"Failed to create .gitattributes file at {:?}",
+
 				GitattributesPath
 			)
 		})?;
@@ -69,6 +95,7 @@ pub(in super::super::super) fn Fn(BaseDirectory:&Path) -> Result<()> {
 
 		let MissingRules:Vec<_> = AttributesRules
 			.iter()
+
 			// Filter out blank lines and comments from the check
 			.filter(|rule| !rule.is_empty() && !rule.starts_with('#'))
 			.filter(|rule| !Content.contains(*rule))
@@ -77,6 +104,7 @@ pub(in super::super::super) fn Fn(BaseDirectory:&Path) -> Result<()> {
 		if !MissingRules.is_empty() {
 			info!(
 				"Adding {} missing LFS rules to .gitattributes.",
+
 				MissingRules.len()
 			);
 
@@ -86,12 +114,14 @@ pub(in super::super::super) fn Fn(BaseDirectory:&Path) -> Result<()> {
 				.with_context(|| {
 					format!(
 						"Failed to open .gitattributes for appending at {:?}",
+
 						GitattributesPath
 					)
 				})?;
 
 			writeln!(
 				File,
+
 				"\n\n# --- Rules Automatically Added by Vendor Script ---"
 			)?;
 
@@ -113,4 +143,5 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+
 use log::info;
