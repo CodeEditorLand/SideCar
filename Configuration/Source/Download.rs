@@ -244,8 +244,9 @@ pub async fn Fn() -> Result<()> {
 						},
 					};
 
-
-					if Some(FullVersion.clone()) == CachedVersion && DestinationDirectory.is_dir() {
+					if Some(FullVersion.clone()) == CachedVersion
+						&& DestinationDirectory.is_dir()
+					{
 						info!(
 							"    v{} ({}) is already up to date, skipping.",
 							MajorVersion, FullVersion
