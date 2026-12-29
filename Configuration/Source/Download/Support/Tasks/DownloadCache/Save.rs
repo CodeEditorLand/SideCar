@@ -35,8 +35,11 @@ impl Struct {
 		// Serialize the sorted cache data into the buffer.
 		CacheToSerialize.serialize(&mut Serializer)?;
 
-		// Write the buffer's contents to the actual file on disk.
-		fs::write(CachePath, &Buffer).with_context(|| {
+		// Publish the buffer atomically through the shared file owner; an
+		// unchanged cache is left untouched.
+		Hosted::File::WriteChangedBytes::Fn(CachePath, &Buffer)
+			.map_err(anyhow::Error::msg)
+			.with_context(|| {
 			format!("Failed to write tab-formatted cache to {:?}", CachePath)
 		})?;
 
@@ -44,7 +47,7 @@ impl Struct {
 	}
 }
 
-use std::{fs, path::Path};
+use std::path::Path;
 
 use anyhow::{Context, Result};
 use serde::Serialize;
