@@ -4,6 +4,13 @@
 //!
 //! - `Save(&self, <CachePath>) -> Result<()>`: writes tab-indented JSON with
 //!   entries sorted alphabetically by key.
+//! - `MUST` validate every entry through `DownloadCache::Validate` before
+//!   serializing and refuse an invalid entry with an `anyhow` error (mechanism:
+//!   `Validate`).
+//! - `MUST` publish the bytes through `Hosted::File::WriteChangedBytes::Fn`
+//!   (unique temporary sibling plus rename; unchanged bytes are left
+//!   untouched), so a failed write cannot leave a torn `Cache.json` (mechanism:
+//!   the shared atomic writer).
 //!
 //! ## Limits
 //!
@@ -15,6 +22,10 @@ impl Struct {
 	/// The JSON is pretty-printed with tabs for indentation.
 	/// Entries are sorted alphabetically by key for consistency.
 	pub(in crate::Download) fn Save(&self, CachePath:&Path) -> Result<()> {
+		self.Validate().map_err(anyhow::Error::msg).with_context(|| {
+			format!("Refusing to write an invalid cache to {:?}", CachePath)
+		})?;
+
 		// `Entries` is an ordered map, so serialization is already sorted by
 		// key.
 		let CacheToSerialize = serde_json::json!({

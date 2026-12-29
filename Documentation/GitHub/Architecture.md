@@ -327,12 +327,16 @@ there.
 Cache behavior:
 
 - `DownloadCache::Struct::Load` recovers from a missing, unreadable, or
-  malformed file with an empty cache and a warning.
+  malformed file with an empty cache and a warning; malformed includes an
+  unknown top-level field, a missing or wrong-typed `Entries`, and any key
+  that is not three non-empty `/`-separated segments or an empty version.
 - A task is skipped when the resolved latest patch equals the cached version.
 - A newer patch removes the old destination, installs the new tree, and updates
   the entry.
 - `DownloadCache::Struct::Save` writes tab-indented JSON with entries sorted
-  alphabetically by key; a write failure propagates as an error.
+  alphabetically by key through `Hosted::File::WriteChangedBytes` (atomic
+  replace; unchanged bytes are not rewritten), refuses an invalid entry, and
+  propagates a write failure as an error.
 - `Cache.json` carries entries for majors `16` through `24` across the five
   triples. A populated `<triple>/NODE/<major>/` tree is produced by a vendor
   run; the repository keeps placeholder directories and the cache manifest.

@@ -4,6 +4,9 @@
 //!
 //! - `Load(<CachePath>) -> Struct`: reads the cache; a missing, unreadable or
 //!   malformed file warns and yields an empty cache.
+//! - A malformed file includes a foreign or missing top-level field, a
+//!   wrong-typed entry and a key or value that `DownloadCache::Validate`
+//!   refuses (mechanism: `serde(deny_unknown_fields)` plus `Validate`).
 //!
 //! ## Limits
 //!
@@ -33,6 +36,16 @@ impl Struct {
 
 		match serde_json::from_str::<Self>(&FileContents) {
 			Ok(Cache) => {
+				if let Err(Error) = Cache.Validate() {
+					warn!(
+						"Failed to validate cache file: {}. Starting with an \
+						 empty cache.",
+						Error
+					);
+
+					return Self::default();
+				}
+
 				info!("Successfully loaded download cache.");
 
 				Cache

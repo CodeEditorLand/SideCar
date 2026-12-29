@@ -5,7 +5,8 @@
 //! - `Catalog`: `ThePlatformMatrixNamesEveryTarget`,
 //!   `TheSidecarListNamesNodeMajors` and
 //!   `ResolveLatestPatchVersionPicksTheMajor`.
-//! - `Cache`: `CacheRoundTripsSortedAndRecoversFromMalformedFiles`.
+//! - `Cache`: `CacheRoundTripsSortedAndRecoversFromMalformedFiles` and
+//!   `CacheRejectsForeignSchemaAndInvalidEntries`.
 //! - `Integrity`: `ParseChecksumSelectsTheNamedFileCaseInsensitively` and
 //!   `SHA256FileHashesKnownBytes`.
 //! - `Layout`: `FindBaseSidecarDirectoryRecognizesCrateAndWorkspaceLayouts`.
