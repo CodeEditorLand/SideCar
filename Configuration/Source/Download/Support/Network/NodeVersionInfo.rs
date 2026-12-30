@@ -14,6 +14,7 @@
 /// Deserialized from the JSON response returned by the versions endpoint.
 #[derive(Deserialize, Debug)]
 pub(in super::super::super) struct Struct {
+
 	/// The full release version string (e.g., `"v24.0.0"`).
 	pub(in super::super::super) version:String,
 }

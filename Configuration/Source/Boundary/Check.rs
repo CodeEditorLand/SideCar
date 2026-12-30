@@ -13,6 +13,7 @@
 
 /// Hard boundary gate: returns the exact counts when green, refuses otherwise.
 pub fn Fn(SideCarRoot:&Path) -> Result<String, String> {
+
 	Common::Boundary::Check_Named(SideCarRoot, "sidecar", true)
 }
 

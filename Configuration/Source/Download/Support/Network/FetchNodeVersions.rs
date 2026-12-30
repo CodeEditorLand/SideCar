@@ -13,6 +13,7 @@
 pub(in super::super::super) async fn Fn(
 	Client:&Client,
 ) -> Result<Vec<NodeVersionInfo::Struct>> {
+
 	info!("Fetching Node.js version index for resolving versions...");
 
 	let Response = Client
@@ -23,8 +24,10 @@ pub(in super::super::super) async fn Fn(
 
 	S!(Guard(
 		Response.status().is_success(),
+
 		anyhow!(
 			"Received non-success status from Node.js index: {}",
+
 			Response.status()
 		)
 	));
@@ -36,7 +39,9 @@ pub(in super::super::super) async fn Fn(
 }
 
 use anyhow::{Context, Result, anyhow};
+
 use log::info;
+
 use reqwest::Client;
 
 use super::NodeVersionInfo;

@@ -18,6 +18,7 @@ pub(in super::super::super) fn Fn(
 
 	Current:PathBuf,
 ) -> Result<PathBuf, String> {
+
 	if let Some(Each) = Explicit {
 		return Ok(Each);
 	}
