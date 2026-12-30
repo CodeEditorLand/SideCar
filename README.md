@@ -186,7 +186,7 @@ The crate ships three binaries over one shared pipeline:
     recovers from a missing, unreadable, or malformed file with an empty cache
     and a warning; save writes tab-indented JSON with entries sorted
     alphabetically by key. `Cache.json` is the checked-in external manifest
-    consumed by Maintain (`Derive::Runtime::Extract`); load refuses an unknown
+    consumed by Maintain (`DeriveRuntime::Runtime::Extract`); load refuses an unknown
     top-level field, a missing or wrong-typed `Entries` and any key that is not
     three non-empty `/`-separated segments, save refuses such an entry, and save
     publishes atomically through `Hosted::File::WriteChangedBytes`.
