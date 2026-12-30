@@ -607,7 +607,6 @@ it runs on Unix only; the refusal tests run everywhere.
 | ------------------------------------------------ | ------------------------------------------------------------------ |
 | `tokio`                                          | Async runtime and concurrent downloads                             |
 | `reqwest`                                        | HTTPS client for the version index, archives, and `SHASUMS256.txt` |
-| `sha2`                                           | SHA-256 digest of downloaded archives                              |
 | `zip`, `tar`, `flate2`                           | Archive extraction (`zip` for Windows, `tar.gz` elsewhere)         |
 | `serde`, `serde_json`, `toml`                    | Cache, manifest, and version-index serialization                   |
 | `futures`                                        | Concurrent task driving                                            |
