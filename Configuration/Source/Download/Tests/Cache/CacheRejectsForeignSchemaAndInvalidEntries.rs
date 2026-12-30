@@ -1,7 +1,6 @@
 /// The cache rejects foreign schema, malformed entries and invalid saves.
 #[test]
 fn Fn() {
-
 	let Dir = tempfile::tempdir().expect("a temporary directory");
 
 	let CachePath = Dir.path().join("Cache.json");
@@ -18,13 +17,11 @@ fn Fn() {
 		)
 		.Entries
 		.is_empty(),
-
 		"an unknown top-level field is refused"
 	);
 
 	assert!(
 		Load_Text(r#"{}"#).Entries.is_empty(),
-
 		"a missing Entries field is refused"
 	);
 
@@ -32,7 +29,6 @@ fn Fn() {
 		Load_Text(r#"{"Entries":{"x86_64-pc-windows-msvc/NODE/24":24}}"#)
 			.Entries
 			.is_empty(),
-
 		"a non-string version is refused"
 	);
 
@@ -40,7 +36,6 @@ fn Fn() {
 		Load_Text(r#"{"Entries":{"not-a-composite-key":"v24.24.0"}}"#)
 			.Entries
 			.is_empty(),
-
 		"a key without three segments is refused"
 	);
 
@@ -48,7 +43,6 @@ fn Fn() {
 		Load_Text(r#"{"Entries":{"x86_64-pc-windows-msvc/NODE/":"v24.24.0"}}"#)
 			.Entries
 			.is_empty(),
-
 		"a key with an empty segment is refused"
 	);
 
@@ -56,7 +50,6 @@ fn Fn() {
 		Load_Text(r#"{"Entries":{"x86_64-pc-windows-msvc/NODE/24":""}}"#)
 			.Entries
 			.is_empty(),
-
 		"an empty version is refused"
 	);
 
@@ -66,9 +59,7 @@ fn Fn() {
 
 	assert_eq!(
 		Valid.Entries.get("x86_64-pc-windows-msvc/NODE/24").map(String::as_str),
-
 		Some("v24.24.0"),
-
 		"a valid cache still loads"
 	);
 
@@ -80,7 +71,6 @@ fn Fn() {
 
 	assert!(
 		Invalid.Save(&CachePath).is_err(),
-
 		"an invalid cache is refused by Save"
 	);
 
@@ -88,7 +78,6 @@ fn Fn() {
 		std::fs::read_to_string(&CachePath)
 			.expect("the cache is read")
 			.contains("x86_64-pc-windows-msvc/NODE/24"),
-
 		"a refused save leaves the previous cache untouched"
 	);
 
@@ -97,7 +86,6 @@ fn Fn() {
 
 	assert!(
 		!DownloadCache::Struct::Load(&Checked_In).Entries.is_empty(),
-
 		"the checked-in Cache.json still validates"
 	);
 }

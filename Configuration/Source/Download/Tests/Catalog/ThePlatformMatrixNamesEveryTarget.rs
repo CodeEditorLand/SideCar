@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Matrix = GetPlatformMatrix::Fn();
 
 	assert_eq!(Matrix.len(), 5);

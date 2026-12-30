@@ -15,7 +15,6 @@
 /// identifiers, and archive metadata needed by [`ProcessDownloadTask::Fn`](super::ProcessDownloadTask::Fn).
 #[derive(Clone, Debug)]
 pub(in super::super::super) struct Struct {
-
 	/// The name of the sidecar (e.g., "NODE").
 	pub(in super::super::super) SidecarName:String,
 

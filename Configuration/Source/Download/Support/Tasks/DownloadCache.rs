@@ -35,7 +35,6 @@ mod Save;
 #[derive(Serialize, Deserialize, Debug, Default)]
 #[serde(deny_unknown_fields)]
 pub(in super::super::super) struct Struct {
-
 	/// The core data structure for the cache.
 	/// Key: A unique string like "x86_64-pc-windows-msvc/NODE/24".
 	/// Value: The full version string, like "v24.0.0".
@@ -43,7 +42,6 @@ pub(in super::super::super) struct Struct {
 }
 
 impl Struct {
-
 	/// Refuse a key that is not `<triple>/<sidecar>/<major>` with non-empty
 	/// segments or a value that is an empty version string.
 	pub(in super::super::super) fn Validate(&self) -> Result<(), String> {
@@ -52,11 +50,8 @@ impl Struct {
 
 			let (Some(Triple), Some(Sidecar), Some(Major), None) = (
 				Segments.next(),
-
 				Segments.next(),
-
 				Segments.next(),
-
 				Segments.next(),
 			) else {
 				return Err(format!(
@@ -78,5 +73,4 @@ impl Struct {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};

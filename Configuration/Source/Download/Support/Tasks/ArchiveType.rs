@@ -14,7 +14,6 @@
 /// logic.
 #[derive(Clone, Debug, PartialEq)]
 pub(in super::super::super) enum Enum {
-
 	/// A ZIP archive (Windows distributions).
 	Zip,
 

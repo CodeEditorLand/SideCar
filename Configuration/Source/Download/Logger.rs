@@ -24,7 +24,6 @@
 ///
 /// Panics if the logger has already been initialised elsewhere in the process.
 pub fn Fn() {
-
 	let LevelText =
 		Hosted::Environment::Read::String(LogEnvironmentVariable::Const)
 			.unwrap_or_else(|| "info".to_string());
@@ -37,11 +36,8 @@ pub fn Fn() {
 		.format(|Buffer, Record| {
 			writeln!(
 				Buffer,
-
 				"[{}] [{}]: {}",
-
 				"Download".red(),
-
 				(match Record.level() {
 					log::Level::Error => "ERROR".red().bold(),
 
@@ -53,7 +49,6 @@ pub fn Fn() {
 
 					log::Level::Trace => "TRACE".magenta(),
 				}),
-
 				Record.args()
 			)
 		})
@@ -64,7 +59,6 @@ pub fn Fn() {
 use std::io::Write;
 
 use colored::*;
-
 use log::LevelFilter;
 
 use super::LogEnvironmentVariable;

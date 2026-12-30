@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Dir = tempfile::tempdir().expect("a temporary directory");
 
 	let Error = LibrarySideCar::CLI::Serve::Run::Fn(Some(

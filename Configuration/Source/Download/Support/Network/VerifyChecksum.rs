@@ -28,7 +28,6 @@ pub(in super::super::super) async fn Fn(
 
 	DestinationPath:&Path,
 ) -> Result<()> {
-
 	let Some((Base, FileName)) = URL.rsplit_once('/') else {
 		return Ok(());
 	};
@@ -66,9 +65,7 @@ pub(in super::super::super) async fn Fn(
 			"Checksum list {} returned {}; refusing to install an \
 			 unverified download of {}",
 			ShasumsURL,
-
 			Status,
-
 			FileName
 		));
 	}
@@ -86,11 +83,8 @@ pub(in super::super::super) async fn Fn(
 
 		return Err(anyhow!(
 			"Checksum mismatch for {}: expected {}, got {}",
-
 			FileName,
-
 			Expected,
-
 			Actual
 		));
 	}
@@ -103,9 +97,7 @@ pub(in super::super::super) async fn Fn(
 use std::path::Path;
 
 use anyhow::{Context, Result, anyhow};
-
 use log::{info, warn};
-
 use reqwest::Client;
 
 use super::{ParseChecksum, SHA256File};
@@ -113,7 +105,6 @@ use super::{ParseChecksum, SHA256File};
 /// Only an absent checksum list (`404 Not Found`) means the host publishes no
 /// checksums; every other non-success status must refuse the download.
 fn ShouldSkipVerification(Status:reqwest::StatusCode) -> bool {
-
 	Status == reqwest::StatusCode::NOT_FOUND
 }
 
@@ -127,20 +118,14 @@ mod Test {
 
 		for Status in [
 			reqwest::StatusCode::INTERNAL_SERVER_ERROR,
-
 			reqwest::StatusCode::BAD_GATEWAY,
-
 			reqwest::StatusCode::SERVICE_UNAVAILABLE,
-
 			reqwest::StatusCode::FORBIDDEN,
-
 			reqwest::StatusCode::UNAUTHORIZED,
 		] {
 			assert!(
 				!ShouldSkipVerification(Status),
-
 				"{} must refuse the download",
-
 				Status
 			);
 		}

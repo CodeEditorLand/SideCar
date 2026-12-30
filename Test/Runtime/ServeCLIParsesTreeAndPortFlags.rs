@@ -2,22 +2,14 @@
 
 #[test]
 fn Fn() {
-
 	let Parsed = LibrarySideCar::CLI::Serve::Root::Struct::try_parse_from([
 		"SideCarServe",
-
 		"Serve",
-
 		"--Tree",
-
 		"/tmp/tree",
-
 		"--Node",
-
 		"/usr/bin/node",
-
 		"--Port",
-
 		"9123",
 	])
 	.expect("the Serve verb parses");
@@ -30,13 +22,11 @@ fn Fn() {
 		}) => {
 			assert_eq!(
 				Tree.as_deref(),
-
 				Some(std::path::Path::new("/tmp/tree"))
 			);
 
 			assert_eq!(
 				Node.as_deref(),
-
 				Some(std::path::Path::new("/usr/bin/node"))
 			);
 
@@ -58,24 +48,19 @@ fn Fn() {
 	assert!(
 		LibrarySideCar::CLI::Serve::Root::Struct::try_parse_from([
 			"SideCarServe",
-
 			"serve"
 		])
 		.is_err(),
-
 		"a lowercase serve spelling is refused"
 	);
 
 	assert!(
 		LibrarySideCar::CLI::Serve::Root::Struct::try_parse_from([
 			"SideCarServe",
-
 			"Serve",
-
 			"--Port"
 		])
 		.is_err(),
-
 		"a flag without its value is refused"
 	);
 }
