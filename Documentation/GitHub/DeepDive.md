@@ -276,9 +276,9 @@ OTLP-only and dev-opt-in; capture is a no-op in release or when capture is off.
 - `Cache.json` load recovers from a missing, unreadable, or malformed file with
   an empty cache; malformed includes an unknown top-level field, a missing or
   wrong-typed `Entries` and a key or value that fails validation. Save refuses
-  an invalid entry and atomically rewrites the whole file with entries sorted
-  by key; `Cache.json` is the checked-in external manifest consumed by
-  Maintain, not internal derived state.
+  an invalid entry and atomically rewrites the whole file with entries sorted by
+  key; `Cache.json` is the checked-in external manifest consumed by Maintain,
+  not internal derived state.
 - `SideCarServe` exits the process with the child's status; a resolution or
   start failure prints `Error: ...` and exits `1`.
 - The `SideCarServe` launch test uses a POSIX shell script as the fake Node

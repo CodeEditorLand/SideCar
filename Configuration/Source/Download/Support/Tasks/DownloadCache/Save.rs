@@ -51,8 +51,11 @@ impl Struct {
 		Hosted::File::WriteChangedBytes::Fn(CachePath, &Buffer)
 			.map_err(anyhow::Error::msg)
 			.with_context(|| {
-			format!("Failed to write tab-formatted cache to {:?}", CachePath)
-		})?;
+				format!(
+					"Failed to write tab-formatted cache to {:?}",
+					CachePath
+				)
+			})?;
 
 		Ok(())
 	}

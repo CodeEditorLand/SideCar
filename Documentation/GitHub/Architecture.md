@@ -328,8 +328,8 @@ Cache behavior:
 
 - `DownloadCache::Struct::Load` recovers from a missing, unreadable, or
   malformed file with an empty cache and a warning; malformed includes an
-  unknown top-level field, a missing or wrong-typed `Entries`, and any key
-  that is not three non-empty `/`-separated segments or an empty version.
+  unknown top-level field, a missing or wrong-typed `Entries`, and any key that
+  is not three non-empty `/`-separated segments or an empty version.
 - A task is skipped when the resolved latest patch equals the cached version.
 - A newer patch removes the old destination, installs the new tree, and updates
   the entry.

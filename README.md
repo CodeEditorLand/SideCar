@@ -188,8 +188,8 @@ The crate ships three binaries over one shared pipeline:
     alphabetically by key. `Cache.json` is the checked-in external manifest
     consumed by Maintain (`Derive::Runtime::Extract`); load refuses an unknown
     top-level field, a missing or wrong-typed `Entries` and any key that is not
-    three non-empty `/`-separated segments, save refuses such an entry, and
-    save publishes atomically through `Hosted::File::WriteChangedBytes`.
+    three non-empty `/`-separated segments, save refuses such an entry, and save
+    publishes atomically through `Hosted::File::WriteChangedBytes`.
 
 - **Concurrent Downloads.**
 

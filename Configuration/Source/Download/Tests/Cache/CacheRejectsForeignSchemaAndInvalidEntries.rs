@@ -6,8 +6,7 @@ fn Fn() {
 	let CachePath = Dir.path().join("Cache.json");
 
 	let Load_Text = |Text:&str| -> DownloadCache::Struct {
-		std::fs::write(&CachePath, Text)
-			.expect("the cache fixture is written");
+		std::fs::write(&CachePath, Text).expect("the cache fixture is written");
 
 		DownloadCache::Struct::Load(&CachePath)
 	};
@@ -27,38 +26,30 @@ fn Fn() {
 	);
 
 	assert!(
-		Load_Text(
-			r#"{"Entries":{"x86_64-pc-windows-msvc/NODE/24":24}}"#
-		)
-		.Entries
-		.is_empty(),
+		Load_Text(r#"{"Entries":{"x86_64-pc-windows-msvc/NODE/24":24}}"#)
+			.Entries
+			.is_empty(),
 		"a non-string version is refused"
 	);
 
 	assert!(
-		Load_Text(
-			r#"{"Entries":{"not-a-composite-key":"v24.24.0"}}"#
-		)
-		.Entries
-		.is_empty(),
+		Load_Text(r#"{"Entries":{"not-a-composite-key":"v24.24.0"}}"#)
+			.Entries
+			.is_empty(),
 		"a key without three segments is refused"
 	);
 
 	assert!(
-		Load_Text(
-			r#"{"Entries":{"x86_64-pc-windows-msvc/NODE/":"v24.24.0"}}"#
-		)
-		.Entries
-		.is_empty(),
+		Load_Text(r#"{"Entries":{"x86_64-pc-windows-msvc/NODE/":"v24.24.0"}}"#)
+			.Entries
+			.is_empty(),
 		"a key with an empty segment is refused"
 	);
 
 	assert!(
-		Load_Text(
-			r#"{"Entries":{"x86_64-pc-windows-msvc/NODE/24":""}}"#
-		)
-		.Entries
-		.is_empty(),
+		Load_Text(r#"{"Entries":{"x86_64-pc-windows-msvc/NODE/24":""}}"#)
+			.Entries
+			.is_empty(),
 		"an empty version is refused"
 	);
 
@@ -67,10 +58,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Valid
-			.Entries
-			.get("x86_64-pc-windows-msvc/NODE/24")
-			.map(String::as_str),
+		Valid.Entries.get("x86_64-pc-windows-msvc/NODE/24").map(String::as_str),
 		Some("v24.24.0"),
 		"a valid cache still loads"
 	);

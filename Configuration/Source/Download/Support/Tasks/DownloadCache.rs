@@ -6,10 +6,10 @@
 //!   version string that was last downloaded successfully; `Load` and `Save`
 //!   live in child leaves.
 //! - `Cache.json` is the external checked-in manifest at
-//!   `Element/SideCar/Cache.json` (read by Maintain's
-//!   `Build::Package::Source` and `Derive::Runtime::Extract`) and the external
-//!   wire file of the vendoring run; it is not internal derived state and
-//!   stays JSON with the exact `{ Entries }` schema.
+//!   `Element/SideCar/Cache.json` (read by Maintain's `Build::Package::Source`
+//!   and `Derive::Runtime::Extract`) and the external wire file of the
+//!   vendoring run; it is not internal derived state and stays JSON with the
+//!   exact `{ Entries }` schema.
 //! - `MUST` decode only the exact `Entries` field
 //!   (`#[serde(deny_unknown_fields)]`), so a foreign top-level field, a missing
 //!   `Entries` or a wrong-typed value is malformed.
