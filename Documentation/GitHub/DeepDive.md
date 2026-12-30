@@ -175,7 +175,7 @@ sequenceDiagram
 
 1. `Maintain Build` reads `NODE_VERSION` (from `--NodeVersion` or the
    `NODE_VERSION` environment variable).
-2. It detects the host target triple with `Build::Contract::Target::Detect::Fn`.
+2. It detects the host target triple with `BuildTarget::Detect::Fn`.
 3. It copies the host binary from this Element's `<triple>/NODE/<version>/`
    tree: `<triple>/NODE/<version>/node.exe` on Windows or
    `<triple>/NODE/<version>/bin/node` on Unix.
