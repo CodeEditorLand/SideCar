@@ -25,10 +25,10 @@
 	version = crate::CLI::Version::Identity,
 	about = "Download: vendor every missing or outdated sidecar binary"
 )]
-pub struct Struct {
+pub struct DownloadRootRow {
 	/// The verb to run, or none when the binary was started bare.
 	#[command(subcommand)]
-	pub Verb:Option<crate::CLI::Download::Verb::Enum>,
+	pub Verb:Option<crate::CLI::Download::Verb::DownloadVerbEnum>,
 }
 
 use clap::Parser;

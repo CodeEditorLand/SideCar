@@ -12,7 +12,7 @@
 //!
 //! - Never fails; a bad file starts the run with an empty cache.
 
-impl Struct {
+impl TasksDownloadCache {
 	/// Loads the cache from the `Cache.json` file in the base sidecar
 	/// directory. If the file is missing, unreadable, or malformed, it warns
 	/// and returns a new, empty cache.
@@ -68,4 +68,4 @@ use std::{fs, path::Path};
 
 use log::{info, warn};
 
-use super::Struct;
+use super::TasksDownloadCache;

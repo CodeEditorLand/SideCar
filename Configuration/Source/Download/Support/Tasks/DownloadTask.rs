@@ -14,7 +14,7 @@
 /// Created for each binary that needs downloading. Provides all paths,
 /// identifiers, and archive metadata needed by [`ProcessDownloadTask::Fn`](super::ProcessDownloadTask::Fn).
 #[derive(Clone, Debug)]
-pub(in super::super::super) struct Struct {
+pub(in super::super::super) struct TasksDownloadTask {
 	/// The name of the sidecar (e.g., "NODE").
 	pub(in super::super::super) SidecarName:String,
 
@@ -34,7 +34,7 @@ pub(in super::super::super) struct Struct {
 	pub(in super::super::super) DestinationDirectory:PathBuf,
 
 	/// The type of archive to be downloaded.
-	pub(in super::super::super) ArchiveType:ArchiveType::Enum,
+	pub(in super::super::super) ArchiveType:ArchiveType::TasksArchiveType,
 
 	/// The name of the root folder inside the archive once extracted.
 	pub(in super::super::super) ExtractedFolderName:String,

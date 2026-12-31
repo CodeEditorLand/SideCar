@@ -6,9 +6,9 @@ fn Fn() {
 
 	let CachePath = Dir.path().join("Cache.json");
 
-	assert!(DownloadCache::Struct::Load(&CachePath).Entries.is_empty());
+	assert!(DownloadCache::TasksDownloadCache::Load(&CachePath).Entries.is_empty());
 
-	let mut Cache = DownloadCache::Struct::default();
+	let mut Cache = DownloadCache::TasksDownloadCache::default();
 
 	Cache.Entries.insert(
 		"x86_64-unknown-linux-gnu/NODE/22".to_string(),
@@ -39,7 +39,7 @@ fn Fn() {
 		"the cache is tab-indented: {Text}"
 	);
 
-	let Loaded = DownloadCache::Struct::Load(&CachePath);
+	let Loaded = DownloadCache::TasksDownloadCache::Load(&CachePath);
 
 	assert_eq!(
 		Loaded.Entries.get("aarch64-apple-darwin/NODE/24").map(String::as_str),
@@ -56,7 +56,7 @@ fn Fn() {
 
 	std::fs::write(&CachePath, b"{ not json").expect("bad cache is written");
 
-	assert!(DownloadCache::Struct::Load(&CachePath).Entries.is_empty());
+	assert!(DownloadCache::TasksDownloadCache::Load(&CachePath).Entries.is_empty());
 }
 
 use super::super::super::Support::Tasks::DownloadCache;

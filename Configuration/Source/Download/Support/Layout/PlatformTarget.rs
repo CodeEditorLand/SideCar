@@ -14,7 +14,7 @@
 /// Holds all identifiers needed to construct download URLs and target paths
 /// for a given platform.
 #[derive(Clone, Debug)]
-pub(in super::super::super) struct Struct {
+pub(in super::super::super) struct LayoutPlatformTarget {
 	/// The identifier used in the download URL (e.g., "win-x64",
 	/// "linux-arm64").
 	pub(in super::super::super) DownloadIdentifier:String,

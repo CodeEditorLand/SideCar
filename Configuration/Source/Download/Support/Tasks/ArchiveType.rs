@@ -13,7 +13,7 @@
 /// Defines the type of archive being handled, which determines the extraction
 /// logic.
 #[derive(Clone, Debug, PartialEq)]
-pub(in super::super::super) enum Enum {
+pub(in super::super::super) enum TasksArchiveType {
 	/// A ZIP archive (Windows distributions).
 	Zip,
 

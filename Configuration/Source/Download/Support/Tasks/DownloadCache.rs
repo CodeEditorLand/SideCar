@@ -34,14 +34,14 @@ mod Save;
 /// that was last downloaded successfully.
 #[derive(Serialize, Deserialize, Debug, Default)]
 #[serde(deny_unknown_fields)]
-pub(in super::super::super) struct Struct {
+pub(in super::super::super) struct TasksDownloadCache {
 	/// The core data structure for the cache.
 	/// Key: A unique string like "x86_64-pc-windows-msvc/NODE/24".
 	/// Value: The full version string, like "v24.0.0".
 	pub(in super::super::super) Entries:BBTreeMap<String, String>,
 }
 
-impl Struct {
+impl TasksDownloadCache {
 	/// Refuse a key that is not `<triple>/<sidecar>/<major>` with non-empty
 	/// segments or a value that is an empty version string.
 	pub(in super::super::super) fn Validate(&self) -> Result<(), String> {

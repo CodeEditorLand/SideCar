@@ -12,7 +12,7 @@
 /// Fetches the official Node.js versions index from nodejs.org.
 pub(in super::super::super) async fn Fn(
 	Client:&Client,
-) -> Result<Vec<NodeVersionInfo::Struct>> {
+) -> Result<Vec<NodeVersionInfo::NetworkNodeVersionInfo>> {
 	info!("Fetching Node.js version index for resolving versions...");
 
 	let Response = Client
@@ -30,7 +30,7 @@ pub(in super::super::super) async fn Fn(
 	));
 
 	Ok(Response
-		.json::<Vec<NodeVersionInfo::Struct>>()
+		.json::<Vec<NodeVersionInfo::NetworkNodeVersionInfo>>()
 		.await
 		.context("Failed to parse Node.js version index JSON.")?)
 }

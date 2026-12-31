@@ -2,7 +2,7 @@
 
 #[test]
 fn Fn() {
-	let Parsed = LibrarySideCar::CLI::Serve::Root::Struct::try_parse_from([
+	let Parsed = LibrarySideCar::CLI::Serve::Root::ServeRootRow::try_parse_from([
 		"SideCarServe",
 		"Serve",
 		"--Tree",
@@ -15,7 +15,7 @@ fn Fn() {
 	.expect("the Serve verb parses");
 
 	match Parsed.Verb {
-		Some(LibrarySideCar::CLI::Serve::Verb::Enum::Serve {
+		Some(LibrarySideCar::CLI::Serve::Verb::ServeVerbEnum::Serve {
 			Tree,
 			Node,
 			Port,
@@ -37,7 +37,7 @@ fn Fn() {
 	}
 
 	assert!(
-		LibrarySideCar::CLI::Serve::Root::Struct::try_parse_from([
+		LibrarySideCar::CLI::Serve::Root::ServeRootRow::try_parse_from([
 			"SideCarServe"
 		])
 		.expect("the bare SideCarServe parser succeeds")
@@ -46,7 +46,7 @@ fn Fn() {
 	);
 
 	assert!(
-		LibrarySideCar::CLI::Serve::Root::Struct::try_parse_from([
+		LibrarySideCar::CLI::Serve::Root::ServeRootRow::try_parse_from([
 			"SideCarServe",
 			"serve"
 		])
@@ -55,7 +55,7 @@ fn Fn() {
 	);
 
 	assert!(
-		LibrarySideCar::CLI::Serve::Root::Struct::try_parse_from([
+		LibrarySideCar::CLI::Serve::Root::ServeRootRow::try_parse_from([
 			"SideCarServe",
 			"Serve",
 			"--Port"

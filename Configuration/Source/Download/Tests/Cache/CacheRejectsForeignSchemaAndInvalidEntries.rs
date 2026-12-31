@@ -5,10 +5,10 @@ fn Fn() {
 
 	let CachePath = Dir.path().join("Cache.json");
 
-	let Load_Text = |Text:&str| -> DownloadCache::Struct {
+	let Load_Text = |Text:&str| -> DownloadCache::TasksDownloadCache {
 		std::fs::write(&CachePath, Text).expect("the cache fixture is written");
 
-		DownloadCache::Struct::Load(&CachePath)
+		DownloadCache::TasksDownloadCache::Load(&CachePath)
 	};
 
 	assert!(
@@ -63,7 +63,7 @@ fn Fn() {
 		"a valid cache still loads"
 	);
 
-	let mut Invalid = DownloadCache::Struct::default();
+	let mut Invalid = DownloadCache::TasksDownloadCache::default();
 
 	Invalid
 		.Entries
@@ -85,7 +85,7 @@ fn Fn() {
 		std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("Cache.json");
 
 	assert!(
-		!DownloadCache::Struct::Load(&Checked_In).Entries.is_empty(),
+		!DownloadCache::TasksDownloadCache::Load(&Checked_In).Entries.is_empty(),
 		"the checked-in Cache.json still validates"
 	);
 }

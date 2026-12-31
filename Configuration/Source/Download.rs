@@ -115,7 +115,7 @@ pub async fn Fn() -> Result<()> {
 	// (it discards the `OnceLock::set` result at :25 and still reaches
 	// CaptureSession at :47), so a second call emits a duplicate session
 	// event. Tier::SideCar is the correct context for both entry points.
-	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::Enum::SideCar)
+	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::TelemetryTier::SideCar)
 		.await;
 
 	Logger::Fn();
@@ -141,7 +141,7 @@ pub async fn Fn() -> Result<()> {
 	let CachePath = BaseSidecarDirectory.join("Cache.json");
 
 	let Cache = Arc::new(Mutex::new(
-		Support::Tasks::DownloadCache::Struct::Load(&CachePath),
+		Support::Tasks::DownloadCache::TasksDownloadCache::Load(&CachePath),
 	));
 
 	// Defensive: a zero duration would disable the bound and reintroduce the
@@ -301,11 +301,11 @@ pub async fn Fn() -> Result<()> {
 						FullVersion, Platform.DownloadIdentifier
 					);
 
-					TasksToRun.push(Support::Tasks::DownloadTask::Struct {
+					TasksToRun.push(Support::Tasks::DownloadTask::TasksDownloadTask {
 						ArchiveType:if ArchiveExtension == "zip" {
-							Support::Tasks::ArchiveType::Enum::Zip
+							Support::Tasks::ArchiveType::TasksArchiveType::Zip
 						} else {
-							Support::Tasks::ArchiveType::Enum::TarGz
+							Support::Tasks::ArchiveType::TasksArchiveType::TarGz
 						},
 
 						DestinationDirectory,

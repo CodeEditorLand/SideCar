@@ -3,25 +3,25 @@
 #[test]
 fn Fn() {
 	assert!(
-		LibrarySideCar::CLI::Root::Struct::try_parse_from(["SideCar"])
+		LibrarySideCar::CLI::Root::CLIRootRow::try_parse_from(["SideCar"])
 			.expect("the bare SideCar parser succeeds")
 			.Verb
 			.is_none(),
 		"a bare invocation has no verb"
 	);
 
-	let Vendor = LibrarySideCar::CLI::Root::Struct::try_parse_from([
+	let Vendor = LibrarySideCar::CLI::Root::CLIRootRow::try_parse_from([
 		"SideCar", "Vendor",
 	])
 	.expect("the Vendor verb parses");
 
 	assert!(matches!(
 		Vendor.Verb,
-		Some(LibrarySideCar::CLI::Verb::Enum::Vendor)
+		Some(LibrarySideCar::CLI::Verb::CLIVerbEnum::Vendor)
 	));
 
 	assert!(
-		LibrarySideCar::CLI::Root::Struct::try_parse_from([
+		LibrarySideCar::CLI::Root::CLIRootRow::try_parse_from([
 			"SideCar", "vendor"
 		])
 		.is_err(),

@@ -21,10 +21,10 @@
 /// # Errors
 ///
 /// Returns the vendoring error from `Download::Fn`.
-pub fn Fn(Verb:Option<Enum>) -> anyhow::Result<()> {
+pub fn Fn(Verb:Option<CLIVerbEnum>) -> anyhow::Result<()> {
 	match Verb {
-		None | Some(Enum::Vendor) => crate::Download::Fn(),
+		None | Some(CLIVerbEnum::Vendor) => crate::Download::Fn(),
 	}
 }
 
-use crate::CLI::Verb::Enum;
+use crate::CLI::Verb::CLIVerbEnum;

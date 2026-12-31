@@ -37,7 +37,7 @@
 )]
 
 fn main() {
-	match CLI::Serve::Run::Fn(CLI::Serve::Root::Struct::parse().Verb) {
+	match CLI::Serve::Run::Fn(CLI::Serve::Root::ServeRootRow::parse().Verb) {
 		Ok(()) => {},
 
 		Err(Cause) => {

@@ -15,7 +15,7 @@
 /// Performs a full extraction of zip or tar.gz archives to ensure a complete
 /// distribution.
 pub(in super::super::super) fn Fn(
-	ArchiveType:&ArchiveType::Enum,
+	ArchiveType:&ArchiveType::TasksArchiveType,
 
 	ArchivePath:&Path,
 
@@ -24,13 +24,13 @@ pub(in super::super::super) fn Fn(
 	info!("Performing a full extraction of the archive...");
 
 	match ArchiveType {
-		ArchiveType::Enum::Zip => {
+		ArchiveType::TasksArchiveType::Zip => {
 			let mut Archive = zip::ZipArchive::new(File::open(ArchivePath)?)?;
 
 			Archive.extract(ExtractionDirectory)?;
 		},
 
-		ArchiveType::Enum::TarGz => {
+		ArchiveType::TasksArchiveType::TarGz => {
 			let mut Archive = tar::Archive::new(flate2::read::GzDecoder::new(
 				File::open(ArchivePath)?,
 			));

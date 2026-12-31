@@ -43,11 +43,11 @@ mod Tests;
 ///
 /// Returns a message when the tree or the Node binary cannot be resolved or
 /// the child cannot start.
-pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
+pub fn Fn(Verb:Option<ServeVerbEnum>) -> Result<(), String> {
 	let (TreeArg, NodeArg, PortArg) = match Verb {
 		None => (None, None, None),
 
-		Some(Enum::Serve { Tree, Node, Port }) => (Tree, Node, Port),
+		Some(ServeVerbEnum::Serve { Tree, Node, Port }) => (Tree, Node, Port),
 	};
 
 	let Port = PortArg
@@ -89,4 +89,4 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 
 use std::process::Command;
 
-use crate::CLI::Serve::Verb::Enum;
+use crate::CLI::Serve::Verb::ServeVerbEnum;

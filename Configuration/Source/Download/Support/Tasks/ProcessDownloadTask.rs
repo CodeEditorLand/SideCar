@@ -15,11 +15,11 @@
 ///
 /// Designed to run concurrently for multiple tasks via Tokio tasks.
 pub(in super::super::super) async fn Fn(
-	Task:DownloadTask::Struct,
+	Task:DownloadTask::TasksDownloadTask,
 
 	Client:Client,
 
-	Cache:Arc<Mutex<DownloadCache::Struct>>,
+	Cache:Arc<Mutex<DownloadCache::TasksDownloadCache>>,
 ) -> Result<()> {
 	// Create the temporary directory inside the designated "Temporary"
 	// subfolder.

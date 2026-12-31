@@ -25,10 +25,10 @@
 	version = crate::CLI::Version::Identity,
 	about = "SideCarServe: launch the node server for a derived tree"
 )]
-pub struct Struct {
+pub struct ServeRootRow {
 	/// The verb to run, or none when the binary was started bare.
 	#[command(subcommand)]
-	pub Verb:Option<crate::CLI::Serve::Verb::Enum>,
+	pub Verb:Option<crate::CLI::Serve::Verb::ServeVerbEnum>,
 }
 
 use clap::Parser;

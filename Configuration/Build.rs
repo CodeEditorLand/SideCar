@@ -35,7 +35,7 @@
 )]
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-	let mut Directives = Compositional::Build::Build::Struct::New();
+	let mut Directives = Compositional::Build::Build::BuildBuild::New();
 
 	Compositional::Environment::Manifest::Package_Boilerplate::Fn(
 		&mut Directives,

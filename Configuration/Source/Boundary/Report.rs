@@ -11,7 +11,7 @@
 //! - Scans text, not a Rust AST.
 
 /// Builds the boundary report for `SideCarRoot`.
-pub fn Fn(SideCarRoot:&Path) -> Result<Summary::Type, String> {
+pub fn Fn(SideCarRoot:&Path) -> Result<Summary::BoundarySummaryType, String> {
 	Common::Boundary::Report_With(SideCarRoot, true)
 }
 

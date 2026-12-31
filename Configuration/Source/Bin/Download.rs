@@ -37,7 +37,7 @@
 )]
 
 fn main() {
-	match CLI::Download::Run::Fn(CLI::Download::Root::Struct::parse().Verb) {
+	match CLI::Download::Run::Fn(CLI::Download::Root::DownloadRootRow::parse().Verb) {
 		Ok(()) => {},
 
 		Err(Cause) => {

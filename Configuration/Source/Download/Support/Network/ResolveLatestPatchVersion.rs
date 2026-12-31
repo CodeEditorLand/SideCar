@@ -16,7 +16,7 @@
 pub(in super::super::super) fn Fn(
 	MajorVersion:&str,
 
-	AllVersions:&[NodeVersionInfo::Struct],
+	AllVersions:&[NodeVersionInfo::NetworkNodeVersionInfo],
 ) -> Option<String> {
 	let VersionPrefix = format!("v{}.", MajorVersion);
 
