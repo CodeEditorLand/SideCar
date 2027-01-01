@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of SideCarServe verbs, one variant per command
+//! - `ServeVerbEnum`: the closed set of SideCarServe verbs, one variant per command
 //!   spelling (`Serve`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit

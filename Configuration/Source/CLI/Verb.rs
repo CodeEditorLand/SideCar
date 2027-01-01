@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of SideCar verbs, one variant per command spelling
+//! - `CLIVerbEnum`: the closed set of SideCar verbs, one variant per command spelling
 //!   (`Vendor`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   (mechanism: explicit attributes; no `rename_all`).

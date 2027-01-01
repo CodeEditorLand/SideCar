@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: all paths, identifiers and archive metadata needed by
+//! - `TasksDownloadTask`: all paths, identifiers and archive metadata needed by
 //!   `ProcessDownloadTask::Fn`.
 //!
 //! ## Limits

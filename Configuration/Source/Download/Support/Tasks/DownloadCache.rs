@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: maps a composite key (sidecar/version/platform) to the full
+//! - `TasksDownloadCache`: maps a composite key (sidecar/version/platform) to the full
 //!   version string that was last downloaded successfully; `Load` and `Save`
 //!   live in child leaves.
 //! - `Cache.json` is the external checked-in manifest at

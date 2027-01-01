@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the full release version string deserialized from the
+//! - `NetworkNodeVersionInfo`: the full release version string deserialized from the
 //!   `nodejs.org` versions index.
 //!
 //! ## Limits

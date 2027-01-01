@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the download identifier, archive extension and Tauri target
+//! - `LayoutPlatformTarget`: the download identifier, archive extension and Tauri target
 //!   triple for one platform row.
 //!
 //! ## Limits

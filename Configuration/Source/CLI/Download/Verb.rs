@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of Download verbs, one variant per command spelling
+//! - `DownloadVerbEnum`: the closed set of Download verbs, one variant per command spelling
 //!   (`Vendor`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   (mechanism: explicit attributes; no `rename_all`).

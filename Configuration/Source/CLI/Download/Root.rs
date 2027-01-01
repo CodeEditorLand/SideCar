@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the clap root parser named `Download` with one optional
+//! - `DownloadRootRow`: the clap root parser named `Download` with one optional
 //!   `CLI::Download::Verb::DownloadVerbEnum` subcommand.
 //! - `MUST` an absent verb yield `None`; `CLI::Download::Run::Fn` dispatches
 //!   the declared default `Vendor` verb for it (mechanism: `Option` field).
