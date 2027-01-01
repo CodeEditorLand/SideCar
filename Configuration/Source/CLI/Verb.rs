@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `CLIVerbEnum`: the closed set of SideCar verbs, one variant per command spelling
-//!   (`Vendor`).
+//! - `CLIVerbEnum`: the closed set of SideCar verbs, one variant per command
+//!   spelling (`Vendor`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   (mechanism: explicit attributes; no `rename_all`).
 //! - `MUST` match this enum exhaustively in `CLI::Run::Fn` (mechanism: `match`
@@ -22,7 +22,6 @@
 /// The SideCar verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum CLIVerbEnum {
-
 	/// Vendor every missing or outdated sidecar binary
 	#[command(name = "Vendor")]
 	Vendor,

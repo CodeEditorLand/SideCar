@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Vec<PlatformTarget::LayoutPlatformTarget>`: the five target triples SideCar
-//!   vendors Node for (win-x64, linux-x64, linux-arm64, darwin-x64,
-//!   darwin-arm64).
+//! - `Fn() -> Vec<PlatformTarget::LayoutPlatformTarget>`: the five target
+//!   triples SideCar vendors Node for (win-x64, linux-x64, linux-arm64,
+//!   darwin-x64, darwin-arm64).
 //!
 //! ## Limits
 //!
@@ -12,47 +12,43 @@
 
 /// Defines the matrix of platforms to target. Each entry specifies how to
 /// download and identify binaries for a specific architecture.
-pub(in super::super::super) fn Fn() -> Vec<PlatformTarget::LayoutPlatformTarget> {
-
+pub(in super::super::super) fn Fn() -> Vec<PlatformTarget::LayoutPlatformTarget>
+{
 	vec![
 		PlatformTarget::LayoutPlatformTarget {
-			DownloadIdentifier:"win-x64".to_string(),
+			DownloadIdentifier: "win-x64".to_string(),
 
-			ArchiveExtension:"zip".to_string(),
+			ArchiveExtension: "zip".to_string(),
 
-			TauriTargetTriple:"x86_64-pc-windows-msvc".to_string(),
+			TauriTargetTriple: "x86_64-pc-windows-msvc".to_string(),
 		},
-
 		PlatformTarget::LayoutPlatformTarget {
-			DownloadIdentifier:"linux-x64".to_string(),
+			DownloadIdentifier: "linux-x64".to_string(),
 
-			ArchiveExtension:"tar.gz".to_string(),
+			ArchiveExtension: "tar.gz".to_string(),
 
-			TauriTargetTriple:"x86_64-unknown-linux-gnu".to_string(),
+			TauriTargetTriple: "x86_64-unknown-linux-gnu".to_string(),
 		},
-
 		PlatformTarget::LayoutPlatformTarget {
-			DownloadIdentifier:"linux-arm64".to_string(),
+			DownloadIdentifier: "linux-arm64".to_string(),
 
-			ArchiveExtension:"tar.gz".to_string(),
+			ArchiveExtension: "tar.gz".to_string(),
 
-			TauriTargetTriple:"aarch64-unknown-linux-gnu".to_string(),
+			TauriTargetTriple: "aarch64-unknown-linux-gnu".to_string(),
 		},
-
 		PlatformTarget::LayoutPlatformTarget {
-			DownloadIdentifier:"darwin-x64".to_string(),
+			DownloadIdentifier: "darwin-x64".to_string(),
 
-			ArchiveExtension:"tar.gz".to_string(),
+			ArchiveExtension: "tar.gz".to_string(),
 
-			TauriTargetTriple:"x86_64-apple-darwin".to_string(),
+			TauriTargetTriple: "x86_64-apple-darwin".to_string(),
 		},
-
 		PlatformTarget::LayoutPlatformTarget {
-			DownloadIdentifier:"darwin-arm64".to_string(),
+			DownloadIdentifier: "darwin-arm64".to_string(),
 
-			ArchiveExtension:"tar.gz".to_string(),
+			ArchiveExtension: "tar.gz".to_string(),
 
-			TauriTargetTriple:"aarch64-apple-darwin".to_string(),
+			TauriTargetTriple: "aarch64-apple-darwin".to_string(),
 		},
 	]
 }

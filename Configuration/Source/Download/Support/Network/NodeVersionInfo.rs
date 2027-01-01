@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `NetworkNodeVersionInfo`: the full release version string deserialized from the
-//!   `nodejs.org` versions index.
+//! - `NetworkNodeVersionInfo`: the full release version string deserialized
+//!   from the `nodejs.org` versions index.
 //!
 //! ## Limits
 //!
@@ -14,9 +14,8 @@
 /// Deserialized from the JSON response returned by the versions endpoint.
 #[derive(Deserialize, Debug)]
 pub(in super::super::super) struct NetworkNodeVersionInfo {
-
 	/// The full release version string (e.g., `"v24.0.0"`).
-	pub(in super::super::super) version:String,
+	pub(in super::super::super) version: String,
 }
 
 use serde::Deserialize;

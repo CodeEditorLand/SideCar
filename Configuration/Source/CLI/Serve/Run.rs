@@ -43,8 +43,7 @@ mod Tests;
 ///
 /// Returns a message when the tree or the Node binary cannot be resolved or
 /// the child cannot start.
-pub fn Fn(Verb:Option<ServeVerbEnum>) -> Result<(), String> {
-
+pub fn Fn(Verb: Option<ServeVerbEnum>) -> Result<(), String> {
 	let (TreeArg, NodeArg, PortArg) = match Verb {
 		None => (None, None, None),
 
@@ -60,7 +59,6 @@ pub fn Fn(Verb:Option<ServeVerbEnum>) -> Result<(), String> {
 	if !Tree.join("serve.js").is_file() {
 		return Err(format!(
 			"{} has no serve.js - run `Rest Server` first",
-
 			Tree.display()
 		));
 	}
@@ -69,9 +67,7 @@ pub fn Fn(Verb:Option<ServeVerbEnum>) -> Result<(), String> {
 
 	Hosted::BestEffort_Stdout!(
 		"SideCarServe: {} serve.js --port {Port} (in {})\n",
-
 		Node.display(),
-
 		Tree.display()
 	);
 
@@ -82,7 +78,6 @@ pub fn Fn(Verb:Option<ServeVerbEnum>) -> Result<(), String> {
 		.arg("--without-connection-token")
 		.current_dir(&Tree)
 		.status()
-
 	{
 		Ok(Each) => {
 			std::process::exit(Each.code().unwrap_or(1));

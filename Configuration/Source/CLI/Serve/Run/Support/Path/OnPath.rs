@@ -14,11 +14,10 @@
 ///
 /// Probes `Name` and `Name` plus each suffix from `Suffixes::Fn` in each
 /// `PATH` directory; returns the first regular file found.
-pub(in super::super::super) fn Fn(Name:&str) -> Option<PathBuf> {
-
+pub(in super::super::super) fn Fn(Name: &str) -> Option<PathBuf> {
 	let Paths = Hosted::Environment::Read::OS("PATH")?;
 
-	let Directories:Vec<PathBuf> = std::env::split_paths(&Paths).collect();
+	let Directories: Vec<PathBuf> = std::env::split_paths(&Paths).collect();
 
 	Probe::Fn(&Directories, &Candidates::Fn(Name, &Suffixes::Fn()))
 }

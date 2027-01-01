@@ -14,11 +14,10 @@
 /// version in the fetched index (e.g., "v22.3.0"); the index is ordered
 /// newest first, so this is the latest patch for that major.
 pub(in super::super::super) fn Fn(
-	MajorVersion:&str,
+	MajorVersion: &str,
 
-	AllVersions:&[NodeVersionInfo::NetworkNodeVersionInfo],
+	AllVersions: &[NodeVersionInfo::NetworkNodeVersionInfo],
 ) -> Option<String> {
-
 	let VersionPrefix = format!("v{}.", MajorVersion);
 
 	AllVersions

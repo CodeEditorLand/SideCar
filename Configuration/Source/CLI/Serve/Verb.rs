@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ServeVerbEnum`: the closed set of SideCarServe verbs, one variant per command
-//!   spelling (`Serve`).
+//! - `ServeVerbEnum`: the closed set of SideCarServe verbs, one variant per
+//!   command spelling (`Serve`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit
 //!   attributes; no `rename_all`).
@@ -23,21 +23,20 @@
 /// The SideCarServe verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum ServeVerbEnum {
-
 	/// Launch the node server for a derived tree
 	#[command(name = "Serve")]
 	Serve {
 		/// The derived tree holding `serve.js`
 		#[arg(long = "Tree", alias = "tree")]
-		Tree:Option<PathBuf>,
+		Tree: Option<PathBuf>,
 
 		/// The Node binary to run
 		#[arg(long = "Node", alias = "node")]
-		Node:Option<PathBuf>,
+		Node: Option<PathBuf>,
 
 		/// The port the server listens on
 		#[arg(long = "Port", alias = "port")]
-		Port:Option<String>,
+		Port: Option<String>,
 	},
 }
 

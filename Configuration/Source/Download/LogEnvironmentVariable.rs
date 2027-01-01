@@ -14,4 +14,4 @@
 /// [`Logger::Fn`](super::Logger::Fn) reads this variable, defaulting to
 /// `"info"` if unset. Supported levels: `error`, `warn`, `info`, `debug`,
 /// `trace`.
-pub const Const:&str = "RUST_LOG";
+pub const Const: &str = "RUST_LOG";

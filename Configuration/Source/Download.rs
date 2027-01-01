@@ -5,11 +5,12 @@
 //! - `Fn() -> Result<()>`: initialises telemetry once (`Tier::SideCar`), sets
 //!   the logger (`Logger::Fn`), resolves the base directory
 //!   (`GetBaseSidecarDirectory::Fn`), updates `.gitattributes`
-//!   (`UpdateGitattributes::Fn`), loads `Cache.json` (`DownloadCache::TasksDownloadCache`),
-//!   fetches the Node.js index (`FetchNodeVersions::Fn`), and concurrently
-//!   downloads, extracts and installs every missing or outdated `NODE` major
-//!   (16 through 24) for the five platform triples into
-//!   `<Triple>/<SidecarName>/<MajorVersion>`, then saves the cache.
+//!   (`UpdateGitattributes::Fn`), loads `Cache.json`
+//!   (`DownloadCache::TasksDownloadCache`), fetches the Node.js index
+//!   (`FetchNodeVersions::Fn`), and concurrently downloads, extracts and
+//!   installs every missing or outdated `NODE` major (16 through 24) for the
+//!   five platform triples into `<Triple>/<SidecarName>/<MajorVersion>`, then
+//!   saves the cache.
 //! - A cache entry whose version equals the resolved latest patch skips its
 //!   task only while the destination directory exists; a cached-but-missing
 //!   install is scheduled again.
@@ -115,8 +116,10 @@ pub async fn Fn() -> Result<()> {
 	// (it discards the `OnceLock::set` result at :25 and still reaches
 	// CaptureSession at :47), so a second call emits a duplicate session
 	// event. Tier::SideCar is the correct context for both entry points.
-	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::TelemetryTier::SideCar)
-		.await;
+	Common::Telemetry::Initialize::Fn(
+		Common::Telemetry::Tier::TelemetryTier::SideCar,
+	)
+	.await;
 
 	Logger::Fn();
 
@@ -301,29 +304,33 @@ pub async fn Fn() -> Result<()> {
 						FullVersion, Platform.DownloadIdentifier
 					);
 
-					TasksToRun.push(Support::Tasks::DownloadTask::TasksDownloadTask {
-						ArchiveType:if ArchiveExtension == "zip" {
-							Support::Tasks::ArchiveType::TasksArchiveType::Zip
-						} else {
-							Support::Tasks::ArchiveType::TasksArchiveType::TarGz
+					TasksToRun.push(
+						Support::Tasks::DownloadTask::TasksDownloadTask {
+							ArchiveType: if ArchiveExtension == "zip" {
+								Support::Tasks::ArchiveType::TasksArchiveType::Zip
+							} else {
+								Support::Tasks::ArchiveType::TasksArchiveType::TarGz
+							},
+
+							DestinationDirectory,
+
+							DownloadURL,
+
+							ExtractedFolderName,
+
+							FullVersion,
+
+							MajorVersion: MajorVersion.clone(),
+
+							SidecarName: SidecarName.clone(),
+
+							TauriTargetTriple: Platform
+								.TauriTargetTriple
+								.clone(),
+
+							TempParentDirectory: TempDownloadsDirectory.clone(),
 						},
-
-						DestinationDirectory,
-
-						DownloadURL,
-
-						ExtractedFolderName,
-
-						FullVersion,
-
-						MajorVersion:MajorVersion.clone(),
-
-						SidecarName:SidecarName.clone(),
-
-						TauriTargetTriple:Platform.TauriTargetTriple.clone(),
-
-						TempParentDirectory:TempDownloadsDirectory.clone(),
-					});
+					);
 				}
 
 				// To add Deno, you would add an `else if SidecarName == "DENO"`
@@ -370,7 +377,7 @@ pub async fn Fn() -> Result<()> {
 		// were attempted (a missing/zero count can never read as success).
 		let TotalTasks = Results.len();
 
-		let mut ErrorsEncountered:usize = 0;
+		let mut ErrorsEncountered: usize = 0;
 
 		for TaskResult in Results {
 			match TaskResult {

@@ -2,16 +2,15 @@
 
 #[test]
 fn Fn() {
-
 	let Dir = tempfile::tempdir().expect("a temporary directory");
 
 	let Error = LibrarySideCar::CLI::Serve::Run::Fn(Some(
 		LibrarySideCar::CLI::Serve::Verb::ServeVerbEnum::Serve {
-			Tree:Some(Dir.path().to_path_buf()),
+			Tree: Some(Dir.path().to_path_buf()),
 
-			Node:None,
+			Node: None,
 
-			Port:None,
+			Port: None,
 		},
 	))
 	.expect_err("a tree without serve.js is refused");

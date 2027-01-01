@@ -15,13 +15,12 @@
 /// Performs a full extraction of zip or tar.gz archives to ensure a complete
 /// distribution.
 pub(in super::super::super) fn Fn(
-	ArchiveType:&ArchiveType::TasksArchiveType,
+	ArchiveType: &ArchiveType::TasksArchiveType,
 
-	ArchivePath:&Path,
+	ArchivePath: &Path,
 
-	ExtractionDirectory:&Path,
+	ExtractionDirectory: &Path,
 ) -> Result<()> {
-
 	info!("Performing a full extraction of the archive...");
 
 	match ArchiveType {
@@ -46,7 +45,6 @@ pub(in super::super::super) fn Fn(
 use std::{fs::File, path::Path};
 
 use anyhow::Result;
-
 use log::info;
 
 use super::ArchiveType;

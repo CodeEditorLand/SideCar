@@ -12,8 +12,7 @@
 //! - Runs the silent-null scan; text-only.
 
 /// Hard boundary gate: returns the exact counts when green, refuses otherwise.
-pub fn Fn(SideCarRoot:&Path) -> Result<String, String> {
-
+pub fn Fn(SideCarRoot: &Path) -> Result<String, String> {
 	Common::Boundary::Check_Named(SideCarRoot, "sidecar", true)
 }
 

@@ -28,7 +28,7 @@
 pub struct DownloadRootRow {
 	/// The verb to run, or none when the binary was started bare.
 	#[command(subcommand)]
-	pub Verb:Option<crate::CLI::Download::Verb::DownloadVerbEnum>,
+	pub Verb: Option<crate::CLI::Download::Verb::DownloadVerbEnum>,
 }
 
 use clap::Parser;

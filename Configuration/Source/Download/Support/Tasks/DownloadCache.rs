@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `TasksDownloadCache`: maps a composite key (sidecar/version/platform) to the full
-//!   version string that was last downloaded successfully; `Load` and `Save`
-//!   live in child leaves.
+//! - `TasksDownloadCache`: maps a composite key (sidecar/version/platform) to
+//!   the full version string that was last downloaded successfully; `Load` and
+//!   `Save` live in child leaves.
 //! - `Cache.json` is the external checked-in manifest at
 //!   `Element/SideCar/Cache.json` (read by Maintain's `Build::Package::Source`
 //!   and `Derive::Runtime::Extract`) and the external wire file of the
@@ -35,15 +35,13 @@ mod Save;
 #[derive(Serialize, Deserialize, Debug, Default)]
 #[serde(deny_unknown_fields)]
 pub(in super::super::super) struct TasksDownloadCache {
-
 	/// The core data structure for the cache.
 	/// Key: A unique string like "x86_64-pc-windows-msvc/NODE/24".
 	/// Value: The full version string, like "v24.0.0".
-	pub(in super::super::super) Entries:BBTreeMap<String, String>,
+	pub(in super::super::super) Entries: BBTreeMap<String, String>,
 }
 
 impl TasksDownloadCache {
-
 	/// Refuse a key that is not `<triple>/<sidecar>/<major>` with non-empty
 	/// segments or a value that is an empty version string.
 	pub(in super::super::super) fn Validate(&self) -> Result<(), String> {
@@ -52,11 +50,8 @@ impl TasksDownloadCache {
 
 			let (Some(Triple), Some(Sidecar), Some(Major), None) = (
 				Segments.next(),
-
 				Segments.next(),
-
 				Segments.next(),
-
 				Segments.next(),
 			) else {
 				return Err(format!(
@@ -78,5 +73,4 @@ impl TasksDownloadCache {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};

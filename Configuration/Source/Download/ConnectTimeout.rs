@@ -15,6 +15,6 @@
 /// seconds bounds DNS resolution and a stalled handshake without rejecting a
 /// slow-but-live network, and is applied to every request made with the
 /// client (the version index fetch and each archive download).
-pub const Const:Duration = Duration::from_secs(30);
+pub const Const: Duration = Duration::from_secs(30);
 
 use std::time::Duration;

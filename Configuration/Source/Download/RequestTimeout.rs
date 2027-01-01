@@ -17,6 +17,6 @@
 /// request (connect, response headers, and the streamed body at
 /// `DownloadFile::Fn`) while leaving ample room for a legitimate large
 /// download.
-pub const Const:Duration = Duration::from_secs(600);
+pub const Const: Duration = Duration::from_secs(600);
 
 use std::time::Duration;

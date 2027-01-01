@@ -13,11 +13,13 @@
 /// Selects the vendored Node binary under `Root` from the highest version
 /// directory that holds `<version>/bin/<Binary>` (Unix distributions) or
 /// `<version>/<Binary>` (Windows distributions), if one exists.
-pub(in super::super::super) fn Fn(Root:&Path, Binary:&str) -> Option<PathBuf> {
-
+pub(in super::super::super) fn Fn(
+	Root: &Path,
+	Binary: &str,
+) -> Option<PathBuf> {
 	let Entries = std::fs::read_dir(Root).ok()?;
 
-	let mut Versions:Vec<(String, PathBuf)> = Entries
+	let mut Versions: Vec<(String, PathBuf)> = Entries
 		.flatten()
 		.filter_map(|Each| {
 			let Version = Each.file_name().to_string_lossy().to_string();

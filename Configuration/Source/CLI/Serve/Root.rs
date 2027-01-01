@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ServeRootRow`: the clap root parser named `SideCarServe` with one optional
-//!   `CLI::Serve::Verb::ServeVerbEnum` subcommand.
+//! - `ServeRootRow`: the clap root parser named `SideCarServe` with one
+//!   optional `CLI::Serve::Verb::ServeVerbEnum` subcommand.
 //! - `MUST` an absent verb yield `None`; `CLI::Serve::Run::Fn` dispatches the
 //!   declared default `Serve` verb for it (mechanism: `Option` field).
 //! - Refuses a global flag table: the parser has no flag fields; flags belong
@@ -28,7 +28,7 @@
 pub struct ServeRootRow {
 	/// The verb to run, or none when the binary was started bare.
 	#[command(subcommand)]
-	pub Verb:Option<crate::CLI::Serve::Verb::ServeVerbEnum>,
+	pub Verb: Option<crate::CLI::Serve::Verb::ServeVerbEnum>,
 }
 
 use clap::Parser;

@@ -12,13 +12,12 @@
 /// Resolves the tree directory from the explicit path, the `LandTree`
 /// environment value, then `Current` when it holds `serve.js`.
 pub(in super::super::super) fn Fn(
-	Explicit:Option<PathBuf>,
+	Explicit: Option<PathBuf>,
 
-	EnvTree:Option<String>,
+	EnvTree: Option<String>,
 
-	Current:PathBuf,
+	Current: PathBuf,
 ) -> Result<PathBuf, String> {
-
 	if let Some(Each) = Explicit {
 		return Ok(Each);
 	}

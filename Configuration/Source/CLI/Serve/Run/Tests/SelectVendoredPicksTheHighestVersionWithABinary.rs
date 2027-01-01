@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Root = tempfile::tempdir().expect("a temporary directory");
 
 	for Version in ["9", "23", "24"] {
@@ -19,7 +18,6 @@ fn Fn() {
 
 	assert_eq!(
 		SelectVendored::Fn(Root.path(), "node"),
-
 		Some(Root.path().join("24").join("bin").join("node"))
 	);
 

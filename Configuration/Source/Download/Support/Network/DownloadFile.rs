@@ -17,13 +17,12 @@
 /// the caller forever. Any error here is returned to `ProcessDownloadTask::Fn`,
 /// which reports it and lets `Fn` fail the whole pipeline (non-zero exit).
 pub(in super::super::super) async fn Fn(
-	Client:&Client,
+	Client: &Client,
 
-	URL:&str,
+	URL: &str,
 
-	DestinationPath:&Path,
+	DestinationPath: &Path,
 ) -> Result<()> {
-
 	let mut Response = Client
 		.get(URL)
 		.send()
@@ -42,7 +41,7 @@ pub(in super::super::super) async fn Fn(
 			format!("Failed to create file at {:?}", DestinationPath)
 		})?;
 
-	let mut BytesWritten:u64 = 0;
+	let mut BytesWritten: u64 = 0;
 
 	// Stream the download to handle large files without high memory usage.
 	// A reqwest timeout is a normal error: warn with the operation, the URL
@@ -76,7 +75,6 @@ pub(in super::super::super) async fn Fn(
 				return Err(RequestError).with_context(|| {
 					format!(
 						"Failed to read download body from {} after {} byte(s)",
-
 						URL, BytesWritten
 					)
 				});
@@ -98,11 +96,8 @@ pub(in super::super::super) async fn Fn(
 
 				return Err(anyhow!(
 					"Partial download from {}: received {} of {} byte(s)",
-
 					URL,
-
 					BytesWritten,
-
 					Expected
 				));
 			}
@@ -119,9 +114,7 @@ pub(in super::super::super) async fn Fn(
 use std::{fs::File, io::Write, path::Path};
 
 use anyhow::{Context, Result, anyhow};
-
 use log::warn;
-
 use reqwest::Client;
 
 use super::VerifyChecksum;

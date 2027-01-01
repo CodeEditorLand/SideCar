@@ -18,11 +18,10 @@
 //!   whole.
 
 impl TasksDownloadCache {
-
 	/// Saves the current state of the cache to the `Cache.json` file.
 	/// The JSON is pretty-printed with tabs for indentation.
 	/// Entries are sorted alphabetically by key for consistency.
-	pub(in crate::Download) fn Save(&self, CachePath:&Path) -> Result<()> {
+	pub(in crate::Download) fn Save(&self, CachePath: &Path) -> Result<()> {
 		self.Validate().map_err(anyhow::Error::msg).with_context(|| {
 			format!("Refusing to write an invalid cache to {:?}", CachePath)
 		})?;
@@ -54,7 +53,6 @@ impl TasksDownloadCache {
 			.with_context(|| {
 				format!(
 					"Failed to write tab-formatted cache to {:?}",
-
 					CachePath
 				)
 			})?;
@@ -66,7 +64,6 @@ impl TasksDownloadCache {
 use std::path::Path;
 
 use anyhow::{Context, Result};
-
 use serde::Serialize;
 
 use super::TasksDownloadCache;

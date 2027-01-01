@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `DownloadVerbEnum`: the closed set of Download verbs, one variant per command spelling
-//!   (`Vendor`).
+//! - `DownloadVerbEnum`: the closed set of Download verbs, one variant per
+//!   command spelling (`Vendor`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   (mechanism: explicit attributes; no `rename_all`).
 //! - `MUST` match this enum exhaustively in `CLI::Download::Run::Fn`
@@ -22,7 +22,6 @@
 /// The Download verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum DownloadVerbEnum {
-
 	/// Vendor every missing or outdated sidecar binary
 	#[command(name = "Vendor")]
 	Vendor,

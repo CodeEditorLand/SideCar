@@ -13,15 +13,14 @@
 /// Resolves the Node binary from the explicit path, the `Node` environment
 /// value, the vendored path, then `node` on `PATH`.
 pub(in super::super::super) fn Fn(
-	Explicit:Option<PathBuf>,
+	Explicit: Option<PathBuf>,
 
-	EnvNode:Option<String>,
+	EnvNode: Option<String>,
 
-	VendoredPath:Option<PathBuf>,
+	VendoredPath: Option<PathBuf>,
 
-	PathNode:Option<PathBuf>,
+	PathNode: Option<PathBuf>,
 ) -> Result<PathBuf, String> {
-
 	if let Some(Each) = Explicit {
 		if Each.is_file() {
 			return Ok(Each);

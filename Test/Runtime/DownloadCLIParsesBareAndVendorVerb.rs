@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	assert!(
 		LibrarySideCar::CLI::Download::Root::DownloadRootRow::try_parse_from([
 			"Download"
@@ -12,14 +11,14 @@ fn Fn() {
 		.is_none()
 	);
 
-	let Vendor = LibrarySideCar::CLI::Download::Root::DownloadRootRow::try_parse_from([
-		"Download", "Vendor",
-	])
-	.expect("the Download Vendor verb parses");
+	let Vendor =
+		LibrarySideCar::CLI::Download::Root::DownloadRootRow::try_parse_from([
+			"Download", "Vendor",
+		])
+		.expect("the Download Vendor verb parses");
 
 	assert!(matches!(
 		Vendor.Verb,
-
 		Some(LibrarySideCar::CLI::Download::Verb::DownloadVerbEnum::Vendor)
 	));
 
