@@ -22,6 +22,7 @@
 ///
 /// Returns the vendoring error from `Download::Fn`.
 pub fn Fn(Verb:Option<CLIVerbEnum>) -> anyhow::Result<()> {
+
 	match Verb {
 		None | Some(CLIVerbEnum::Vendor) => crate::Download::Fn(),
 	}

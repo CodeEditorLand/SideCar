@@ -2,14 +2,18 @@
 
 #[test]
 fn Fn() {
+
 	let Versions = vec![
 		NodeVersionInfo::NetworkNodeVersionInfo { version:String::from("v24.1.0") },
+
 		NodeVersionInfo::NetworkNodeVersionInfo { version:String::from("v22.3.1") },
+
 		NodeVersionInfo::NetworkNodeVersionInfo { version:String::from("v22.2.0") },
 	];
 
 	assert_eq!(
 		ResolveLatestPatchVersion::Fn("22", &Versions).as_deref(),
+
 		Some("v22.3.1")
 	);
 

@@ -186,10 +186,10 @@ The crate ships three binaries over one shared pipeline:
     recovers from a missing, unreadable, or malformed file with an empty cache
     and a warning; save writes tab-indented JSON with entries sorted
     alphabetically by key. `Cache.json` is the checked-in external manifest
-    consumed by Maintain (`DeriveRuntime::Runtime::Extract`); load refuses an unknown
-    top-level field, a missing or wrong-typed `Entries` and any key that is not
-    three non-empty `/`-separated segments, save refuses such an entry, and save
-    publishes atomically through `Hosted::File::WriteChangedBytes`.
+    consumed by Maintain (`DeriveRuntime::Runtime::Extract`); load refuses an
+    unknown top-level field, a missing or wrong-typed `Entries` and any key that
+    is not three non-empty `/`-separated segments, save refuses such an entry,
+    and save publishes atomically through `Hosted::File::WriteChangedBytes`.
 
 - **Concurrent Downloads.**
 
@@ -370,7 +370,7 @@ graph LR
 | CLI Parsers and Dispatch             | `Configuration/Source/CLI.rs` and `Configuration/Source/CLI/`                                    | `Root`, `Verb`, `Run`, `Version`, the `Download` parser tree, and the `Serve` parser tree with `Run/Support/` helpers.                                                                                |
 | Server Launcher                      | `Configuration/Source/CLI/Serve/Run.rs`                                                          | Resolves tree and Node, runs `serve.js --port <Port> --without-connection-token`, propagates exit status.                                                                                             |
 | Library                              | `Configuration/Source/Library.rs`                                                                | Declares the crate's modules (`Assembly`, `Boundary`, `CLI`, `Download`); no `main`.                                                                                                                  |
-| Assembly                             | `Configuration/Source/Assembly.rs`                                                               | `Composite::Material::Assembly::MaterialAssembly`: materials `Download`, `Extract`, `SideCarProcess`; requires `clock`, `filesystem`; provides `node-runtime`.                                                  |
+| Assembly                             | `Configuration/Source/Assembly.rs`                                                               | `Composite::Material::Assembly::MaterialAssembly`: materials `Download`, `Extract`, `SideCarProcess`; requires `clock`, `filesystem`; provides `node-runtime`.                                        |
 | Boundary                             | `Configuration/Source/Boundary.rs` and `Configuration/Source/Boundary/`                          | Product-plane boundary gate; delegates to `Common::Boundary`.                                                                                                                                         |
 | Local Template                       | `Configuration/Source/Template.rs`                                                               | Local `S!` lexeme for the crate's TOML manifest reads.                                                                                                                                                |
 | Build Script                         | `Configuration/Build.rs`                                                                         | Emits the package version and build identity.                                                                                                                                                         |

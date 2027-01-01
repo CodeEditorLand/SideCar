@@ -16,6 +16,7 @@ pub(in super::super::super) fn Fn(
 
 	Suffixes:&[String],
 ) -> Vec<String> {
+
 	let mut Out:Vec<String> = vec![Name.to_string()];
 
 	for Each in Suffixes {

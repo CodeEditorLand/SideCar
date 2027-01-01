@@ -50,16 +50,16 @@ it is not itself an extension-host or daemon process.
 
 ## Shape 🧱
 
-| Attribute        | Value                                                                                                                                                                            |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language         | `Rust` (edition 2024)                                                                                                                                                            |
-| Crate type       | Library + three binaries (`Download`, [`SideCar`][SideCar] 🚃, `SideCarServe`)                                                                                                   |
-| Default binary   | [`SideCar`][SideCar] 🚃 (`Vendor` verb; bare invocation runs `Vendor`)                                                                                                           |
-| Workspace crates | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Hosted`, `Lexeme`                                                                                                          |
-| External crates  | `anyhow`, `bbtree`, `clap`, `colored`, `env_logger`, `flate2`, `futures`, `log`, `num_cpus`, `reqwest`, `serde`, `serde_json`, `sha2`, `tar`, `tempfile`, `tokio`, `toml`, `zip` |
-| Consumers        | [`Mountain`][Mountain] ⛰️ / [`Maintain`][Maintain] 💪🏻 build pipeline, [`Rest`][Rest] ⛱️ server tree via `SideCarServe`, [`Cocoon`][Cocoon] 🦋 runtime                            |
-| Storage          | `Cache.json`, `.gitattributes`, `Temporary/`, `<triple>/NODE/<major>/`                                                                                                           |
-| Build            | Land build pipeline (`Maintain Build --Variant <name>`); the crate also builds with `cargo build --release`                                                                      |
+| Attribute        | Value                                                                                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Language         | `Rust` (edition 2024)                                                                                                                                                    |
+| Crate type       | Library + three binaries (`Download`, [`SideCar`][SideCar] 🚃, `SideCarServe`)                                                                                           |
+| Default binary   | [`SideCar`][SideCar] 🚃 (`Vendor` verb; bare invocation runs `Vendor`)                                                                                                   |
+| Workspace crates | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Hosted`, `Lexeme`                                                                                                  |
+| External crates  | `anyhow`, `bbtree`, `clap`, `colored`, `env_logger`, `flate2`, `futures`, `log`, `num_cpus`, `reqwest`, `serde`, `serde_json`, `tar`, `tempfile`, `tokio`, `toml`, `zip` |
+| Consumers        | [`Mountain`][Mountain] ⛰️ / [`Maintain`][Maintain] 💪🏻 build pipeline, [`Rest`][Rest] ⛱️ server tree via `SideCarServe`, [`Cocoon`][Cocoon] 🦋 runtime                    |
+| Storage          | `Cache.json`, `.gitattributes`, `Temporary/`, `<triple>/NODE/<major>/`                                                                                                   |
+| Build            | Land build pipeline (`Maintain Build --Variant <name>`); the crate also builds with `cargo build --release`                                                              |
 
 ### Entry Points 🚪
 
@@ -149,30 +149,27 @@ it is not itself an extension-host or daemon process.
 
 ## Documentation 📚
 
-- [Architecture](./Architecture.md) - module map, binary resolution, download
+- [Architecture.md][Architecture] - module map, binary resolution, download
   system, platforms, cache, and launcher
-- [Deep Dive](./DeepDive.md) - data flow, CLI surface, integration points,
+- [Deep Dive][DeepDive] - data flow, CLI surface, integration points,
   configuration, and limits
 - [Rust API Documentation](https://rust.documentation.sidecar.editor.land/)
-- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) -
-  complete documentation index
-- [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md) -
-  build pipeline integration
-- [RustInfrastructure](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/RustInfrastructure.md) -
-  `Rust` backend components
+- [Land Documentation][LandDocumentation] - complete documentation index
+- [BuildPipeline][BuildPipeline] - build pipeline integration
+- [RustInfrastructure][RustInfrastructure] - `Rust` backend components
 
 ---
 
 ## Related Elements 🔌
 
-| Element                     | Relationship                                                                                                            |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| [**Mountain**][Mountain] ⛰️ | `Maintain Build` stages the selected `Node.js` binary into [Mountain][Mountain]'s Binary staging directory for bundling |
-| [**Maintain**][Maintain] 💪🏻 | Build driver that reads `NODE_VERSION`, detects the target triple, and stages the sidecar binary                        |
-| [**Rest**][Rest] ⛱️         | `SideCarServe` launches the `serve.js` tree that [`Rest`][Rest] produced                                                |
-| [**Cocoon**][Cocoon] 🦋     | [`Mountain`][Mountain] ⛰️ spawns [`Cocoon`][Cocoon] on the vendored `Node.js` binary                                    |
-| [**Water**][Water] 💧       | Provisions a patched `Node.js` for a live harness; [`SideCar`][SideCar] 🚃 holds the unpatched vendored set             |
-| [**Mist**][Mist] 🌫️         | Separate Element; DNS isolation and local WebSocket transport; not a dependency of [`SideCar`][SideCar] 🚃              |
+| Element                     | Relationship                                                                                                                |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| [**Mountain**][Mountain] ⛰️ | `Maintain Build` stages the selected `Node.js` binary into [Mountain][Mountain]'s Binary staging directory for bundling     |
+| [**Maintain**][Maintain] 💪🏻 | Build driver that reads `NODE_VERSION`, detects the target triple, and stages the sidecar binary                            |
+| [**Rest**][Rest] ⛱️         | `SideCarServe` launches the `serve.js` tree that [`Rest`][Rest] produced                                                    |
+| [**Cocoon**][Cocoon] 🦋     | [`Mountain`][Mountain] ⛰️ spawns [`Cocoon`][Cocoon] on the vendored `Node.js` binary                                        |
+| [**Water**][Water] 💧       | Retired VS Code parity research archive excluded from the root Cargo workspace; not a dependency of [`SideCar`][SideCar] 🚃 |
+| [**Mist**][Mist] 🌫️         | Separate Element; DNS isolation and local WebSocket transport; not a dependency of [`SideCar`][SideCar] 🚃                  |
 
 ---
 
@@ -185,8 +182,8 @@ it is not itself an extension-host or daemon process.
 | Error, Emitter, Cancel, Dispose, Async, Timing | IPC SwallowMap, DI proxy, AuditLog |
 
 > This Element supports the Land deep-shim interception system. Gated behind
-> `TierShim` env var (default: `None` - zero overhead). See the
-> [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
+> `TierShim` env var (default: `None` - zero overhead). See the [Shim
+> documentation][Shim].
 
 **Shim Modules:** No shim-specific modules - events routed through
 [`Wind`][Wind] 🍃/[`Mountain`][Mountain] ⛰️/[`Cocoon`][Cocoon] 🦋.
@@ -202,22 +199,50 @@ it is not itself an extension-host or daemon process.
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[Architecture]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/Architecture.md
+[BuildPipeline]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/BuildPipeline.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[DeepDive]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/DeepDive.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[LandDocumentation]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/README.md
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[RustInfrastructure]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/RustInfrastructure.md
+[Shim]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/Shim.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md

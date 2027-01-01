@@ -14,11 +14,13 @@
 /// The vendored Node binary for this platform from the highest-sorting
 /// version directory, if one exists.
 pub(in super::super::super) fn Fn() -> Option<PathBuf> {
+
 	let Root =
 		Path::new(env!("CARGO_MANIFEST_DIR")).join(Triple::Fn()).join("NODE");
 
 	SelectVendored::Fn(
 		&Root,
+
 		if Hosted::Platform::Is_Windows::Const { "node.exe" } else { "node" },
 	)
 }

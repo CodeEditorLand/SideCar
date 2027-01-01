@@ -89,15 +89,15 @@ graph TB
 - `SideCarServe` resolves a `Node.js` binary and a tree holding `serve.js` and
   runs `serve.js --port <Port> --without-connection-token`
 
-| Attribute        | Value                                                                                                                                                                            |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language         | `Rust` (edition 2024)                                                                                                                                                            |
-| Crate type       | Library + three binaries (`Download`, [`SideCar`][SideCar] 🚃, `SideCarServe`)                                                                                                   |
-| Workspace crates | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Hosted`, `Lexeme`                                                                                                          |
-| External crates  | `anyhow`, `bbtree`, `clap`, `colored`, `env_logger`, `flate2`, `futures`, `log`, `num_cpus`, `reqwest`, `serde`, `serde_json`, `sha2`, `tar`, `tempfile`, `tokio`, `toml`, `zip` |
-| Consumers        | [`Mountain`][Mountain] ⛰️ / [`Maintain`][Maintain] 💪🏻 build pipeline (`node-runtime` provider), [`Rest`][Rest] ⛱️ server tree via `SideCarServe`, [`Cocoon`][Cocoon] 🦋 runtime  |
-| Storage          | `Cache.json`, `.gitattributes`, `Temporary/`, `<triple>/NODE/<major>/`                                                                                                           |
-| Runtime          | Not a long-running process; `Download` and [`SideCar`][SideCar] 🚃 vendor, `SideCarServe` launches                                                                               |
+| Attribute        | Value                                                                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language         | `Rust` (edition 2024)                                                                                                                                                           |
+| Crate type       | Library + three binaries (`Download`, [`SideCar`][SideCar] 🚃, `SideCarServe`)                                                                                                  |
+| Workspace crates | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `Hosted`, `Lexeme`                                                                                                         |
+| External crates  | `anyhow`, `bbtree`, `clap`, `colored`, `env_logger`, `flate2`, `futures`, `log`, `num_cpus`, `reqwest`, `serde`, `serde_json`, `tar`, `tempfile`, `tokio`, `toml`, `zip`        |
+| Consumers        | [`Mountain`][Mountain] ⛰️ / [`Maintain`][Maintain] 💪🏻 build pipeline (`node-runtime` provider), [`Rest`][Rest] ⛱️ server tree via `SideCarServe`, [`Cocoon`][Cocoon] 🦋 runtime |
+| Storage          | `Cache.json`, `.gitattributes`, `Temporary/`, `<triple>/NODE/<major>/`                                                                                                          |
+| Runtime          | Not a long-running process; `Download` and [`SideCar`][SideCar] 🚃 vendor, `SideCarServe` launches                                                                              |
 
 ---
 
@@ -155,7 +155,7 @@ graph TB
 | `Configuration/Source/Download/Support/Network/ResolveLatestPatchVersion.rs` | First index entry starting `v<Major>.`                                                                                         |
 | `Configuration/Source/Download/Support/Network/DownloadFile.rs`              | Stream to disk, check `Content-Length`, verify the checksum                                                                    |
 | `Configuration/Source/Download/Support/Network/VerifyChecksum.rs`            | Compare against the sibling `SHASUMS256.txt`; remove a mismatched file                                                         |
-| `Configuration/Source/Download/Support/Network/SHA256File.rs`                | Lower-case hex SHA-256 in `64 KiB` chunks                                                                                      |
+| `Configuration/Source/Download/Support/Network/SHA256File.rs`                | Lower-case hex SHA-256 via `Hosted::Digest::File::Fn`                                                                          |
 | `Configuration/Source/Download/Support/Network/ParseChecksum.rs`             | Find the digest for one archive name                                                                                           |
 | `Configuration/Source/Download/Support/Tasks/ProcessDownloadTask.rs`         | Download, extract, install, and record the cache                                                                               |
 | `Configuration/Source/Download/Support/Tasks/ExtractArchive.rs`              | Full ZIP or tar.gz extraction                                                                                                  |
@@ -326,17 +326,17 @@ there.
 
 Cache behavior:
 
-- `DownloadCache::TasksDownloadCache::Load` recovers from a missing, unreadable, or
-  malformed file with an empty cache and a warning; malformed includes an
+- `DownloadCache::TasksDownloadCache::Load` recovers from a missing, unreadable,
+  or malformed file with an empty cache and a warning; malformed includes an
   unknown top-level field, a missing or wrong-typed `Entries`, and any key that
   is not three non-empty `/`-separated segments or an empty version.
 - A task is skipped when the resolved latest patch equals the cached version.
 - A newer patch removes the old destination, installs the new tree, and updates
   the entry.
-- `DownloadCache::TasksDownloadCache::Save` writes tab-indented JSON with entries sorted
-  alphabetically by key through `Hosted::File::WriteChangedBytes` (atomic
-  replace; unchanged bytes are not rewritten), refuses an invalid entry, and
-  propagates a write failure as an error.
+- `DownloadCache::TasksDownloadCache::Save` writes tab-indented JSON with
+  entries sorted alphabetically by key through `Hosted::File::WriteChangedBytes`
+  (atomic replace; unchanged bytes are not rewritten), refuses an invalid entry,
+  and propagates a write failure as an error.
 - `Cache.json` carries entries for majors `16` through `24` across the five
   triples. A populated `<triple>/NODE/<major>/` tree is produced by a vendor
   run; the repository keeps placeholder directories and the cache manifest.
@@ -383,8 +383,8 @@ Refusals:
 > This Element supports the [`Land`][Land] 🏞️ deep-shim interception system. The
 > shim intercepts `VS Code` engine events at both the `JavaScript` prototype
 > level (orange) and the application service level (blue). Gated behind
-> `TierShim` env var (default: `None` - zero overhead). See the
-> [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
+> `TierShim` env var (default: `None` - zero overhead). See the [Shim
+> documentation][Shim].
 
 **Shim Modules:** No shim-specific modules - events routed through
 [`Wind`][Wind] 🍃/[`Mountain`][Mountain] ⛰️/[`Cocoon`][Cocoon] 🦋.
@@ -393,17 +393,13 @@ Refusals:
 
 ## Related Documentation 📖
 
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
-  main backend (build-time binary consumer)
-- [Mist](https://github.com/CodeEditorLand/Mist/tree/Current/Documentation/GitHub/Architecture.md) 🌫️ -
-  DNS isolation and local WebSocket transport (separate Element; not a
-  dependency)
-- [Rest](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md) ⛱️ -
-  server tree launched by `SideCarServe`
-- [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md) -
-  build pipeline integration
-- [RustInfrastructure](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/RustInfrastructure.md) -
-  `Rust` backend components
+- [Mountain][MountainArchitecture] ⛰️ - main backend (build-time binary
+  consumer)
+- [Mist][MistArchitecture] 🌫️ - DNS isolation and local WebSocket transport
+  (separate Element; not a dependency)
+- [Rest][RestArchitecture] ⛱️ - server tree launched by `SideCarServe`
+- [BuildPipeline][BuildPipeline] - build pipeline integration
+- [RustInfrastructure][RustInfrastructure] - `Rust` backend components
 
 ---
 
@@ -416,22 +412,50 @@ Refusals:
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[BuildPipeline]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/BuildPipeline.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[MistArchitecture]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/Architecture.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[MountainArchitecture]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/Architecture.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[RestArchitecture]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/Architecture.md
+[RustInfrastructure]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/RustInfrastructure.md
+[Shim]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/Shim.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md

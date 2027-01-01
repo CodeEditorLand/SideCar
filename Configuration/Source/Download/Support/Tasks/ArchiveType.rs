@@ -14,6 +14,7 @@
 /// logic.
 #[derive(Clone, Debug, PartialEq)]
 pub(in super::super::super) enum TasksArchiveType {
+
 	/// A ZIP archive (Windows distributions).
 	Zip,
 
