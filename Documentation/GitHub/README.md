@@ -1,4 +1,4 @@
-# [SideCar][SideCar] 🚃 - Vendored Node.js Runtime Element
+# [`SideCar`][SideCar] 🚃 - Vendored Node.js Runtime Element
 
 [`SideCar`][SideCar] 🚃 vendors the official `Node.js` distributions for each
 target triple and major version, keeps the download cache and Git LFS rules, and
@@ -136,7 +136,7 @@ it is not itself an extension-host or daemon process.
   does not depend on [`Mist`][Mist] 🌫️ and does not configure DNS.
 - **Build-time staging.** `Maintain Build` reads `NODE_VERSION`, detects the
   host target triple, and copies the host binary from this Element's
-  `<triple>/NODE/<version>/` tree into [Mountain][Mountain] ⛰️'s Binary staging
+  `<triple>/NODE/<version>/` tree into [`Mountain`][Mountain] ⛰️'s Binary staging
   directory. A missing binary refuses the build.
 - **Telemetry.** `Download::Fn` initializes telemetry once with `Tier::SideCar`.
   Telemetry is OTLP-only and dev-opt-in; capture is a no-op in release or when
@@ -164,7 +164,7 @@ it is not itself an extension-host or daemon process.
 
 | Element                     | Relationship                                                                                                                |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| [**Mountain**][Mountain] ⛰️ | `Maintain Build` stages the selected `Node.js` binary into [Mountain][Mountain]'s Binary staging directory for bundling     |
+| [**Mountain**][Mountain] ⛰️ | `Maintain Build` stages the selected `Node.js` binary into [`Mountain`][Mountain]'s Binary staging directory for bundling     |
 | [**Maintain**][Maintain] 💪🏻 | Build driver that reads `NODE_VERSION`, detects the target triple, and stages the sidecar binary                            |
 | [**Rest**][Rest] ⛱️         | `SideCarServe` launches the `serve.js` tree that [`Rest`][Rest] produced                                                    |
 | [**Cocoon**][Cocoon] 🦋     | [`Mountain`][Mountain] ⛰️ spawns [`Cocoon`][Cocoon] on the vendored `Node.js` binary                                        |

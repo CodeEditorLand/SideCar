@@ -19,7 +19,7 @@
 
 ---
 
-# [SideCar][SideCar] 🚃 Architecture
+# [`SideCar`][SideCar] 🚃 Architecture
 
 [`SideCar`][SideCar] 🚃 is the vendored `Node.js` runtime manager for
 [`Land`][Land] 🏞️:

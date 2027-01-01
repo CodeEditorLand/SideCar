@@ -1,6 +1,6 @@
-# [SideCar][SideCar] 🚃 - Deep Dive
+# [`SideCar`][SideCar] 🚃 - Deep Dive
 
-[SideCar][SideCar] 🚃 provides the binary distribution layer within the Land
+[`SideCar`][SideCar] 🚃 provides the binary distribution layer within the Land
 ecosystem. [**SideCar**][SideCar] 🚃 vendors the official `Node.js`
 distributions for each target triple and major version, keeps the download cache
 and Git LFS rules, and launches [`Rest`][Rest] ⛱️'s server tree with the
@@ -25,7 +25,7 @@ processes run on.
 
 ## Architecture 🏗️
 
-[SideCar][SideCar] 🚃 is a Rust library with three binary entry points over one
+[`SideCar`][SideCar] 🚃 is a Rust library with three binary entry points over one
 shared pipeline. `Download` and [`SideCar`][SideCar] 🚃 run the same vendoring
 pipeline; `SideCarServe` resolves a `Node.js` binary and a tree holding
 `serve.js` and spawns the server. The library declares `Assembly`, `Boundary`,
@@ -180,8 +180,8 @@ sequenceDiagram
    tree: `<triple>/NODE/<version>/node.exe` on Windows or
    `<triple>/NODE/<version>/bin/node` on Unix.
 4. The staged file is `node-<triple><EXE_SUFFIX>` under
-   [Mountain][Mountain] ⛰️'s Binary staging directory, and
-   [Mountain][Mountain] ⛰️'s Tauri configuration points `bundle.externalBin` at
+   [`Mountain`][Mountain] ⛰️'s Binary staging directory, and
+   [`Mountain`][Mountain] ⛰️'s Tauri configuration points `bundle.externalBin` at
    the staged `node` binary.
 5. A missing source refuses the build with a message naming the missing
    `<triple>/NODE/<version>` path.
@@ -221,7 +221,7 @@ declared default verb (`Vendor` for [`SideCar`][SideCar] 🚃 and `Download`,
 
 | Connecting Element                                        | Direction             | Mechanism                               | Description                                                                                                                                                                                                                                               |
 | :-------------------------------------------------------- | :-------------------- | :-------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [**Mountain**][Mountain] ⛰️ / [**Maintain**][Maintain] 💪🏻 | Consumer (build time) | `NODE_VERSION`, `node-runtime` provider | `Maintain Build` stages the host `Node.js` binary from this Element's `<triple>/NODE/<version>/` tree into [Mountain][Mountain]'s Binary staging directory; the `Assembly` provides `node-runtime` to the Land graph. A missing binary refuses the build. |
+| [**Mountain**][Mountain] ⛰️ / [**Maintain**][Maintain] 💪🏻 | Consumer (build time) | `NODE_VERSION`, `node-runtime` provider | `Maintain Build` stages the host `Node.js` binary from this Element's `<triple>/NODE/<version>/` tree into [`Mountain`][Mountain]'s Binary staging directory; the `Assembly` provides `node-runtime` to the Land graph. A missing binary refuses the build. |
 | [**Rest**][Rest] ⛱️                                       | Consumer              | `SideCarServe --Tree`                   | `SideCarServe` launches the `serve.js` tree that [`Rest`][Rest] produced with `--port <Port> --without-connection-token`.                                                                                                                                 |
 | [**Cocoon**][Cocoon] 🦋                                   | Runtime dependency    | Vendored `Node.js` binary               | [`Mountain`][Mountain] ⛰️ spawns [`Cocoon`][Cocoon] on the vendored `Node.js` binary selected for the target triple.                                                                                                                                      |
 | [**Water**][Water] 💧                                     | Related               | None                                    | [`Water`][Water] is the retired VS Code parity research archive excluded from the root Cargo workspace; it is not a dependency of [`SideCar`][SideCar] 🚃.                                                                                                |
