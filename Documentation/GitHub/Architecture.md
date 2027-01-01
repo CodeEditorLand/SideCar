@@ -326,14 +326,14 @@ there.
 
 Cache behavior:
 
-- `DownloadCache::Struct::Load` recovers from a missing, unreadable, or
+- `DownloadCache::TasksDownloadCache::Load` recovers from a missing, unreadable, or
   malformed file with an empty cache and a warning; malformed includes an
   unknown top-level field, a missing or wrong-typed `Entries`, and any key that
   is not three non-empty `/`-separated segments or an empty version.
 - A task is skipped when the resolved latest patch equals the cached version.
 - A newer patch removes the old destination, installs the new tree, and updates
   the entry.
-- `DownloadCache::Struct::Save` writes tab-indented JSON with entries sorted
+- `DownloadCache::TasksDownloadCache::Save` writes tab-indented JSON with entries sorted
   alphabetically by key through `Hosted::File::WriteChangedBytes` (atomic
   replace; unchanged bytes are not rewritten), refuses an invalid entry, and
   propagates a write failure as an error.

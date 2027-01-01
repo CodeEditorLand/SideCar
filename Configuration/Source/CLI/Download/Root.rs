@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Struct`: the clap root parser named `Download` with one optional
-//!   `CLI::Download::Verb::Enum` subcommand.
+//!   `CLI::Download::Verb::DownloadVerbEnum` subcommand.
 //! - `MUST` an absent verb yield `None`; `CLI::Download::Run::Fn` dispatches
 //!   the declared default `Vendor` verb for it (mechanism: `Option` field).
 //! - Refuses a global flag table: the parser has no flag fields; flags belong

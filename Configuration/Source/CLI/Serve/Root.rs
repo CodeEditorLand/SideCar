@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Struct`: the clap root parser named `SideCarServe` with one optional
-//!   `CLI::Serve::Verb::Enum` subcommand.
+//!   `CLI::Serve::Verb::ServeVerbEnum` subcommand.
 //! - `MUST` an absent verb yield `None`; `CLI::Serve::Run::Fn` dispatches the
 //!   declared default `Serve` verb for it (mechanism: `Option` field).
 //! - Refuses a global flag table: the parser has no flag fields; flags belong

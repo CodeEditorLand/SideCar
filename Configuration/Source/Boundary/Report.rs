@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<SideCarRoot>) -> Result<Summary::Type, String>`: delegates to
+//! - `Fn(<SideCarRoot>) -> Result<Summary::BoundarySummaryType, String>`: delegates to
 //!   `Common::Boundary::Report_With(<SideCarRoot>, true)` (silent-null scan
 //!   enabled).
 //!

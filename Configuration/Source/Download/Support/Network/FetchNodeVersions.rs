@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Client>) -> Result<Vec<NodeVersionInfo::Struct>>`: GETs `https://nodejs.org/dist/index.json`
+//! - `Fn(<Client>) -> Result<Vec<NodeVersionInfo::NetworkNodeVersionInfo>>`: GETs `https://nodejs.org/dist/index.json`
 //!   and deserializes the entries.
 //!
 //! ## Limits

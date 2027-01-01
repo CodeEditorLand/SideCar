@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `main()`: parses the PascalCase verb surface with
-//!   `CLI::Download::Root::Struct::parse` and dispatches through
+//!   `CLI::Download::Root::DownloadRootRow::parse` and dispatches through
 //!   `CLI::Download::Run::Fn`.
 //! - `MUST` print a dispatch error to standard error and exit non-zero.
 //! - `MUST NOT` keep a second verb table, mode detection or dispatcher.

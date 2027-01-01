@@ -5,7 +5,7 @@
 //! - `Fn() -> Result<()>`: initialises telemetry once (`Tier::SideCar`), sets
 //!   the logger (`Logger::Fn`), resolves the base directory
 //!   (`GetBaseSidecarDirectory::Fn`), updates `.gitattributes`
-//!   (`UpdateGitattributes::Fn`), loads `Cache.json` (`DownloadCache::Struct`),
+//!   (`UpdateGitattributes::Fn`), loads `Cache.json` (`DownloadCache::TasksDownloadCache`),
 //!   fetches the Node.js index (`FetchNodeVersions::Fn`), and concurrently
 //!   downloads, extracts and installs every missing or outdated `NODE` major
 //!   (16 through 24) for the five platform triples into

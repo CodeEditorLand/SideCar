@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Vec<PlatformTarget::Struct>`: the five target triples SideCar
+//! - `Fn() -> Vec<PlatformTarget::LayoutPlatformTarget>`: the five target triples SideCar
 //!   vendors Node for (win-x64, linux-x64, linux-arm64, darwin-x64,
 //!   darwin-arm64).
 //!
