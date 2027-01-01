@@ -15,6 +15,7 @@
 /// `<version>/<Binary>` (Windows distributions), if one exists.
 pub(in super::super::super) fn Fn(
 	Root: &Path,
+
 	Binary: &str,
 ) -> Option<PathBuf> {
 	let Entries = std::fs::read_dir(Root).ok()?;

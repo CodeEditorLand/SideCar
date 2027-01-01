@@ -8,8 +8,8 @@ our voice, version by version. Format adapted from
 
 ## [v2.1] - Full Workbench Lift (April 2026)
 
-We brought [`SideCar`][SideCar] 🚃 up alongside the rest of the v2.1 release - DNS
-knob integration with [`Mist`][Mist] 🌫️, README/CHANGELOG expansion, and
+We brought [`SideCar`][SideCar] 🚃 up alongside the rest of the v2.1 release -
+DNS knob integration with [`Mist`][Mist] 🌫️, README/CHANGELOG expansion, and
 PascalCase/import-path cleanups.
 
 ### Added
@@ -64,10 +64,10 @@ lived inline in [`Mountain`][Mountain] ⛰️.
 ## [v0.0] - Project Inception (March 2026)
 
 [`SideCar`][SideCar] 🚃 didn't exist before March 2026 - the Node.js
-download/spawn work used to live inline in [`Mountain`][Mountain] ⛰️. We extracted
-it into its own element so the DNS-isolation handshake with [`Mist`][Mist] 🌫️
-could be a clean, testable concern instead of a buried branch in
-[`Mountain`][Mountain] ⛰️'s spawn path.
+download/spawn work used to live inline in [`Mountain`][Mountain] ⛰️. We
+extracted it into its own element so the DNS-isolation handshake with
+[`Mist`][Mist] 🌫️ could be a clean, testable concern instead of a buried branch
+in [`Mountain`][Mountain] ⛰️'s spawn path.
 
 ---
 

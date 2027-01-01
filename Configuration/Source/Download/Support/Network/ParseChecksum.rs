@@ -13,6 +13,7 @@
 /// `SHASUMS256.txt` body, if an entry names it.
 pub(in super::super::super) fn Fn(
 	Text: &str,
+
 	FileName: &str,
 ) -> Option<String> {
 	Text.lines()
