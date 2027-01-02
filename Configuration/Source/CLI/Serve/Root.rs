@@ -17,18 +17,16 @@
 //!
 //! Because: the `SideCarServe` binary is its own program name, so it carries
 //! its own root parser beside the `SideCar` one.
+Hosted::CLI_Root! {
+	ServeRootRow,
 
-/// The root parser: the program name and its one optional verb.
-#[derive(Parser, Debug, Clone)]
-#[command(
 	name = "SideCarServe",
+
 	version = crate::CLI::Version::Identity,
-	about = "SideCarServe: launch the node server for a derived tree"
-)]
-pub struct ServeRootRow {
-	/// The verb to run, or none when the binary was started bare.
-	#[command(subcommand)]
-	pub Verb: Option<crate::CLI::Serve::Verb::ServeVerbEnum>,
+
+	about = "SideCarServe: launch the node server for a derived tree",
+
+	verb = crate::CLI::Serve::Verb::ServeVerbEnum,
 }
 
 use clap::Parser;

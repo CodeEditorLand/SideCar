@@ -22,4 +22,4 @@ fn Fn() {
 	assert_eq!(SelectVendored::Fn(Root.path(), "node"), None);
 }
 
-use super::super::Support::Binary::SelectVendored;
+use Hosted::Platform::Node::Select_Vendored as SelectVendored;

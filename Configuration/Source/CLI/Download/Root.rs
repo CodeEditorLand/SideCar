@@ -17,18 +17,16 @@
 //!
 //! Because: the `Download` binary is its own program name, so it carries its
 //! own root parser beside the `SideCar` one.
+Hosted::CLI_Root! {
+	DownloadRootRow,
 
-/// The root parser: the program name and its one optional verb.
-#[derive(Parser, Debug, Clone)]
-#[command(
 	name = "Download",
+
 	version = crate::CLI::Version::Identity,
-	about = "Download: vendor every missing or outdated sidecar binary"
-)]
-pub struct DownloadRootRow {
-	/// The verb to run, or none when the binary was started bare.
-	#[command(subcommand)]
-	pub Verb: Option<crate::CLI::Download::Verb::DownloadVerbEnum>,
+
+	about = "Download: vendor every missing or outdated sidecar binary",
+
+	verb = crate::CLI::Download::Verb::DownloadVerbEnum,
 }
 
 use clap::Parser;

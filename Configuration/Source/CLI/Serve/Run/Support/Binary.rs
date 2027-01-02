@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Node`, `ResolveNode`, `SelectVendored`, `Triple`, `Vendored` and
-//!   `VersionKey`; each child owns one binary concern.
+//! - Declares `Node`, `ResolveNode` and `Vendored`; each child owns one binary
+//!   concern. The shared platform triple table and SideCar-vendored Node
+//!   selector/version ordering live in `Hosted::Platform::{Target, Node}`.
 //!
 //! ## Limits
 //!
@@ -13,10 +14,4 @@ pub(in super::super) mod Node;
 
 pub(in super::super) mod ResolveNode;
 
-pub(in super::super) mod SelectVendored;
-
-pub(in super::super) mod Triple;
-
 pub(in super::super) mod Vendored;
-
-pub(in super::super) mod VersionKey;

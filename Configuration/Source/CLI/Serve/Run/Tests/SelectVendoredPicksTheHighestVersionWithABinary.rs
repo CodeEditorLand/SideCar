@@ -26,4 +26,4 @@ fn Fn() {
 	assert_eq!(SelectVendored::Fn(&Root.path().join("absent"), "node"), None);
 }
 
-use super::super::Support::Binary::SelectVendored;
+use Hosted::Platform::Node::Select_Vendored as SelectVendored;
