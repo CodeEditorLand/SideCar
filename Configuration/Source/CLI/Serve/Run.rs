@@ -23,7 +23,7 @@
 //! - Resolves `node` on `PATH` before spawning; on Windows every `PATHEXT`
 //!   entry is probed in order, or `.COM;.EXE;.BAT;.CMD` when unset or empty.
 //! - Exits with the child's status instead of returning it, so a running
-//!   server propagates its exit code; the parent exits only after the child.
+//!   server propagates it; the parent exits only after the child exits.
 //!
 //! Because: SideCar owns the vendored Node runtime, so its launcher belongs
 //! here; private helpers `Triple`, `Vendored`, `Node` and `Tree` live in child
