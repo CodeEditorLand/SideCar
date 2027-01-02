@@ -3,7 +3,9 @@
 //! ## Contract
 //!
 //! - `LayoutPlatformTarget`: the download identifier, archive extension and
-//!   Tauri target triple for one platform row.
+//!   Tauri target triple for one platform row. The triple is mapped from
+//!   `Hosted::Platform::Target`; the identifier and archive extension are
+//!   SideCar product facts.
 //!
 //! ## Limits
 //!
@@ -22,7 +24,7 @@ pub(in super::super::super) struct LayoutPlatformTarget {
 	/// The file extension of the archive (e.g., "zip", "tar.gz").
 	pub(in super::super::super) ArchiveExtension: String,
 
-	/// The official Tauri target triple for this platform (e.g.,
-	/// "x86_64-pc-windows-msvc").
+	/// The Tauri target triple for this platform, mapped from
+	/// `Hosted::Platform::Target::Triple` (e.g., "x86_64-pc-windows-msvc").
 	pub(in super::super::super) TauriTargetTriple: String,
 }

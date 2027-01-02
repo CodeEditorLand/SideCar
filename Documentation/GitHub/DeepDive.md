@@ -110,7 +110,7 @@ graph TB
 | `Configuration/Source/CLI/Serve/Run/Support/Path/OnPath.rs`                  | `node` on `PATH`                                                                                                               |
 | `Configuration/Source/CLI/Serve/Run/Support/Path/Suffixes.rs`                | `PATHEXT` suffixes on Windows; the platform executable suffix elsewhere                                                        |
 | `Configuration/Source/Download.rs`                                           | Vendoring pipeline entry: telemetry, logger, layout, cache, index, tasks, cache save                                           |
-| `Configuration/Source/Download/Support/Layout/GetPlatformMatrix.rs`          | Five target triples                                                                                                            |
+| `Configuration/Source/Download/Support/Layout/GetPlatformMatrix.rs`          | Five vendored rows: triples from `Hosted::Platform::Target::Triple`, product identifier/archive facts                          |
 | `Configuration/Source/Download/Support/Layout/GetSidecarsToFetch.rs`         | `NODE` majors `24` down to `16`                                                                                                |
 | `Configuration/Source/Download/Support/Layout/GetBaseSidecarDirectory.rs`    | Resolve the crate root from the executable                                                                                     |
 | `Configuration/Source/Download/Support/Layout/FindBaseSidecarDirectory.rs`   | Walk up to the crate root                                                                                                      |
@@ -237,7 +237,7 @@ declared default verb (`Vendor` for [`SideCar`][SideCar] 🚃 and `Download`,
 | Parameter            | Convention / Value                                                                                                                | Description                                                    |
 | :------------------- | :-------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------- |
 | Directory layout     | `<triple>/NODE/<major>/`                                                                                                          | Full official distribution per target triple and major version |
-| Target triples       | `x86_64-pc-windows-msvc`, `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`  | Fixed in `GetPlatformMatrix::Fn`                               |
+| Target triples       | `x86_64-pc-windows-msvc`, `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`  | Mapped from `Hosted::Platform::Target::Triple` in `GetPlatformMatrix::Fn` |
 | Node majors          | `16` through `24`                                                                                                                 | Fixed in `GetSidecarsToFetch::Fn`                              |
 | Cache file           | `Cache.json`                                                                                                                      | `Entries` map from `<triple>/NODE/<major>` to full version     |
 | Git LFS              | `.gitattributes`                                                                                                                  | Managed by `UpdateGitattributes::Fn`                           |
@@ -263,8 +263,9 @@ OTLP-only and dev-opt-in; capture is a no-op in release or when capture is off.
   publishes it; a host without that file skips verification with a warning. A
   missing entry or a digest mismatch is an error, and a mismatched file is
   removed.
-- Only `NODE` and the five triples in `GetPlatformMatrix::Fn` are vendored;
-  adding a runtime or platform is a code edit.
+- Only `NODE` and the five platform rows in `GetPlatformMatrix::Fn` (triples
+  from `Hosted::Platform::Target`) are vendored; adding a runtime or platform is
+  a code edit.
 - Extraction failures and partial downloads propagate as `anyhow` errors; there
   is no partial-extraction recovery and no retry.
 - `GetBaseSidecarDirectory::Fn` resolves the crate root by walking up from the

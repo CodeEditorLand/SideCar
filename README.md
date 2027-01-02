@@ -493,9 +493,11 @@ resolved latest patch and fetch only new or updated versions.
 - **Not a runtime service.** `Download` and [`SideCar`][SideCar] 🚃 vendor;
   `SideCarServe` launches `serve.js` and exits with the child's status.
   [`SideCar`][SideCar] 🚃 has no long-running process of its own.
-- **Fixed matrices.** Only `NODE` and the five triples in
-  `GetPlatformMatrix::Fn` are vendored; `GetSidecarsToFetch::Fn` lists majors
-  `16` through `24`. Adding a runtime, platform, or major is a code edit.
+- **Fixed matrices.** Only `NODE` and the five platform rows in
+  `GetPlatformMatrix::Fn` (target triples mapped from
+  `Hosted::Platform::Target::Triple`) are vendored; `GetSidecarsToFetch::Fn`
+  lists majors `16` through `24`. Adding a runtime, platform, or major is a
+  code edit.
 - **Filesystem writes.** The vendoring pipeline writes `Cache.json`,
   `.gitattributes`, `Temporary/`, and `<triple>/NODE/<major>/`. It makes no
   other filesystem writes.

@@ -35,7 +35,8 @@
 //! ## Limits
 //!
 //! - Extraction failures and partial downloads propagate as `anyhow` errors.
-//! - Only the `NODE` sidecar and the five triples in `GetPlatformMatrix::Fn`
+//! - Only the `NODE` sidecar and the five platform rows in
+//!   `GetPlatformMatrix::Fn` (triples from `Hosted::Platform::Target::Triple`)
 //!   are vendored.
 //!
 //! Because: this is the shared pipeline entry point for both the library

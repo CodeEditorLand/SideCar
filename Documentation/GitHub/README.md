@@ -126,9 +126,11 @@ it is not itself an extension-host or daemon process.
   `SHASUMS256.txt` when the host publishes it. A missing entry or a digest
   mismatch is an error and a mismatched file is removed; a host without the file
   skips verification with a warning.
-- **Fixed matrices.** Only `NODE` and the five triples in
-  `GetPlatformMatrix::Fn` are vendored; `GetSidecarsToFetch::Fn` lists majors
-  `16` through `24`. Adding a runtime, platform, or major is a code edit.
+- **Fixed matrices.** Only `NODE` and the five platform rows in
+  `GetPlatformMatrix::Fn` (target triples mapped from
+  `Hosted::Platform::Target::Triple`) are vendored; `GetSidecarsToFetch::Fn`
+  lists majors `16` through `24`. Adding a runtime, platform, or major is a
+  code edit.
 - **Filesystem writes.** The vendoring pipeline writes `Cache.json`,
   `.gitattributes`, `Temporary/`, and `<triple>/NODE/<major>/`. It makes no
   other filesystem writes.

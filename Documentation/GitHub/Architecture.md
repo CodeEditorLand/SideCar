@@ -145,7 +145,7 @@ graph TB
 | `Configuration/Source/CLI/Serve/Run/Support/Directory/Tree.rs`               | `--Tree`, `LandTree`, or the current directory when it holds `serve.js`                                                        |
 | `Configuration/Source/CLI/Serve/Run/Support/Path/OnPath.rs`                  | `node` on `PATH`                                                                                                               |
 | `Configuration/Source/Download.rs`                                           | Vendoring pipeline entry: telemetry, logger, layout, cache, index, tasks, cache save                                           |
-| `Configuration/Source/Download/Support/Layout/GetPlatformMatrix.rs`          | Five target triples                                                                                                            |
+| `Configuration/Source/Download/Support/Layout/GetPlatformMatrix.rs`          | Five vendored rows: triples from `Hosted::Platform::Target::Triple`, product identifier/archive facts                          |
 | `Configuration/Source/Download/Support/Layout/GetSidecarsToFetch.rs`         | `NODE` majors `24` down to `16`                                                                                                |
 | `Configuration/Source/Download/Support/Layout/GetBaseSidecarDirectory.rs`    | Resolve the crate root from the executable                                                                                     |
 | `Configuration/Source/Download/Support/Layout/FindBaseSidecarDirectory.rs`   | Walk up to the crate root                                                                                                      |
@@ -184,7 +184,7 @@ graph TB
 `nodejs.org`:
 
 ```text
-GetPlatformMatrix::Fn -> five target triples
+GetPlatformMatrix::Fn -> five rows (triples from Hosted::Platform::Target::Triple)
 GetSidecarsToFetch::Fn -> NODE majors 24..16
     |
     v
@@ -299,7 +299,10 @@ flowchart TD
 | `x86_64-apple-darwin`       | `darwin-x64`        | `tar.gz` |
 | `aarch64-apple-darwin`      | `darwin-arm64`      | `tar.gz` |
 
-The matrix is fixed in `GetPlatformMatrix::Fn`; adding a platform is a code edit
+The matrix is fixed in `GetPlatformMatrix::Fn`: each row's triple is mapped from
+`Hosted::Platform::Target::Triple` (the one platform table owner) by its OS and
+architecture; the download identifier and archive extension are SideCar product
+facts stated once in `GetPlatformMatrix::Fn`. Adding a platform is a code edit
 there.
 
 ---
