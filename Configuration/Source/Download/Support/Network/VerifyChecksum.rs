@@ -94,14 +94,6 @@ pub(in super::super::super) async fn Fn(
 	Ok(())
 }
 
-use std::path::Path;
-
-use anyhow::{Context, Result, anyhow};
-use log::{info, warn};
-use reqwest::Client;
-
-use super::{ParseChecksum, SHA256File};
-
 /// Only an absent checksum list (`404 Not Found`) means the host publishes no
 /// checksums; every other non-success status must refuse the download.
 fn ShouldSkipVerification(Status: reqwest::StatusCode) -> bool {
@@ -131,3 +123,11 @@ mod Test {
 		}
 	}
 }
+
+use std::path::Path;
+
+use anyhow::{Context, Result, anyhow};
+use log::{info, warn};
+use reqwest::Client;
+
+use super::{ParseChecksum, SHA256File};
