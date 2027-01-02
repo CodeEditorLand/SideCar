@@ -189,7 +189,7 @@ The crate ships three binaries over one shared pipeline:
     consumed by Maintain (`DeriveRuntime::Runtime::Extract`); load refuses an
     unknown top-level field, a missing or wrong-typed `Entries` and any key that
     is not three non-empty `/`-separated segments, save refuses such an entry,
-    and save publishes atomically through `Hosted::File::WriteChangedBytes`.
+    and save publishes atomically through `Hosted::File::Writes::WriteChangedBytes`.
 
 - **Concurrent Downloads.**
 

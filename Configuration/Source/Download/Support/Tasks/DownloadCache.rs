@@ -22,7 +22,7 @@
 //!
 //! - Load recovers from a missing, unreadable or malformed file with an empty
 //!   cache; Save writes tab-indented JSON sorted by key atomically through
-//!   `Hosted::File::WriteChangedBytes` and leaves an unchanged file untouched.
+//!   `Hosted::File::Writes::WriteChangedBytes` and leaves an unchanged file untouched.
 
 mod Load;
 

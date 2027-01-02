@@ -7,7 +7,7 @@
 //! - `MUST` validate every entry through `DownloadCache::Validate` before
 //!   serializing and refuse an invalid entry with an `anyhow` error (mechanism:
 //!   `Validate`).
-//! - `MUST` publish the bytes through `Hosted::File::WriteChangedBytes::Fn`
+//! - `MUST` publish the bytes through `Hosted::File::Writes::WriteChangedBytes::Fn`
 //!   (unique temporary sibling plus rename; unchanged bytes are left
 //!   untouched), so a failed write cannot leave a torn `Cache.json` (mechanism:
 //!   the shared atomic writer).
@@ -48,7 +48,7 @@ impl TasksDownloadCache {
 
 		// Publish the buffer atomically through the shared file owner; an
 		// unchanged cache is left untouched.
-		Hosted::File::WriteChangedBytes::Fn(CachePath, &Buffer)
+		Hosted::File::Writes::WriteChangedBytes::Fn(CachePath, &Buffer)
 			.map_err(anyhow::Error::msg)
 			.with_context(|| {
 				format!(
