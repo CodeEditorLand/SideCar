@@ -1,3 +1,5 @@
+//! # Download::Tests::Cache::CacheRejectsForeignSchemaAndInvalidEntries: the cache rejects foreign schema, malformed entries and invalid saves
+
 /// The cache rejects foreign schema, malformed entries and invalid saves.
 #[test]
 fn Fn() {
