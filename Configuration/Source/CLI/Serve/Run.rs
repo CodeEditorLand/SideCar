@@ -83,8 +83,8 @@ pub fn Fn(Verb: Option<ServeVerbEnum>) -> Result<(), String> {
 	std::process::exit(Outcome.ExitCode.unwrap_or(1));
 }
 
+use Hosted::Time::Scope::Scope as Cancellation;
 use Hosted::Process::{
-	Cancellation,
 	Output::Output,
 	Run as Process_Run,
 	Specification::Specification,
