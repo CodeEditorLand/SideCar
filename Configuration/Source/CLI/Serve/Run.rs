@@ -85,10 +85,10 @@ pub fn Fn(Verb: Option<ServeVerbEnum>) -> Result<(), String> {
 
 use Hosted::Process::{
 	Cancellation,
-	Output,
+	Output::Output,
 	Run as Process_Run,
-	Specification,
-	Stdin,
+	Specification::Specification,
+	Stdin::Stdin,
 };
 
 use crate::CLI::Serve::Verb::ServeVerbEnum;
