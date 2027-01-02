@@ -3,34 +3,31 @@
 //! ## Contract
 //!
 //! - `Fn(Verb: Option<Enum>) -> Result<(), String>`: resolve the Node binary
-//!   (`--Node`, the `Node` env var, the vendored `NODE/<version>/bin/node` for
-//!   the current target triple or `NODE/<version>/node.exe` on Windows, then
-//!   `node` found on `PATH`) and the tree (`--Tree`, `LandTree`, or the current
-//!   directory when it holds `serve.js`), then run `serve.js --port <Port>
-//!   --without-connection-token` in the tree.
-//! - `MUST` default `Port` to the `Port` env var, then `8145` (mechanism:
-//!   `or_else` fallback).
+//!   (`--Node`, `Node`, the vendored `NODE/<version>/bin/node` for the current
+//!   target triple or `node.exe` on Windows, then `node` on `PATH`) and the
+//!   tree (`--Tree`, `LandTree`, or the current directory holding `serve.js`),
+//!   then run `serve.js --port <Port> --without-connection-token` in the tree
+//!   through `Hosted::Process::Run::Block` with inherited stdin and outputs.
+//! - `MUST` default `Port` to the `Port` env var, then `8145` (`or_else`).
 //! - `MUST` honour every `PATHEXT` entry when probing `node` on `PATH` on
 //!   Windows, falling back to `.COM;.EXE;.BAT;.CMD` when `PATHEXT` is unset or
 //!   empty (mechanism: `Suffixes::Fn` + `Candidates::Fn`).
 //! - Refuses an unresolvable tree, a tree without `serve.js`, an explicit
 //!   `--Node` that is not a file, a `node` missing from `PATH`, and a child
-//!   that cannot start (mechanism: `Result<(), String>`); a child that runs and
-//!   fails exits this process with its status.
+//!   that cannot start (`could not start <node>: <cause>`); a child that runs
+//!   and fails exits this process with its status, or `1` without a code
+//!   (mechanism: `Outcome::ExitCode.unwrap_or(1)`).
 //!
 //! ## Limits
 //!
 //! - Resolves `node` on `PATH` before spawning; on Windows every `PATHEXT`
-//!   entry is probed, in the order `PATHEXT` lists them, and
-//!   `.COM;.EXE;.BAT;.CMD` is used when `PATHEXT` is unset or empty.
-//! - Exits the process with the child's status instead of returning it, so a
-//!   running server propagates its own exit code.
+//!   entry is probed in order, or `.COM;.EXE;.BAT;.CMD` when unset or empty.
+//! - Exits with the child's status instead of returning it, so a running
+//!   server propagates its exit code; the parent exits only after the child.
 //!
-//! Because: SideCar owns the vendored Node runtime, so the launcher for the
-//! served tree belongs here.
-//!
-//! Implementation detail: `Triple`, `Vendored`, `Node` and `Tree` are private
-//! helpers used by `Fn` alone and live in child leaves of `Run`.
+//! Because: SideCar owns the vendored Node runtime, so its launcher belongs
+//! here; private helpers `Triple`, `Vendored`, `Node` and `Tree` live in child
+//! leaves of `Run` used by `Fn` alone.
 
 mod Support;
 
@@ -42,7 +39,7 @@ mod Tests;
 /// # Errors
 ///
 /// Returns a message when the tree or the Node binary cannot be resolved or
-/// the child cannot start.
+/// the child cannot start or be waited on.
 pub fn Fn(Verb: Option<ServeVerbEnum>) -> Result<(), String> {
 	let (TreeArg, NodeArg, PortArg) = match Verb {
 		None => (None, None, None),
@@ -71,22 +68,27 @@ pub fn Fn(Verb: Option<ServeVerbEnum>) -> Result<(), String> {
 		Tree.display()
 	);
 
-	match Command::new(&Node)
-		.arg("serve.js")
-		.arg("--port")
-		.arg(&Port)
-		.arg("--without-connection-token")
-		.current_dir(&Tree)
-		.status()
-	{
-		Ok(Each) => {
-			std::process::exit(Each.code().unwrap_or(1));
-		},
+	let Specification = Specification::New(&Node)
+		.With_Arguments(
+			["serve.js", "--port", Port.as_str(), "--without-connection-token"],
+		)
+		.With_WorkingDirectory(&Tree)
+		.With_Stdin(Stdin::Inherit)
+		.With_Stdout(Output::Inherit)
+		.With_Stderr(Output::Inherit);
 
-		Err(Why) => Err(format!("could not start {}: {Why}", Node.display())),
-	}
+	let Outcome = Process_Run::Block(&Specification, &Cancellation::New())
+		.map_err(|Why| format!("could not start {}: {Why}", Node.display()))?;
+
+	std::process::exit(Outcome.ExitCode.unwrap_or(1));
 }
 
-use std::process::Command;
+use Hosted::Process::{
+	Cancellation,
+	Output,
+	Run as Process_Run,
+	Specification,
+	Stdin,
+};
 
 use crate::CLI::Serve::Verb::ServeVerbEnum;
