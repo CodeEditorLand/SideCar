@@ -41,7 +41,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		&mut Directives,
 	)?;
 
-	Identity::Emit::Fn(&mut Directives, &std::env::current_dir()?)?;
+	Identity::Emit::Fn(
+		&mut Directives,
+		&Hosted::Environment::Current_Directory::Fn()?,
+	)?;
 
 	Directives.Emit()?;
 
